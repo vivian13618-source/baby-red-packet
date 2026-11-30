@@ -27,6 +27,8 @@ input[type=text],input[type=password]{font:16px "Noto Sans TC";padding:10px 12px
 .b-paid{background:#fdf0d5;color:#7a5200}.b-payment_reported{background:#ffe1dc;color:#9e1b22}.b-awaiting_payment{background:#eee;color:#555}.b-sent{background:#dff3e5;color:#1f6b38}.b-pending_payment,.b-draft{background:#eee;color:#555}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1a14;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.warn{background:#fff3c4;color:#6b4e00;border-radius:12px;padding:10px 14px;font-size:14px}
+.sent{font-size:13px;color:#1f6b38;margin:6px 0 0}.sent.exp{color:#9e1b22}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -40,7 +42,8 @@ input[type=text],input[type=password]{font:16px "Noto Sans TC";padding:10px 12px
   </section>
   <section id="app" hidden>
     <h1>訂單與 ibon 列印碼</h1>
-    <p class="meta">掃碼或轉帳的訂單：先到 LINE Pay 商家 App／網銀核對入帳 → 按「確認已收款」。已付款訂單：下載印刷檔 → 上傳 ibon 雲端列印取得列印碼 → 填回這裡 → 複製通知訊息傳給客人。提供列印碼 30 天後，記得刪除照片檔。</p>
+    <p class="meta">① 掃碼訂單：到 LINE Pay 商家 App 核對入帳 → 按「確認已收款」　② 按「上傳 ibon」：會開啟 ibon 上傳頁並下載 PDF，把 PDF 拖進去上傳　③ 把拿到的列印碼貼回來，按「儲存並寄給客人」　④ 提供列印碼 30 天後，記得刪除照片檔。</p>
+    <p class="warn" id="mailWarn" hidden>⚠️ 寄信功能還沒設定（SMTP_USER／SMTP_PASS），「寄給客人」會失敗，請先用「複製訊息」手動傳。</p>
     <div class="row"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 顯示未付款草稿</label></div>
     <div id="list"></div>
   </section>
@@ -74,20 +77,28 @@ function makePdf(jpegs){const enc=new TextEncoder(),parts=[],offs=[];let pos=0;c
   add(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const fileUrl={};
+// Re-encode one page smaller so a whole order fits ibon's upload limit (web 15 MB, email 10 MB)
+async function shrink(bytes,width,q){const bmp=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));const h=Math.round(bmp.height*width/bmp.width),c=document.createElement('canvas');c.width=width;c.height=h;c.getContext('2d').drawImage(bmp,0,0,width,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return new Uint8Array(await b.arrayBuffer())}
+async function orderPdf(o,forIbon){const raw=[];for(let i=0;i<o.rcp.length;i++){const u=await img(o.id,i);raw.push(new Uint8Array(await fetch(u).then(r=>r.arrayBuffer())))}
+  if(!forIbon)return makePdf(raw);
+  for(const [w,q] of [[1819,.85],[1654,.78],[1400,.72]]){const pages=[];for(const p of raw)pages.push(await shrink(p,w,q));const pdf=makePdf(pages);if(pdf.size<9.5e6)return pdf}
+  throw new Error('檔案太大，請分兩次上傳')}
 async function img(id,i){const k=id+'/'+i;if(!fileUrl[k]){const r=await api(`/api/admin?action=file&id=${encodeURIComponent(id)}&i=${i}`);fileUrl[k]=URL.createObjectURL(await r.blob())}return fileUrl[k]}
 
 async function load(){
   const r=await api('/api/admin?action=list'+($('showAll').checked?'&all=1':''));orders=await r.json();
   $('login').hidden=true;$('app').hidden=false;render();
+  api('/api/admin?action=status').then(r=>r.json()).then(s=>{$('mailWarn').hidden=!!s.mail}).catch(()=>{});
 }
 function render(){
   $('list').innerHTML=orders.length?orders.map((o,n)=>`<article class="ord"><img data-thumb="${esc(o.id)}" alt="">
     <div><h3>${esc(o.id)}<span class="badge b-${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span></h3>
     <p class="meta">${esc(new Date(o.createdAt).toLocaleString('zh-TW'))}・NT$${esc(o.amount)}・正面 ${esc(FRONT[o.tpl]||o.tpl)}・背面 ${esc(BACK[o.back]||o.back)}<br>
-    寶寶「${esc(o.baby)}」・${o.rcp.length} 張（${esc(o.rcp.join('、'))}）<br>${esc(o.cname)}・${esc(o.phone)}・LINE ${esc(o.line)}${o.payMethod?'<br>付款方式：'+esc(PAYM[o.payMethod]||o.payMethod):''}${o.payNote?'・客人回報：<b>'+esc(o.payNote)+'</b>':''}${o.transactionId?'・LINE Pay 交易 '+esc(o.transactionId):''}${o.filesDeletedAt?'<br>檔案已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>
+    寶寶「${esc(o.baby)}」・${o.rcp.length} 張（${esc(o.rcp.join('、'))}）<br>${esc(o.cname)}・${esc(o.phone)}・${esc(o.email||o.line||'')}${o.payMethod?'<br>付款方式：'+esc(PAYM[o.payMethod]||o.payMethod):''}${o.payNote?'・客人回報：<b>'+esc(o.payNote)+'</b>':''}${o.transactionId?'・LINE Pay 交易 '+esc(o.transactionId):''}${o.filesDeletedAt?'<br>檔案已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>
     ${['awaiting_payment','payment_reported'].includes(o.status)?`<div class="row" style="margin-bottom:10px"><button class="btn" data-a="confirm" data-n="${n}" style="background:#1f7a3e">確認已收款</button>${o.status==='payment_reported'?`<button class="btn ghost" data-a="nores" data-n="${n}">查無入帳</button>`:''}</div>`:''}
-    <div class="row"><button class="btn" data-a="pdf" data-n="${n}"${o.filesDeletedAt?' disabled':''}>下載印刷檔 PDF（${o.rcp.length} 頁）</button><button class="btn ghost" data-a="del" data-n="${n}"${o.filesDeletedAt?' disabled':''}>刪除照片檔</button></div>
-    <div class="row" style="margin-top:10px"><input type="text" id="code${n}" value="${esc(o.ibonCode)}" placeholder="ibon 列印碼" style="flex:1 1 200px"><button class="btn ghost" data-a="code" data-n="${n}">儲存</button><button class="btn ghost" data-a="copy" data-n="${n}"${o.ibonCode?'':' disabled'}>複製通知訊息</button></div>
+    <div class="row"><button class="btn" data-a="ibon" data-n="${n}"${o.filesDeletedAt?' disabled':''}>上傳 ibon（開啟上傳頁＋下載 PDF）</button><button class="btn ghost" data-a="pdf" data-n="${n}"${o.filesDeletedAt?' disabled':''}>只下載 PDF</button><button class="btn ghost" data-a="del" data-n="${n}"${o.filesDeletedAt?' disabled':''}>刪除照片檔</button></div>
+    <div class="row" style="margin-top:10px"><input type="text" id="code${n}" value="${esc(o.ibonCode)}" placeholder="貼上 ibon 列印碼" style="flex:1 1 200px"><button class="btn" data-a="send" data-n="${n}" style="background:#1f7a3e">儲存並寄給客人</button><button class="btn ghost" data-a="code" data-n="${n}">只儲存</button><button class="btn ghost" data-a="copy" data-n="${n}"${o.ibonCode?'':' disabled'}>複製訊息</button></div>
+    ${o.codeMailAt?(()=>{const exp=Date.now()-new Date(o.ibonUploadedAt||o.codeMailAt).getTime()>72*3600e3;return `<p class="sent${exp?' exp':''}">${exp?'⚠️ 列印碼已超過 3 天，可能過期：重新上傳 ibon 後，貼上新列印碼再寄一次。':'✓ 已於 '+esc(new Date(o.codeMailAt).toLocaleString('zh-TW'))+' 寄到 '+esc(o.codeMailTo||o.email)}</p>`})():''}
     </div></article>`).join(''):'<p class="meta" style="margin-top:20px">目前沒有訂單。</p>';
   document.querySelectorAll('[data-thumb]').forEach(async el=>{const o=orders.find(x=>x.id===el.dataset.thumb);if(o.filesDeletedAt)return;try{el.src=await img(o.id,'thumb')}catch(e){}});
 }
@@ -97,12 +108,16 @@ $('showAll').addEventListener('change',()=>load().catch(e=>toast(e.message)));
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const o=orders[+b.dataset.n];
   try{
-    if(b.dataset.a==='pdf'){b.disabled=true;toast('準備 PDF 中…');
-      const pages=[];for(let i=0;i<o.rcp.length;i++){const u=await img(o.id,i);pages.push(new Uint8Array(await fetch(u).then(r=>r.arrayBuffer())))}
-      saveFile(makePdf(pages),`紅包袋_${o.id}.pdf`);b.disabled=false}
+    if(b.dataset.a==='ibon'){const w=window.open('https://print.ibon.com.tw/ibonprinter','_blank');if(w)w.opener=null;b.disabled=true;toast('準備 PDF 中…');
+      const pdf=await orderPdf(o,true);saveFile(pdf,`紅包袋_${o.id}.pdf`);b.disabled=false;
+      toast(`PDF 已下載（${(pdf.size/1048576).toFixed(1)} MB），拖到 ibon 頁面上傳${w===null?'。如果 ibon 頁面沒有打開，請允許彈出視窗':''}`)}
+    if(b.dataset.a==='pdf'){b.disabled=true;toast('準備 PDF 中…');saveFile(await orderPdf(o,false),`紅包袋_${o.id}.pdf`);b.disabled=false}
+    if(b.dataset.a==='send'){const code=$('code'+b.dataset.n).value.trim();if(!code){toast('請先貼上 ibon 列印碼');return}b.disabled=true;
+      const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'code',id:o.id,code,notify:true})});const d=await r.json();orders[+b.dataset.n]=d;render();
+      toast(d.mailError?'列印碼已儲存，但'+d.mailError+'，請用「複製訊息」手動傳':'已寄給 '+d.email)}
     if(b.dataset.a==='confirm'||b.dataset.a==='nores'){const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:b.dataset.a==='confirm'?'confirm-paid':'not-received',id:o.id})});orders[+b.dataset.n]=await r.json();render();toast(b.dataset.a==='confirm'?'已確認收款，可以下載印刷檔了':'已退回待付款')}
     if(b.dataset.a==='code'){const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'code',id:o.id,code:$('code'+b.dataset.n).value})});orders[+b.dataset.n]=await r.json();render();toast('已儲存')}
-    if(b.dataset.a==='copy'){const msg=`${o.cname}您好，${o.baby}的專屬紅包袋好囉！共 ${o.rcp.length} 張：${o.rcp.join('、')}\n\n7-ELEVEN ibon 列印碼：${o.ibonCode}\n訂單編號：${o.id}\n\n列印方式：\n1. 到任一 7-11 的 ibon 機台，選擇列印服務並輸入列印碼\n2. 紙張選 A4、彩色、實際大小（不要選符合頁面）\n3. 印好後沿黑色實線剪下、虛線摺、「上膠」處黏合\n\n新年快樂！`;await navigator.clipboard.writeText(msg);toast('已複製，貼到 LINE 傳給客人')}
+    if(b.dataset.a==='copy'){const msg=`${o.cname}您好，${o.baby}的專屬紅包袋好囉！共 ${o.rcp.length} 張：${o.rcp.join('、')}\n\n7-ELEVEN ibon 列印碼：${o.ibonCode}\n訂單編號：${o.id}\n\n列印方式：\n1. 到任一 7-11 的 ibon 機台，選擇列印服務並輸入列印碼\n2. 紙張選 A4、彩色、實際大小（不要選符合頁面）\n3. 印好後沿黑色實線剪下、虛線摺、「上膠」處黏合\n\nibon 只保留檔案 3 天，請盡快列印。新年快樂！`;await navigator.clipboard.writeText(msg);toast('已複製訊息')}
     if(b.dataset.a==='del'){if(!window.confirm(`確定刪除 ${o.id} 的照片與印刷檔？刪除後無法再下載。`))return;await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete-files',id:o.id})});toast('已刪除');load()}
   }catch(err){toast(err.message);b.disabled=false}
 });

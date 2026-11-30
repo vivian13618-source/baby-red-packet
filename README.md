@@ -39,9 +39,11 @@ lib/shared.js            LINE Pay 簽章、訂單存取、共用工具
 | `ENABLE_LINEPAY_QR=1` | 開放 LINE Pay 掃碼付款（人工對帳），收款碼圖片是 `linepay-qr.png` |
 | `LINEPAY_QR_LINK` | 收款碼的付款連結，手機上會顯示「直接開啟 LINE Pay」按鈕 |
 | `BANK_NAME`、`BANK_CODE`、`BANK_ACCOUNT`、`BANK_HOLDER` | 填了 `BANK_ACCOUNT` 就會開放銀行轉帳 |
+| `SMTP_USER`、`SMTP_PASS` | 寄信用的 Gmail 帳號與「應用程式密碼」（SMTP_PASS 選 Sensitive） |
+| `MAIL_FROM_NAME` | 寄件人名稱，預設「寶寶紅包袋」 |
 | `ENABLE_LINEPAY_ONLINE=1` | LINE Pay 線上付款審核通過、填好金鑰後再開 |
 
-掃碼／轉帳的訂單流程：客人付款並回報 → 後台顯示「客人已回報付款・待確認」→ 你核對入帳後按「確認已收款」→ 之後照常下載印刷檔、上傳 ibon。
+出貨流程：客人付款並回報 → 系統寄「已收到訂單」信 → 你核對入帳按「確認已收款」→ 按「上傳 ibon」（開啟 ibon 頁＋下載壓縮後 PDF）→ 拖進 ibon 上傳 → 貼回列印碼按「儲存並寄給客人」，系統寄出含 3 天期限的列印碼信。
 
 ## 用 sandbox 測試
 

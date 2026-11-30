@@ -1,5 +1,6 @@
 // POST /api/payment-notice { id, token, note } — buyer says "I've paid" and leaves a hint for matching (time / last digits).
 import { json, fail, loadOrder, saveOrder, clean } from '../lib/shared.js';
+import { sendMail, mails } from '../lib/mail.js';
 
 async function handler(request) {
   if (request.method !== 'POST') return fail('Method not allowed', 405);
@@ -12,6 +13,8 @@ async function handler(request) {
   order.status = 'payment_reported';
   order.payNote = note;
   order.reportedAt = new Date().toISOString();
+  const first = !order.receivedMailAt;
+  if (first) { const m = await sendMail(mails.received(order)); if (m.ok) order.receivedMailAt = new Date().toISOString(); }
   await saveOrder(order);
   return json({ ok: true });
 }

@@ -3,11 +3,13 @@
 //   GET  /api/admin?action=file&id=…&i=0..7|thumb
 //   POST /api/admin { action:'code', id, code } | { action:'delete-files', id }
 import { json, fail, isAdmin, listOrders, loadOrder, saveOrder, readPage, deleteOrderFiles, clean } from '../lib/shared.js';
+import { sendMail, mails, twDeadline, mailReady } from '../lib/mail.js';
 
 async function handler(request) {
   if (!isAdmin(request)) return fail('密碼錯誤', 401);
   const q = new URL(request.url).searchParams;
 
+  if (request.method === 'GET' && q.get('action') === 'status') return json({ mail: mailReady() });
   if (request.method === 'GET' && q.get('action') === 'list') {
     const paid = q.get('all') === '1';
     const orders = (await listOrders()).filter((o) => paid || o.status !== 'draft');
@@ -28,8 +30,15 @@ async function handler(request) {
       order.ibonCode = clean(b.code, 40);
       if (order.status === 'paid' && order.ibonCode) order.status = 'sent';
       if (order.status === 'sent' && !order.ibonCode) order.status = 'paid';
+      let mailError = '';
+      if (b.notify && order.ibonCode) {
+        // ibon keeps files 72 h from upload; we count from now (the code was just obtained)
+        order.ibonUploadedAt = new Date().toISOString();
+        const m = await sendMail(mails.code(order, twDeadline(order.ibonUploadedAt, 72)));
+        if (m.ok) { order.codeMailAt = order.ibonUploadedAt; order.codeMailTo = order.email; } else mailError = m.error;
+      }
       await saveOrder(order);
-      const { token, ...o } = order; return json(o);
+      const { token, ...o } = order; return json({ ...o, mailError });
     }
     if (b.action === 'confirm-paid') {
       if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單不是待確認狀態', 409);

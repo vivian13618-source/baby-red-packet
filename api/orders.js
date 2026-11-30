@@ -1,5 +1,6 @@
 // POST /api/orders — create a draft order. Returns { id, token, pages } for uploading print pages.
 import { json, fail, clean, newOrderId, newToken, saveOrder, PRICE, MAX_PAGES } from '../lib/shared.js';
+import { validEmail } from '../lib/mail.js';
 
 const FRONTS = ['yy', 'sy', 'jy', 'xq', 'xdy', 'orange', 'firework', 'packets', 'flower', 'heart'];
 const BACKS = ['knot', 'lantern', 'fu', 'crackers', 'ingot'];
@@ -21,7 +22,7 @@ async function handler(request) {
     back: BACKS.includes(b.back) ? b.back : 'knot',
     cname: clean(b.cname, 20),
     phone: clean(b.phone, 10).replace(/\D/g, ''),
-    line: clean(b.line, 40),
+    email: clean(b.email, 100).toLowerCase(),
     payMethod: ['linepay_online', 'linepay_qr', 'bank'].includes(b.payMethod) ? b.payMethod : '',
     uploaded: [],
     ibonCode: '',
@@ -30,7 +31,7 @@ async function handler(request) {
   if (!rcp.length) return fail('請至少加入一位收件人');
   if (!order.cname) return fail('請填寫稱呼');
   if (!/^09\d{8}$/.test(order.phone)) return fail('手機號碼格式錯誤');
-  if (!order.line) return fail('請填寫 LINE ID');
+  if (!validEmail(order.email)) return fail('Email 格式錯誤');
   if (b.agree !== true) return fail('請同意照片使用方式');
 
   await saveOrder(order);
