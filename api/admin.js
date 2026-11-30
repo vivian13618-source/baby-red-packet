@@ -31,6 +31,18 @@ async function handler(request) {
       await saveOrder(order);
       const { token, ...o } = order; return json(o);
     }
+    if (b.action === 'confirm-paid') {
+      if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單不是待確認狀態', 409);
+      order.status = 'paid'; order.paidAt = new Date().toISOString();
+      await saveOrder(order);
+      const { token, ...o } = order; return json(o);
+    }
+    if (b.action === 'not-received') {
+      if (order.status !== 'payment_reported') return fail('這筆訂單不是待確認狀態', 409);
+      order.status = 'awaiting_payment'; order.payNote = (order.payNote || '') + '（查無入帳）';
+      await saveOrder(order);
+      const { token, ...o } = order; return json(o);
+    }
     if (b.action === 'delete-files') {
       await deleteOrderFiles(order.id);
       order.filesDeletedAt = new Date().toISOString(); order.uploaded = [];

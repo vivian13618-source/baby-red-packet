@@ -87,6 +87,17 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .badge.ok{background:#dff3e5;color:#1f6b38}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1a14;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
 .toast.show{opacity:1}
+.paym{display:grid;gap:8px}
+.pm{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg)}
+.pm input{width:20px;height:20px;margin-top:2px;accent-color:var(--rb);flex:none}
+.pm b{display:block}.pm span{font-size:13px;color:var(--mute)}
+.pm:has(input:checked){border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}
+.paybox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;margin:0 auto 8px;max-width:420px}
+.paybox .amt{font-size:16px;margin:0 0 12px}.paybox .amt b{font:900 30px "Noto Serif TC",serif;color:var(--red);margin-left:6px;white-space:nowrap}
+.paybox img{image-rendering:pixelated;display:block;margin:12px auto;width:240px;height:240px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.bank{display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px 12px;text-align:left;margin:12px 0 0}
+.bank dt{color:var(--mute)}.bank dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+#manual{max-width:520px}#manual input{text-align:left}
 [hidden]{display:none!important}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
 @media(max-width:480px){.tpls{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -168,19 +179,46 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
         <label class="f" for="cline">LINE ID（列印碼會傳到這裡）</label>
         <input id="cline" type="text" placeholder="your_line_id" autocomplete="off">
         <label class="check"><input type="checkbox" id="agree">我同意照片只用於製作這筆訂單，提供列印碼 30 天後會刪除照片與印刷檔，並已閱讀<a href="/privacy.html" target="_blank" rel="noopener" style="color:var(--red)">隱私權與退款說明</a>（客製化商品不適用七天鑑賞期）。</label>
-        <button class="btn pay" id="pay">前往付款（LINE Pay）</button>
+        <label class="f">付款方式</label>
+        <div class="paym" id="payMethods"><p class="meta">載入付款方式中…</p></div>
+        <button class="btn pay" id="pay">送出訂單並付款</button>
         <p class="err" id="err" role="alert"></p>
         <p class="demo" id="payStep"></p>
       </div>
     </section>
   </div>
 
+  <div class="done" id="manual" hidden>
+    <h1 id="mTitle">請完成付款</h1>
+    <p>訂單編號（付款時請記下）：</p>
+    <div class="oid" id="mId"></div>
+    <div class="paybox">
+      <p class="amt">應付金額 <b id="mAmt">NT$199</b></p>
+      <div id="mQr" hidden>
+        <a class="btn pay" id="mQrLink" href="#" rel="noopener" hidden style="text-decoration:none;margin-bottom:6px">用手機直接開啟 LINE Pay 付款</a>
+        <p>開啟後<b>自己輸入金額 <span class="mAmt2"></span></b> 再付款。用電腦的話，請用手機 LINE 掃描下方 QR code。</p>
+        <img id="mQrImg" alt="LINE Pay 收款 QR code" width="240" height="240">
+        <p class="meta">用手機瀏覽的話，可以先截圖，再從 LINE 掃描相簿裡的圖片。</p>
+      </div>
+      <div id="mBank" hidden>
+        <p>請轉帳 <b class="mAmt2"></b> 到以下帳戶：</p>
+        <dl class="bank"><dt>銀行</dt><dd id="bName"></dd><dt>帳號</dt><dd><span id="bAcct"></span> <button class="btn ghost small" id="copyAcct" type="button">複製</button></dd><dt>戶名</dt><dd id="bHolder"></dd></dl>
+      </div>
+    </div>
+    <label class="f" for="mNote" id="mNoteLabel">付款完成後，填寫對帳資訊</label>
+    <input id="mNote" type="text" maxlength="60" autocomplete="off">
+    <button class="btn pay" id="mSent" style="margin-top:12px">我已付款</button>
+    <p class="err" id="mErr" role="alert"></p>
+    <p class="meta">付款後我們會在 24 小時內確認，並透過 LINE 傳列印碼給你。還沒付款的話，可以先保留這個頁面。</p>
+    <p><button class="btn ghost small" id="mRestart" type="button">放棄這筆，重新製作</button></p>
+  </div>
+
   <div class="done" id="done" hidden>
-    <h1>付款完成，謝謝！</h1>
+    <h1 id="doneTitle">付款完成，謝謝！</h1>
     <p>你的專屬紅包袋已送出，訂單編號：</p>
     <div class="oid" id="doneId"></div>
     <ol class="flow">
-      <li><b>我們確認照片與排版</b><br><span class="meta">檢查照片清晰度與位置</span></li>
+      <li><b id="doneStep1">我們確認照片與排版</b><br><span class="meta" id="doneStep1m">檢查照片清晰度與位置</span></li>
       <li><b>上傳 7-ELEVEN ibon，取得列印碼</b><br><span class="meta">通常 24 小時內完成（示意）</span></li>
       <li><b>透過 LINE 把列印碼傳給你</b><br><span class="meta" id="doneLine"></span></li>
       <li><b>到 7-11 ibon 輸入列印碼印出</b><br><span class="meta">選 A4、彩色、實際大小，再沿線剪、摺、黏</span></li>
@@ -397,33 +435,55 @@ new ResizeObserver(req).observe(pv.parentElement);
 /* ---------- checkout: create order → upload print pages → LINE Pay ---------- */
 function snapBlob(k,ox,oy,w,h,o,q){const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.setTransform(k,0,0,k,-ox*k,-oy*k);drawSheet(x,o);return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
 async function api(path,opt){const r=await fetch(path,opt);let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||('伺服器錯誤 '+r.status));return d}
-let busy=false;
+let busy=false,CFG={methods:[],price:199},cur=null;
+const PM={linepay_online:['LINE Pay 線上付款','付款完成會自動回到網站'],linepay_qr:['LINE Pay 掃碼付款','用 LINE 掃我們的收款碼，自己輸入金額'],bank:['銀行轉帳／ATM','轉帳後填寫帳號末五碼']};
+function renderMethods(){const el=$('payMethods');if(!CFG.methods.length){el.innerHTML='<p class="meta">付款方式設定中，請稍後再試。</p>';$('pay').disabled=true;return}
+  el.innerHTML=CFG.methods.map((m,i)=>`<label class="pm"><input type="radio" name="pm" value="${m}"${i?'':' checked'}><div><b>${PM[m][0]}</b><span>${PM[m][1]}</span></div></label>`).join('');$('pay').disabled=false}
+fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;renderMethods()}).catch(()=>renderMethods());
+const NOTE={linepay_qr:['付款完成後，填寫付款時間','例如：12/15 晚上 9:30'],bank:['轉帳完成後，填寫你的帳號末五碼','例如：12345']};
+function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('manual').hidden=false;scrollTo(0,0);
+  $('mId').textContent=r.id;$('mAmt').textContent='NT$'+r.amount;document.querySelectorAll('.mAmt2').forEach(e=>e.textContent='NT$'+r.amount);
+  $('mQr').hidden=r.method!=='linepay_qr';$('mBank').hidden=r.method!=='bank';
+  if(r.method==='linepay_qr'){$('mQrImg').src=r.qr||'/linepay-qr.png';const L=$('mQrLink');if(r.qrLink&&/^https:\/\/qrcodepay\.line\.me\//.test(r.qrLink)){L.href=r.qrLink;L.hidden=false}else L.hidden=true}
+  if(r.method==='bank'&&r.bank){$('bName').textContent=[r.bank.name,r.bank.code&&'（'+r.bank.code+'）'].filter(Boolean).join(' ');$('bAcct').textContent=r.bank.account;$('bHolder').textContent=r.bank.holder}
+  $('mNoteLabel').textContent=NOTE[r.method][0];$('mNote').placeholder=NOTE[r.method][1];
+  try{localStorage.setItem('brp-pending',JSON.stringify(r))}catch(e){}}
+$('mRestart').addEventListener('click',()=>{try{localStorage.removeItem('brp-pending')}catch(e){}$('manual').hidden=true;$('editor').hidden=false;req()});
+$('copyAcct').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bAcct').textContent);toast('已複製帳號')}catch(e){toast('請長按帳號複製')}});
+$('mSent').addEventListener('click',async()=>{const note=$('mNote').value.trim();if(!note){$('mErr').textContent='請填寫對帳資訊，方便我們確認你的付款。';return}
+  $('mSent').disabled=true;$('mErr').textContent='';
+  try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note})});
+    try{localStorage.removeItem('brp-pending')}catch(e){}
+    $('manual').hidden=true;$('done').hidden=false;$('doneTitle').textContent='收到你的付款通知，謝謝！';$('doneId').textContent=cur.id;
+    $('doneStep1').textContent='我們確認收款與排版';$('doneStep1m').textContent='確認入帳後開始製作';$('doneLine').textContent='會傳到 LINE ID：'+(cur.line||'你留的 LINE ID');scrollTo(0,0)}
+  catch(e){$('mErr').textContent=e.message;$('mSent').disabled=false}});
 $('pay').addEventListener('click',async()=>{
   if(busy)return;
-  const n=$('cname').value.trim(),p=$('cphone').value.replace(/\D/g,''),l=$('cline').value.trim();let m='';
-  if(!st.img)m='請先上傳寶寶照片。';else if(!st.name)m='請填寫寶寶名字。';else if(!st.rcp.length)m='請至少加入一位收件人。';else if(!n)m='請填寫您的稱呼。';else if(!/^09\d{8}$/.test(p))m='手機號碼格式是 09 開頭的 10 碼。';else if(!l)m='請填寫 LINE ID，列印碼會傳到這裡。';else if(!$('agree').checked)m='請勾選同意照片使用方式。';
+  const n=$('cname').value.trim(),p=$('cphone').value.replace(/\D/g,''),l=$('cline').value.trim(),pm=(document.querySelector('input[name=pm]:checked')||{}).value;let m='';
+  if(!st.img)m='請先上傳寶寶照片。';else if(!st.name)m='請填寫寶寶名字。';else if(!st.rcp.length)m='請至少加入一位收件人。';else if(!n)m='請填寫您的稱呼。';else if(!/^09\d{8}$/.test(p))m='手機號碼格式是 09 開頭的 10 碼。';else if(!l)m='請填寫 LINE ID，列印碼會傳到這裡。';else if(!pm)m='請選擇付款方式。';else if(!$('agree').checked)m='請勾選同意照片使用方式。';
   $('err').textContent=m;if(m)return;
   busy=true;$('pay').disabled=true;const step=t=>$('payStep').textContent=t;
   try{
     step('建立訂單中…');
-    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:st.rcp,tpl:st.tpl,back:st.back,cname:n,phone:p,line:l,agree:true})});
+    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:st.rcp,tpl:st.tpl,back:st.back,cname:n,phone:p,line:l,payMethod:pm,agree:true})});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
     await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:st.rcp[0]},.85));
     for(let i=0;i<st.rcp.length;i++){step(`產生印刷檔 ${i+1}/${st.rcp.length}…`);let q=.9,b=await snapBlob(300/25.4,0,0,210,297,{who:st.rcp[i],oid:o.id},q);while(b.size>4e6&&q>.5){q-=.1;b=await snapBlob(300/25.4,0,0,210,297,{who:st.rcp[i],oid:o.id},q)}await up(i,b)}
-    step('前往 LINE Pay…');
-    const r=await api('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token})});
     try{sessionStorage.setItem('brp-line',l)}catch(e){}
-    location.href=r.paymentUrl;
+    if(pm==='linepay_online'){step('前往 LINE Pay…');const r=await api('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token})});location.href=r.paymentUrl;return}
+    const r=await api('/api/manual-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token,method:pm})});
+    step('');busy=false;$('pay').disabled=false;showManual({...r,token:o.token,line:l});
   }catch(e){$('err').textContent=e.message||'發生錯誤，請稍後再試。';step('');busy=false;$('pay').disabled=false}
 });
-$('again').addEventListener('click',()=>{history.replaceState(null,'','/');$('editor').hidden=false;$('done').hidden=true;req()});
+$('again').addEventListener('click',()=>{history.replaceState(null,'','/');$('editor').hidden=false;$('done').hidden=true;$('manual').hidden=true;req()});
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
 
 /* ---------- return from LINE Pay ---------- */
 {const q=new URLSearchParams(location.search);
  if(q.get('paid')){$('doneId').textContent=q.get('paid');let l='';try{l=sessionStorage.getItem('brp-line')||''}catch(e){}$('doneLine').textContent=l?'會傳到 LINE ID：'+l:'會傳到你留的 LINE ID';$('editor').hidden=true;$('done').hidden=false}
  else if(q.get('cancel'))setTimeout(()=>toast('已取消付款，紅包袋設計還在，可以再按一次付款'),300);
- else if(q.get('payerror'))setTimeout(()=>toast('付款沒有完成（'+q.get('payerror')+'），請再試一次'),300);}
+ else if(q.get('payerror'))setTimeout(()=>toast('付款沒有完成（'+q.get('payerror')+'），請再試一次'),300);
+ else{let p=null;try{p=JSON.parse(localStorage.getItem('brp-pending')||'null')}catch(e){}if(p&&p.id)setTimeout(()=>{showManual(p);toast('你有一筆訂單還沒回報付款')},50)}}
 req();fonts();
 }
 </script>

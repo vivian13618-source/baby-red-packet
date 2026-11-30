@@ -1,0 +1,21 @@
+// POST /api/manual-pay { id, token, method: 'linepay_qr' | 'bank' } — order is complete; buyer will pay by scan or transfer.
+import { json, fail, loadOrder, saveOrder } from '../lib/shared.js';
+import { manualInfo } from '../lib/payments.js';
+
+async function handler(request) {
+  if (request.method !== 'POST') return fail('Method not allowed', 405);
+  let b; try { b = await request.json(); } catch { return fail('資料格式錯誤'); }
+  const order = await loadOrder(b.id);
+  if (!order || order.token !== b.token) return fail('找不到訂單', 404);
+  const info = manualInfo();
+  if (!info.methods.includes(b.method) || b.method === 'linepay_online') return fail('這個付款方式目前沒有開放');
+  if (!['draft', 'awaiting_payment'].includes(order.status)) return fail('這筆訂單已經送出付款', 409);
+  const need = ['thumb', ...order.rcp.map((_, i) => String(i))];
+  if (!need.every((k) => order.uploaded.includes(k))) return fail('印刷檔還沒上傳完成，請再試一次', 409);
+
+  order.status = 'awaiting_payment';
+  order.payMethod = b.method;
+  await saveOrder(order);
+  return json({ id: order.id, amount: order.amount, method: b.method, qr: info.qr, qrLink: info.qrLink, bank: info.bank });
+}
+export const POST = handler;

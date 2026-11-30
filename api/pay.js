@@ -1,12 +1,14 @@
 // POST /api/pay { id, token } — calls LINE Pay Request API and returns the payment page URL.
 import { json, fail, loadOrder, saveOrder, linePayPost, originOf } from '../lib/shared.js';
+import { manualInfo } from '../lib/payments.js';
 
 async function handler(request) {
   if (request.method !== 'POST') return fail('Method not allowed', 405);
   let b; try { b = await request.json(); } catch { return fail('資料格式錯誤'); }
   const order = await loadOrder(b.id);
   if (!order || order.token !== b.token) return fail('找不到訂單', 404);
-  if (order.status === 'paid' || order.status === 'sent') return fail('這筆訂單已付款', 409);
+  if (!manualInfo().methods.includes('linepay_online')) return fail('LINE Pay 線上付款尚未開放', 409);
+  if (!['draft', 'pending_payment'].includes(order.status)) return fail('這筆訂單已送出付款', 409);
   const need = ['thumb', ...order.rcp.map((_, i) => String(i))];
   if (!need.every((k) => order.uploaded.includes(k))) return fail('印刷檔還沒上傳完成，請再試一次', 409);
 

@@ -22,6 +22,7 @@ async function handler(request) {
     cname: clean(b.cname, 20),
     phone: clean(b.phone, 10).replace(/\D/g, ''),
     line: clean(b.line, 40),
+    payMethod: ['linepay_online', 'linepay_qr', 'bank'].includes(b.payMethod) ? b.payMethod : '',
     uploaded: [],
     ibonCode: '',
   };

@@ -32,6 +32,17 @@ lib/shared.js            LINE Pay 簽章、訂單存取、共用工具
 
 4. **重新部署**（Deployments → Redeploy），讓環境變數生效。
 
+## 付款方式開關（環境變數）
+
+| 名稱 | 用途 |
+|---|---|
+| `ENABLE_LINEPAY_QR=1` | 開放 LINE Pay 掃碼付款（人工對帳），收款碼圖片是 `linepay-qr.png` |
+| `LINEPAY_QR_LINK` | 收款碼的付款連結，手機上會顯示「直接開啟 LINE Pay」按鈕 |
+| `BANK_NAME`、`BANK_CODE`、`BANK_ACCOUNT`、`BANK_HOLDER` | 填了 `BANK_ACCOUNT` 就會開放銀行轉帳 |
+| `ENABLE_LINEPAY_ONLINE=1` | LINE Pay 線上付款審核通過、填好金鑰後再開 |
+
+掃碼／轉帳的訂單流程：客人付款並回報 → 後台顯示「客人已回報付款・待確認」→ 你核對入帳後按「確認已收款」→ 之後照常下載印刷檔、上傳 ibon。
+
 ## 用 sandbox 測試
 
 1. 打開網站，做一組紅包袋，按「前往付款（LINE Pay）」。
