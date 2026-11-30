@@ -170,7 +170,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 
       <div class="step">
         <h2><i>5</i>購買並取得列印碼</h2>
-        <div class="price"><span>專屬紅包袋一組（最多 8 張）＋ibon 列印碼</span><b>NT$199</b></div>
+        <div class="price"><span>專屬紅包袋一組（最多 8 張）＋ibon 列印碼</span><b id="priceTag">NT$69</b></div>
         <p class="demo" style="margin:0 0 6px">門市列印費另計，在 ibon 機台付。</p>
         <label class="f" for="cname">您的稱呼</label>
         <input id="cname" type="text" placeholder="例如：王媽媽" autocomplete="name">
@@ -193,7 +193,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
     <p>訂單編號（付款時請記下）：</p>
     <div class="oid" id="mId"></div>
     <div class="paybox">
-      <p class="amt">應付金額 <b id="mAmt">NT$199</b></p>
+      <p class="amt">應付金額 <b id="mAmt">NT$69</b></p>
       <div id="mQr" hidden>
         <a class="btn pay" id="mQrLink" href="#" rel="noopener" hidden style="text-decoration:none;margin-bottom:6px">用手機直接開啟 LINE Pay 付款</a>
         <p>開啟後<b>自己輸入金額 <span class="mAmt2"></span></b> 再付款。用電腦的話，請用手機 LINE 掃描下方 QR code。</p>
@@ -435,11 +435,11 @@ new ResizeObserver(req).observe(pv.parentElement);
 /* ---------- checkout: create order → upload print pages → LINE Pay ---------- */
 function snapBlob(k,ox,oy,w,h,o,q){const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.setTransform(k,0,0,k,-ox*k,-oy*k);drawSheet(x,o);return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
 async function api(path,opt){const r=await fetch(path,opt);let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||('伺服器錯誤 '+r.status));return d}
-let busy=false,CFG={methods:[],price:199},cur=null;
+let busy=false,CFG={methods:[],price:69},cur=null;
 const PM={linepay_online:['LINE Pay 線上付款','付款完成會自動回到網站'],linepay_qr:['LINE Pay 掃碼付款','用 LINE 掃我們的收款碼，自己輸入金額'],bank:['銀行轉帳／ATM','轉帳後填寫帳號末五碼']};
 function renderMethods(){const el=$('payMethods');if(!CFG.methods.length){el.innerHTML='<p class="meta">付款方式設定中，請稍後再試。</p>';$('pay').disabled=true;return}
   el.innerHTML=CFG.methods.map((m,i)=>`<label class="pm"><input type="radio" name="pm" value="${m}"${i?'':' checked'}><div><b>${PM[m][0]}</b><span>${PM[m][1]}</span></div></label>`).join('');$('pay').disabled=false}
-fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;renderMethods()}).catch(()=>renderMethods());
+fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;if(c.price)$('priceTag').textContent='NT$'+c.price;renderMethods()}).catch(()=>renderMethods());
 const NOTE={linepay_qr:['付款完成後，填寫付款時間','例如：12/15 晚上 9:30'],bank:['轉帳完成後，填寫你的帳號末五碼','例如：12345']};
 function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('manual').hidden=false;scrollTo(0,0);
   $('mId').textContent=r.id;$('mAmt').textContent='NT$'+r.amount;document.querySelectorAll('.mAmt2').forEach(e=>e.textContent='NT$'+r.amount);
