@@ -19,6 +19,8 @@ async function handler(request) {
     baby: clean(b.baby, 6),
     rcp,
     tpl: FRONTS.includes(b.tpl) ? b.tpl : 'yy',
+    // one front template per recipient, at most 6 different ones
+    tpls: rcp.map((_, i) => (Array.isArray(b.tpls) && FRONTS.includes(b.tpls[i]) ? b.tpls[i] : (FRONTS.includes(b.tpl) ? b.tpl : 'yy'))),
     back: BACKS.includes(b.back) ? b.back : 'knot',
     cname: clean(b.cname, 20),
     phone: clean(b.phone, 10).replace(/\D/g, ''),
@@ -33,6 +35,7 @@ async function handler(request) {
   if (!/^09\d{8}$/.test(order.phone)) return fail('手機號碼格式錯誤');
   if (!validEmail(order.email)) return fail('Email 格式錯誤');
   if (b.agree !== true) return fail('請同意照片使用方式');
+  if (new Set(order.tpls).size > 6) return fail('正面款式最多混搭 6 款');
 
   await saveOrder(order);
   return json({ id: order.id, token: order.token, pages: rcp.length });
