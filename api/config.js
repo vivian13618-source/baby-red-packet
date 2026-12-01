@@ -4,6 +4,7 @@ import { json, PRICE } from '../lib/shared.js';
 import { manualInfo } from '../lib/payments.js';
 
 async function handler() {
-  return json({ price: PRICE, ...manualInfo() });
+  const contact = process.env.CONTACT_EMAIL || process.env.SMTP_USER || '';
+  return json({ price: PRICE, contact, ...manualInfo() });
 }
 export const GET = handler;
