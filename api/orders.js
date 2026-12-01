@@ -2,8 +2,10 @@
 import { json, fail, clean, newOrderId, newToken, saveOrder, PRICE, MAX_PAGES } from '../lib/shared.js';
 import { validEmail } from '../lib/mail.js';
 
-const FRONTS = ['yy', 'sy', 'jy', 'xq', 'xdy', 'orange', 'firework', 'packets', 'flower', 'heart'];
-const BACKS = ['knot', 'lantern', 'fu', 'crackers', 'ingot'];
+const FRONTS = ['yy', 'sy', 'jy', 'xq', 'xdy', 'orange', 'firework', 'packets', 'flower', 'heart',
+  'gyfm', 'ylyz', 'yyhy', 'ynjx', 'mmgn', 'xcdj', 'dlgg', 'hkfg', 'cyg', 'xyry'];
+const BACKS = ['knot', 'lantern', 'fu', 'crackers', 'ingot',
+  'sheeps', 'coins', 'clouds', 'plum', 'oranges', 'fireworks', 'hearts', 'violets', 'chun', 'bigsheep'];
 
 async function handler(request) {
   if (request.method !== 'POST') return fail('Method not allowed', 405);

@@ -308,6 +308,13 @@ function knot(c,x,y,s){
   c.strokeStyle='#e8a33d';c.beginPath();c.moveTo(x,y+40*s);c.lineTo(x,y+46*s);c.stroke();circ(c,x,y+48*s,3*s,'#f4c04f');
   c.fillStyle='#d94a33';c.beginPath();c.moveTo(x-3*s,y+50*s);c.lineTo(x+3*s,y+50*s);c.lineTo(x+5.5*s,y+66*s);c.lineTo(x-5.5*s,y+66*s);c.closePath();c.fill();
   c.strokeStyle='#f6b45a';c.lineWidth=.4*s;for(let i=-4;i<=4;i+=2){c.beginPath();c.moveTo(x+i*.6*s,y+52*s);c.lineTo(x+i*1.2*s,y+66*s);c.stroke()}}
+function plum(c,x,y,s,d){ // plum-blossom branch growing sideways (d = 1 right, -1 left)
+  c.strokeStyle='#5a2a1c';c.lineCap='round';c.lineWidth=1.3*s;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+16*s*d,y+12*s,x+40*s*d,y+8*s);c.stroke();
+  c.lineWidth=.8*s;c.beginPath();c.moveTo(x+18*s*d,y+9*s);c.quadraticCurveTo(x+24*s*d,y+18*s,x+32*s*d,y+22*s);c.stroke();c.beginPath();c.moveTo(x+28*s*d,y+9.5*s);c.lineTo(x+34*s*d,y-2*s);c.stroke();
+  [[10,8,3.4],[22,10,3],[33,8,3.6],[40,8,2.6],[31,21,3],[34,-2,2.8]].forEach(([a,b,r])=>flower(c,x+a*s*d,y+b*s,r*s,'#f6a4b4'));
+  [[15,13],[26,16],[37,4]].forEach(([a,b])=>circ(c,x+a*s*d,y+b*s,1*s,'#f6a4b4'))}
+function bubble(c,x,y,w,h,t){c.fillStyle=WOOL;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.moveTo(x-w*.25,y+h/2-1);c.lineTo(x-w*.42,y+h/2+4);c.lineTo(x-w*.05,y+h/2-1);c.fill();txt(c,t,x,y+.3,h*.5,900,SANS,RED,w-4)}
+function tileSheep(c,col,s){for(let r=0;r<8;r++)for(let k=0;k<5;k++){const x=6+k*22+(r%2?11:0),y=30+r*20;if(x<96)sheep(c,x,y,s,col)}}
 function scallop(c,x,y,r,col){c.fillStyle=col;for(let i=0;i<18;i++){const a=i/18*Math.PI*2;c.beginPath();c.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,r*.2,0,7);c.fill()}circ(c,x,y,r,col)}
 
 /* ---------- front templates: frame = photo window, draw = behind, over = stickers on top ---------- */
@@ -342,7 +349,37 @@ const TPL={
    over(c){flower(c,16,162,8,'#b9a6ee');flower(c,76,80,6,'#b9a6ee')}},
  heart:{name:'愛心',frame:F('arch',30,72,52,94),
    draw(c){const r=rnd(3);for(let i=0;i<12;i++){c.globalAlpha=.75;heart(c,8+r()*74,30+r()*140,3+r()*4.5,'#f2a7b6')}c.globalAlpha=1;vtxt(c,st.bless.slice(0,4),16,80,10,GOLD)},
-   over(c){heart(c,78,76,4,'#f2a7b6')}}
+   over(c){heart(c,78,76,4,'#f2a7b6')}},
+ gyfm:{name:'羊羊福滿',goat:1,frame:F('round',14,70,62,92),
+   draw(c){c.save();c.translate(45,40);c.rotate(Math.PI/4);rect(c,-9,-9,18,18,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=.6;c.strokeRect(-7.5,-7.5,15,15);c.restore();txt(c,'福',45,40.5,11,900,SERIF,GOLD);sheep(c,17,34,.72);sheep(c,73,34,.72);txt(c,'羊羊福滿',45,62,8.5,900,SERIF,GOLD,70)},
+   over(c){cloud(c,22,172,.8,GOLD);cloud(c,70,172,.8,GOLD);vtxt(c,st.bless.slice(0,4),84,96,4.6,CREAM)}},
+ ylyz:{name:'羊來運轉',goat:1,frame:F('arch',16,80,58,90),
+   draw(c){c.strokeStyle=GOLD;c.lineWidth=1.2;c.beginPath();c.arc(45,45,16,0,7);c.stroke();c.setLineDash([1.2,1.6]);c.lineWidth=.6;c.beginPath();c.arc(45,45,19,0,7);c.stroke();c.setLineDash([]);sheep(c,45,38,1);txt(c,'羊來運轉',45,72,9.5,900,SERIF,GOLD,70);spark(c,12,36,2.2);spark(c,80,58,1.8)},
+   over(c){coin(c,78,160,3);coin(c,84,168,2.2);vtxt(c,st.bless.slice(0,4),8,104,4.6,CREAM)}},
+ yyhy:{name:'羊羊好運',goat:1,frame:F('round',14,60,62,100),
+   draw(c){tileSheep(c,'#b3272e',.5);c.beginPath();c.roundRect(14,32,62,17,8.5);c.fillStyle=GOLD;c.fill();txt(c,'羊羊好運',45,41,10,900,SERIF,RED,56)},
+   over(c){c.beginPath();c.roundRect(25,165,40,10,5);c.fillStyle=RED;c.fill();txt(c,st.bless,45,170.4,5,900,SANS,CREAM,36)}},
+ ynjx:{name:'羊年吉祥',goat:1,frame:F('round',22,58,52,98),
+   draw(c){knot(c,11,42,.42);vtxt(c,'羊年吉祥',83,62,7.5,GOLD,SERIF);vtxt(c,st.bless.slice(0,4),83,124,4.6,CREAM);spark(c,82,44,2)},
+   over(c){sheep(c,18,148,1);cloud(c,66,172,.8,GOLD)}},
+ mmgn:{name:'咩咩過年',goat:1,frame:F('arch',14,72,62,94),
+   draw(c){sheep(c,22,34,.95);bubble(c,62,40,30,12,'咩～過年囉');spark(c,82,60,2);spark(c,44,58,1.6)},
+   over(c){txt(c,st.bless,45,174,5,900,SANS,CREAM,60);sheep(c,78,150,.7)}},
+ xcdj:{name:'新春大吉',frame:F('round',20,60,50,104),
+   draw(c){firecrackers(c,10,30,8,.8);firecrackers(c,80,30,8,.8);txt(c,'新春大吉',45,44,10,900,SERIF,GOLD,52)},
+   over(c){txt(c,st.bless,45,174,5,900,SANS,CREAM,60);coin(c,12,160,2.6);coin(c,78,164,2.6)}},
+ dlgg:{name:'燈籠高掛',frame:F('arch',14,76,62,90),
+   draw(c){c.strokeStyle='#e8a33d';c.lineWidth=.5;c.beginPath();c.moveTo(2,30);c.quadraticCurveTo(45,40,88,30);c.stroke();lantern(c,18,48,1,'新');lantern(c,45,52,1.1,'春');lantern(c,72,48,1,'樂')},
+   over(c){vtxt(c,st.bless.slice(0,4),83,104,4.6,CREAM);cloud(c,24,172,.8,GOLD)}},
+ hkfg:{name:'花開富貴',frame:F('round',12,70,58,98),
+   draw(c){plum(c,4,34,1,1);vtxt(c,'花開富貴',81,72,7.5,GOLD,SERIF)},
+   over(c){flower(c,68,160,5,'#f6a4b4');flower(c,76,152,3.6,'#f6a4b4');circ(c,62,154,1.2,'#f6a4b4');vtxt(c,st.bless.slice(0,4),81,112,4.6,CREAM)}},
+ cyg:{name:'財源滾滾',frame:F('circle',15,74,60,60),
+   draw(c){ingot(c,45,40,1.7);coin(c,22,38,3);coin(c,68,36,2.6);coin(c,30,30,1.8);coin(c,62,46,1.8);txt(c,'財源滾滾',45,62,9.5,900,SERIF,GOLD,70);txt(c,st.bless,45,150,7,900,SERIF,CREAM,60)},
+   over(c){[[18,168,3],[26,170,2.6],[64,170,2.6],[72,166,3],[45,172,2.2]].forEach(([x,y,r])=>coin(c,x,y,r));ingot(c,45,164,.9)}},
+ xyry:{name:'祥雲如意',frame:F('arch',24,46,58,120),
+   draw(c){c.globalAlpha=.55;[[12,36],[70,30],[16,96],[78,88],[12,150],[74,158]].forEach(([x,y])=>cloud(c,x,y,.9,GOLD));c.globalAlpha=1;vtxt(c,'萬事如意',11,52,8,GOLD,SERIF)},
+   over(c){txt(c,st.bless,53,175,5,900,SANS,CREAM,56)}}
 };
 
 /* ---------- back templates (panel mm; top ~30 mm is covered by the closing flap) ---------- */
@@ -351,7 +388,17 @@ const BACK={
  lantern:{name:'雙燈籠',draw(c){c.strokeStyle='#e8a33d';c.lineWidth=.5;c.beginPath();c.moveTo(4,34);c.quadraticCurveTo(45,46,86,34);c.stroke();lantern(c,28,62,1.5,'春');lantern(c,62,74,1.5,'福');[[14,96],[78,104],[45,40]].forEach(([x,y])=>spark(c,x,y,2.2));txt(c,'新春大吉',45,126,9,900,SERIF,GOLD,70)}},
  fu:{name:'福到了',draw(c){c.save();c.translate(45,84);c.rotate(Math.PI/4);rect(c,-24,-24,48,48,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=1;c.strokeRect(-21,-21,42,42);c.restore();c.save();c.translate(45,84);c.rotate(Math.PI);txt(c,'福',0,1,26,900,SERIF,GOLD);c.restore();[[45,46],[45,122],[11,84],[79,84]].forEach(([x,y])=>circ(c,x,y,2.2,GOLD));txt(c,'福到了',45,140,6,700,SANS,CREAM)}},
  crackers:{name:'鞭炮',draw(c){firecrackers(c,26,32,14,1.1);firecrackers(c,64,32,11,1.1);txt(c,'迎春接福',45,146,8,900,SERIF,GOLD,70)}},
- ingot:{name:'招財進寶',draw(c){[[18,46],[70,52],[20,112],[72,118]].forEach(([x,y])=>cloud(c,x,y,1,GOLD));ingot(c,45,82,3.2);const r=rnd(11);for(let i=0;i<10;i++)coin(c,10+r()*70,40+r()*90,1.4+r()*1.4);txt(c,'招財進寶',45,138,9,900,SERIF,GOLD,70)}}
+ ingot:{name:'招財進寶',draw(c){[[18,46],[70,52],[20,112],[72,118]].forEach(([x,y])=>cloud(c,x,y,1,GOLD));ingot(c,45,82,3.2);const r=rnd(11);for(let i=0;i<10;i++)coin(c,10+r()*70,40+r()*90,1.4+r()*1.4);txt(c,'招財進寶',45,138,9,900,SERIF,GOLD,70)}},
+ sheeps:{name:'羊羊滿版',draw(c){tileSheep(c,'#b3272e',.55);c.beginPath();c.roundRect(18,112,54,16,8);c.fillStyle=GOLD;c.fill();txt(c,'羊年快樂',45,120.5,9,900,SERIF,RED,48)}},
+ coins:{name:'金幣雨',draw(c){const r=rnd(21);for(let i=0;i<40&&i>=0;i++){const x=8+r()*74,y=38+r()*96,z=1.4+r()*2;if(Math.hypot(x-45,y-88)<16)continue;coin(c,x,y,z)}ingot(c,45,88,2.4);txt(c,'金幣滿滿',45,150,9,900,SERIF,GOLD,70)}},
+ clouds:{name:'祥雲',draw(c){[[16,44],[66,40],[40,70],[14,100],[74,104],[44,132],[18,160],[70,164]].forEach(([x,y])=>cloud(c,x,y,1,GOLD));circ(c,45,100,11,GOLD);txt(c,'吉',45,100.5,14,900,SERIF,RED)}},
+ plum:{name:'梅開五福',draw(c){plum(c,4,50,1.1,1);plum(c,86,112,.9,-1);txt(c,'梅開五福',45,152,9,900,SERIF,GOLD,70)}},
+ oranges:{name:'大吉大利',draw(c){orange(c,34,86,11);orange(c,58,94,9);spark(c,18,56,2.2);spark(c,76,62,2);txt(c,'大吉大利',45,132,9,900,SERIF,GOLD,70)}},
+ fireworks:{name:'煙火',draw(c){fw(c,26,56,13,GOLD);fw(c,66,78,11,'#f6c86b');fw(c,30,112,9,'#f3a1a6');fw(c,70,124,7,GOLD);txt(c,'新年快樂',45,156,9,900,SERIF,GOLD,70)}},
+ hearts:{name:'愛心',draw(c){const r=rnd(9);for(let i=0;i<18;i++){c.globalAlpha=.8;heart(c,8+r()*74,38+r()*110,2.5+r()*4,'#f2a7b6')}c.globalAlpha=1;heart(c,45,100,12,'#f6c0c8');txt(c,'平安喜樂',45,156,9,900,SERIF,GOLD,70)}},
+ violets:{name:'紫色花花',draw(c){[[18,46,8],[70,52,10],[40,78,6],[16,110,9],[74,116,7],[46,128,9]].forEach(([x,y,r])=>flower(c,x,y,r,'#b9a6ee'));txt(c,'健康快樂',45,156,9,900,SERIF,GOLD,70)}},
+ chun:{name:'春',draw(c){c.save();c.translate(45,88);c.rotate(Math.PI/4);rect(c,-22,-22,44,44,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=1;c.strokeRect(-19,-19,38,38);c.restore();txt(c,'春',45,89,24,900,SERIF,GOLD);plum(c,2,40,.6,1);txt(c,'迎春納福',45,140,7,700,SANS,CREAM)}},
+ bigsheep:{name:'大羊',draw(c){sheep(c,45,74,2.3);bubble(c,70,40,24,11,'咩～');txt(c,'羊年行好運',45,150,9,900,SERIF,GOLD,70)}}
 };
 
 function framePath(c,f,g){g=g||0;c.beginPath();
