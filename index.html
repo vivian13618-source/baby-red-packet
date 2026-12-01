@@ -468,7 +468,7 @@ $('pay').addEventListener('click',async()=>{
     const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:st.rcp,tpl:st.tpl,back:st.back,cname:n,phone:p,email:l,payMethod:pm,agree:true})});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
     await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:st.rcp[0]},.85));
-    for(let i=0;i<st.rcp.length;i++){step(`產生印刷檔 ${i+1}/${st.rcp.length}…`);let q=.9,b=await snapBlob(300/25.4,0,0,210,297,{who:st.rcp[i],oid:o.id},q);while(b.size>4e6&&q>.5){q-=.1;b=await snapBlob(300/25.4,0,0,210,297,{who:st.rcp[i],oid:o.id},q)}await up(i,b)}
+    for(let i=0;i<st.rcp.length;i++){step(`產生印刷檔 ${i+1}/${st.rcp.length}…`);let q=.9,b=await snapBlob(250/25.4,0,0,210,297,{who:st.rcp[i],oid:o.id},q);while(b.size>1.7e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,{who:st.rcp[i],oid:o.id},q)}await up(i,b)}
     try{sessionStorage.setItem('brp-email',l)}catch(e){}
     if(pm==='linepay_online'){step('前往 LINE Pay…');const r=await api('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token})});location.href=r.paymentUrl;return}
     const r=await api('/api/manual-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token,method:pm})});

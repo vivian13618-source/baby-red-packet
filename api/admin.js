@@ -4,12 +4,14 @@
 //   POST /api/admin { action:'code', id, code } | { action:'delete-files', id }
 import { json, fail, isAdmin, listOrders, loadOrder, saveOrder, readPage, deleteOrderFiles, clean } from '../lib/shared.js';
 import { sendMail, mails, twDeadline, mailReady } from '../lib/mail.js';
+import { ibonReady } from '../lib/ibon.js';
+import { autoFulfil } from '../lib/fulfil.js';
 
 async function handler(request) {
   if (!isAdmin(request)) return fail('密碼錯誤', 401);
   const q = new URL(request.url).searchParams;
 
-  if (request.method === 'GET' && q.get('action') === 'status') return json({ mail: mailReady() });
+  if (request.method === 'GET' && q.get('action') === 'status') return json({ mail: mailReady(), ibon: ibonReady() });
   if (request.method === 'GET' && q.get('action') === 'list') {
     const paid = q.get('all') === '1';
     const orders = (await listOrders()).filter((o) => paid || o.status !== 'draft');
@@ -44,13 +46,20 @@ async function handler(request) {
       if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單不是待確認狀態', 409);
       order.status = 'paid'; order.paidAt = new Date().toISOString();
       await saveOrder(order);
-      const { token, ...o } = order; return json(o);
+      const f = await autoFulfil(order); // no-op until IBON_CLIENT_ID / IBON_SECRET_KEY are set
+      const { token, ...o } = order; return json({ ...o, auto: f });
     }
     if (b.action === 'not-received') {
       if (order.status !== 'payment_reported') return fail('這筆訂單不是待確認狀態', 409);
       order.status = 'awaiting_payment'; order.payNote = (order.payNote || '') + '（查無入帳）';
       await saveOrder(order);
       const { token, ...o } = order; return json(o);
+    }
+    if (b.action === 'auto-ibon') {
+      if (!ibonReady()) return fail('ibon Open API 尚未設定', 409);
+      if (!['paid', 'sent'].includes(order.status)) return fail('訂單還沒確認收款', 409);
+      const f = await autoFulfil(order);
+      const { token, ...o } = order; return json({ ...o, auto: f });
     }
     if (b.action === 'delete-files') {
       await deleteOrderFiles(order.id);

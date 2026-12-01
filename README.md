@@ -41,6 +41,8 @@ lib/shared.js            LINE Pay 簽章、訂單存取、共用工具
 | `BANK_NAME`、`BANK_CODE`、`BANK_ACCOUNT`、`BANK_HOLDER` | 填了 `BANK_ACCOUNT` 就會開放銀行轉帳 |
 | `SMTP_USER`、`SMTP_PASS` | 寄信用的 Gmail 帳號與「應用程式密碼」（SMTP_PASS 選 Sensitive） |
 | `MAIL_FROM_NAME` | 寄件人名稱，預設「寶寶紅包袋」 |
+| `IBON_CLIENT_ID`、`IBON_SECRET_KEY` | ibon 文件上傳 Open API 的 Client ID 與 Secret Key（Sensitive）。填好後「確認已收款」會自動上傳 ibon 並寄出列印碼 |
+| `IBON_PRINT_FORMAT` | 預選列印規格，預設 `FA4CN1`（A4 一般紙、彩色、單面）；`FA4CS1` 為 A4 特殊紙彩色 |
 | `ENABLE_LINEPAY_ONLINE=1` | LINE Pay 線上付款審核通過、填好金鑰後再開 |
 
 出貨流程：客人付款並回報 → 系統寄「已收到訂單」信 → 你核對入帳按「確認已收款」→ 按「上傳 ibon」（開啟 ibon 頁＋下載壓縮後 PDF）→ 拖進 ibon 上傳 → 貼回列印碼按「儲存並寄給客人」，系統寄出含 3 天期限的列印碼信。

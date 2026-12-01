@@ -1,6 +1,7 @@
 // GET /api/linepay-confirm?transactionId=…&orderId=… — LINE Pay sends the buyer here after they approve.
 import { redirect, loadOrder, saveOrder, linePayPost, originOf } from '../lib/shared.js';
 import { sendMail, mails } from '../lib/mail.js';
+import { autoFulfil } from '../lib/fulfil.js';
 
 async function handler(request) {
   const q = new URL(request.url).searchParams, base = originOf(request);
@@ -17,6 +18,7 @@ async function handler(request) {
     order.transactionId = transactionId;
     if (!order.receivedMailAt) { const m = await sendMail(mails.received(order)); if (m.ok) order.receivedMailAt = new Date().toISOString(); }
     await saveOrder(order);
+    await autoFulfil(order);
     return redirect(`${base}/?paid=${order.id}`);
   }
   console.error('LINE Pay confirm failed', order.id, r.returnCode, r.returnMessage);
