@@ -31,7 +31,7 @@ input[type=text],input[type=password]{font:16px "Noto Sans TC";padding:10px 12px
 .sent{font-size:13px;color:#1f6b38;margin:6px 0 0}.sent.exp{color:#9e1b22}
 [hidden]{display:none!important}
 header .sp{flex:1}header .pill{font:700 12px "Noto Sans TC";background:rgba(255,255,255,.15);padding:4px 10px;border-radius:999px}header .pill.bad{background:#ffd36b;color:#5a3d00}header button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font:700 13px "Noto Sans TC"}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}.tabs button{font:700 14px "Noto Sans TC";border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabs b{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:10px;background:#9e1b22;color:#fff;font-size:12px}.tabs b:empty{display:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}.tabs button{font:700 14px "Noto Sans TC";border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabs b{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:10px;background:#9e1b22;color:#fff;font-size:12px}.tabs b:empty{display:none}.tabs b.g{background:#999}
 .stats{font-size:14px;color:var(--mute);margin:4px 0}
 .ord img{cursor:zoom-in}
 .state{border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.state .btn{min-height:38px;padding:8px 14px;font-size:14px}
@@ -53,8 +53,8 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
     <h1>訂單</h1>
     <p class="meta">客人回報付款後，到 LINE Pay 商家 App 核對入帳，再按「確認已收款」。系統會把印刷檔寄給 ibon，拿到列印碼後自動寄給客人。列印碼寄出 30 天後，記得刪除照片檔。</p>
     <p class="warn" id="mailWarn" hidden>⚠️ 寄信功能還沒設定（SMTP_USER／SMTP_PASS），客人收不到通知，ibon 也無法自動上傳。</p>
-    <div class="tabs" id="tabs"><button data-t="todo" class="on">待處理<b id="nTodo"></b></button><button data-t="wait">等 ibon 回信<b id="nWait"></b></button><button data-t="done">已完成</button><button data-t="all">全部</button></div>
-    <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、電話、Email" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 含未送出草稿</label></div>
+    <div class="tabs" id="tabs"><button data-t="todo" class="on">待處理<b id="nTodo"></b></button><button data-t="wait">等 ibon 回信<b id="nWait"></b></button><button data-t="unpaid">未付款<b id="nUnpaid" class="g"></b></button><button data-t="done">已完成</button><button data-t="all">全部</button></div>
+    <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、電話、Email" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 未付款也顯示填到一半的草稿</label></div>
     <p class="stats" id="stats"></p>
     <div id="list"></div>
   </section>
@@ -108,14 +108,15 @@ const H=3600e3,now=()=>Date.now();
 const codeExpired=o=>o.ibonCode&&now()-new Date(o.ibonUploadedAt||o.codeMailAt).getTime()>72*H;
 const needDelete=o=>o.status==='sent'&&!o.filesDeletedAt&&o.codeMailAt&&now()-new Date(o.codeMailAt).getTime()>30*24*H;
 const waiting=o=>o.ibonPending&&!o.ibonCode;
-function bucket(o){if(o.status==='draft'||o.status==='cancelled')return'draft';if(waiting(o))return'wait';
-  if(['awaiting_payment','payment_reported','paid','pending_payment'].includes(o.status)||o.ibonError||codeExpired(o)&&!o.filesDeletedAt||needDelete(o))return'todo';return'done'}
+function bucket(o){if(['draft','awaiting_payment','pending_payment'].includes(o.status))return'unpaid';if(o.status==='cancelled')return'draft';if(waiting(o))return'wait';
+  if(['payment_reported','paid'].includes(o.status)||o.ibonError||codeExpired(o)&&!o.filesDeletedAt||needDelete(o))return'todo';return'done'}
 let TAB='todo';
 const fmt=d=>new Date(d).toLocaleString('zh-TW',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const btn=(a,n,t,cls='')=>`<button class="btn ${cls}" data-a="${a}" data-n="${n}">${t}</button>`;
 function stateBox(o,n){
   if(o.status==='payment_reported')return`<div class="state s-todo">客人說已付款${o.payNote?'（'+esc(o.payNote)+'）':''}，請到 LINE Pay 商家 App 核對 NT$${esc(o.amount)} ${btn('confirm',n,'確認已收款','" style="background:#1f7a3e')}${btn('nores',n,'查無入帳','ghost')}</div>`;
-  if(o.status==='awaiting_payment'||o.status==='pending_payment')return`<div class="state s-todo">等客人付款中 ${btn('confirm',n,'已收到款項','ghost')}</div>`;
+  if(o.status==='draft')return`<div class="state s-wait">客人填到一半沒有送出（沒有選付款方式）</div>`;
+  if(o.status==='awaiting_payment'||o.status==='pending_payment'){const h=Math.floor((now()-new Date(o.createdAt).getTime())/H);return`<div class="state s-wait">等客人付款中・已過 ${h<24?h+' 小時':Math.floor(h/24)+' 天'}${(o.payNote||'').includes('查無入帳')?'（客人回報過，但查無入帳）':''} ${btn('confirm',n,'其實已收到款項','ghost')}</div>`}
   if(o.ibonError)return`<div class="state s-err">⚠️ ${esc(o.ibonError)} ${o.filesDeletedAt?'':btn('auto',n,'重新上傳 ibon')}</div>`;
   if(waiting(o))return`<div class="state s-wait">⏳ ${fmt(o.ibonMailSentAt)} 已寄給 ibon，等回信拿列印碼（頁面會自動檢查） ${btn('check',n,'現在檢查','ghost')}${o.ibonReplySample?'<br>收到的回信看不懂：'+esc(o.ibonReplySample):''}</div>`;
   if(o.status==='paid')return`<div class="state s-todo">已收款，還沒上傳 ibon ${o.filesDeletedAt?'':btn('auto',n,'上傳 ibon 並寄列印碼')}</div>`;
@@ -125,8 +126,8 @@ function stateBox(o,n){
     return`<div class="state s-ok">列印碼 <span class="code">${esc(o.ibonCode)}</span> ${o.codeMailAt?'已寄到 '+esc(o.codeMailTo||o.email):'<b>還沒寄給客人</b>'}・期限 ${fmt(dl)}</div>`}
   return''}
 function render(){
-  const q=$('q').value.trim().toLowerCase(),by={todo:0,wait:0};orders.forEach(o=>{const b=bucket(o);if(b in by)by[b]++});
-  $('nTodo').textContent=by.todo||'';$('nWait').textContent=by.wait||'';
+  const q=$('q').value.trim().toLowerCase(),by={todo:0,wait:0,unpaid:0};orders.forEach(o=>{const b=bucket(o);if(b in by)by[b]++});
+  $('nTodo').textContent=by.todo||'';$('nWait').textContent=by.wait||'';$('nUnpaid').textContent=by.unpaid||'';
   const m=new Date();const mon=orders.filter(o=>['paid','sent'].includes(o.status)&&new Date(o.paidAt||o.createdAt).getMonth()===m.getMonth()&&new Date(o.paidAt||o.createdAt).getFullYear()===m.getFullYear());
   $('stats').textContent=`本月已收款 ${mon.length} 筆・NT$${mon.reduce((a,o)=>a+(+o.amount||0),0).toLocaleString()}・共 ${mon.reduce((a,o)=>a+o.rcp.length,0)} 張`;
   const list=orders.map((o,n)=>[o,n]).filter(([o])=>(TAB==='all'||bucket(o)===TAB)&&(!q||[o.id,o.cname,o.phone,o.email,o.baby,...o.rcp].join(' ').toLowerCase().includes(q)));
@@ -141,7 +142,7 @@ function render(){
     <details class="man"><summary>手動處理</summary>
       <div class="row">${o.filesDeletedAt?'':btn('pdf',n,'下載 PDF','ghost')+btn('ibon',n,'開 ibon 網頁手動上傳','ghost')}${['paid','sent'].includes(o.status)&&!o.filesDeletedAt&&!waiting(o)?btn('auto',n,'重新寄給 ibon','ghost'):''}${o.filesDeletedAt?'':btn('del',n,'刪除照片檔','ghost')}</div>
       <div class="row"><input type="text" id="code${n}" value="${esc(o.ibonCode)}" placeholder="手動貼上 ibon 列印碼" style="flex:1 1 180px">${btn('send',n,'儲存並寄給客人')}${btn('code',n,'只儲存','ghost')}${o.ibonCode?btn('copy',n,'複製訊息','ghost'):''}</div>
-    </details></div></article>`}).join(''):`<p class="meta" style="margin-top:20px">${q?'找不到符合的訂單。':TAB==='todo'?'沒有待處理的訂單 🎉':'目前沒有訂單。'}</p>`;
+    </details></div></article>`}).join(''):`<p class="meta" style="margin-top:20px">${q?'找不到符合的訂單。':TAB==='todo'?'沒有待處理的訂單 🎉':TAB==='unpaid'?'沒有未付款的訂單':'目前沒有訂單。'}</p>`;
   document.querySelectorAll('[data-thumb]').forEach(async el=>{const o=orders.find(x=>x.id===el.dataset.thumb);if(o.filesDeletedAt)return;try{el.src=await img(o.id,'thumb')}catch(e){}});
   schedulePoll();
 }
