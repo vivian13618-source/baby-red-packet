@@ -161,10 +161,10 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 
       <div class="step">
         <h2><i>4</i>要送給誰？</h2>
-        <p class="meta">每位收件人各一張，紅包上會寫「To: 寶寶名字的＿＿」。</p>
-        <label class="f" for="bname">寶寶名字</label>
+        <p class="meta">都是選填。每位收件人各一張，紅包上會寫「To: 滿滿的阿公」；沒有收件人的話，就印一張沒有 To 的紅包袋。</p>
+        <label class="f" for="bname">寶寶名字（選填）</label>
         <input id="bname" type="text" maxlength="6" value="滿滿" autocomplete="off">
-        <label class="f">收件人</label>
+        <label class="f">收件人（選填，最多 8 位）</label>
         <div class="chips" id="rcp"></div>
         <div class="row" style="margin-top:10px">
           <input id="rnew" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 160px" autocomplete="off">
@@ -215,7 +215,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
     <input id="mNote" type="text" maxlength="60" autocomplete="off">
     <button class="btn pay" id="mSent" style="margin-top:12px">我已付款</button>
     <p class="err" id="mErr" role="alert"></p>
-    <p class="meta">付款後我們會在 24 小時內確認，並把 ibon 列印碼寄到你的 Email。還沒付款的話，可以先保留這個頁面。</p>
+    <p class="meta">回報付款後，通常 15 分鐘內會把 ibon 列印碼寄到你的 Email。還沒付款的話，可以先保留這個頁面。</p>
     <p><button class="btn ghost small" id="mRestart" type="button">放棄這筆，重新製作</button></p>
   </div>
 
@@ -225,7 +225,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
     <div class="oid" id="doneId"></div>
     <ol class="flow">
       <li><b id="doneStep1">我們確認照片與排版</b><br><span class="meta" id="doneStep1m">檢查照片清晰度與位置</span></li>
-      <li><b>上傳 7-ELEVEN ibon，取得列印碼</b><br><span class="meta">通常 24 小時內完成（示意）</span></li>
+      <li><b>上傳 7-ELEVEN ibon，取得列印碼</b><br><span class="meta">通常 15 分鐘內完成</span></li>
       <li><b>把 ibon 列印碼寄到你的 Email</b><br><span class="meta" id="doneLine"></span></li>
       <li><b>3 天內到 7-11 ibon 輸入列印碼印出</b><br><span class="meta">ibon 只保留檔案 3 天。選 A4、彩色、實際大小，再沿線剪、摺、黏</span></li>
     </ol>
@@ -379,8 +379,10 @@ function drawSheetInner(c,o){const T=TPL[st.tpl],B=BACK[st.back],who=o.who!=null
   poly(c,OUT);c.fillStyle=RED;c.fill();c.lineWidth=6;c.lineJoin='miter';c.strokeStyle=RED;c.stroke();
   c.save();c.beginPath();c.rect(XB,YP,PW,PH);c.clip();c.translate(XB,YP);B.draw(c);c.restore();
   c.save();c.beginPath();c.rect(XF,YP,PW,PH);c.clip();c.translate(XF,YP);T.draw(c);const bx=box();st.frameOn?photo(c,bx):softPhoto(c,bx);T.over(c);
-  c.beginPath();c.roundRect(24,12,58,10,5);c.fillStyle=CREAM;c.fill();txt(c,'To:',8,16.5,5.5,400,SCRIPT,GOLD,0,'left');
-  txt(c,(st.name||'')+'的'+who,53,17.2,4.6,700,SANS,'#c0392b',50);c.restore();
+  // "To:" line only when there is a recipient; baby name is optional
+  if(who){c.beginPath();c.roundRect(24,12,58,10,5);c.fillStyle=CREAM;c.fill();txt(c,'To:',8,16.5,5.5,400,SCRIPT,GOLD,0,'left');
+    txt(c,(st.name?st.name+'的':'')+who,53,17.2,4.6,700,SANS,'#c0392b',50)}
+  c.restore();
   c.setLineDash([2,1.4]);c.lineWidth=.2;c.strokeStyle='rgba(255,255,255,.4)';[[21,60,21,240],[111,60,111,240],[111,60,201,60],[111,240,201,240]].forEach(([a,b,d,e])=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()});
   c.setLineDash([]);poly(c,OUT);c.lineWidth=.25;c.strokeStyle='rgba(0,0,0,.7)';c.stroke();
   txt(c,'上膠',156,252,3,700,SANS,'rgba(255,255,255,.5)');c.save();c.translate(15,150);c.rotate(-Math.PI/2);txt(c,'上膠',0,0,3,700,SANS,'rgba(255,255,255,.5)');c.restore();
@@ -426,7 +428,7 @@ document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{c
 /* recipients + blessings */
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function chips(){
-  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">至少加入一位收件人</span>');
+  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：會印一張沒有 To 的紅包袋</span>');
   $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless?' on':''}">${b}</button>`).join('');
   $('radd').disabled=st.rcp.length>=8;
   $('pickRow').hidden=st.slots.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
@@ -494,15 +496,16 @@ $('mSent').addEventListener('click',async()=>{const note=$('mNote').value.trim()
 $('pay').addEventListener('click',async()=>{
   if(busy)return;
   const n=$('cname').value.trim(),l=$('cemail').value.trim(),pm=(document.querySelector('input[name=pm]:checked')||{}).value;let m='';
-  if(!st.img)m='請先上傳寶寶照片。';else if(!st.name)m='請填寫寶寶名字。';else if(!st.rcp.length)m='請至少加入一位收件人。';else if(!n)m='請填寫您的稱呼。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(l))m='請填寫正確的 Email，列印碼會寄到這裡。';else if(!pm)m='請選擇付款方式。';else if(!$('agree').checked)m='請勾選同意照片使用方式。';
+  if(!st.img)m='請先上傳寶寶照片。';else if(!n)m='請填寫您的稱呼。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(l))m='請填寫正確的 Email，列印碼會寄到這裡。';else if(!pm)m='請選擇付款方式。';else if(!$('agree').checked)m='請勾選同意照片使用方式。';
   $('err').textContent=m;if(m)return;
   busy=true;$('pay').disabled=true;const step=t=>$('payStep').textContent=t;
   try{
     step('建立訂單中…');
-    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:st.rcp,tpl:st.slots[st.rs[0]].f,back:st.slots[st.rs[0]].b,tpls:st.rs.map(i=>st.slots[i].f),backs:st.rs.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true})});
+    const RC=st.rcp.length?st.rcp:[''],RS=st.rcp.length?st.rs:[st.cs];
+    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true})});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
-    await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:st.rcp[0],slot:st.rs[0]},.85));
-    for(let i=0;i<st.rcp.length;i++){step(`產生印刷檔 ${i+1}/${st.rcp.length}…`);const po={who:st.rcp[i],slot:st.rs[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}
+    await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:RC[0],slot:RS[0]},.85));
+    for(let i=0;i<RC.length;i++){step(`產生印刷檔 ${i+1}/${RC.length}…`);const po={who:RC[i],slot:RS[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}
     try{sessionStorage.setItem('brp-email',l)}catch(e){}
     if(pm==='linepay_online'){step('前往 LINE Pay…');const r=await api('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token})});location.href=r.paymentUrl;return}
     const r=await api('/api/manual-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token,method:pm})});

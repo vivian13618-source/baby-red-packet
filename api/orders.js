@@ -9,7 +9,9 @@ async function handler(request) {
   if (request.method !== 'POST') return fail('Method not allowed', 405);
   let b; try { b = await request.json(); } catch { return fail('資料格式錯誤'); }
 
-  const rcp = Array.isArray(b.rcp) ? b.rcp.map((r) => clean(r, 6)).filter(Boolean).slice(0, MAX_PAGES) : [];
+  // recipients are optional: none → one page without the "To:" line (stored as [''])
+  let rcp = Array.isArray(b.rcp) ? b.rcp.map((r) => clean(r, 6)).filter(Boolean).slice(0, MAX_PAGES) : [];
+  if (!rcp.length) rcp = [''];
   const order = {
     id: newOrderId(),
     token: newToken(),
@@ -30,8 +32,6 @@ async function handler(request) {
     uploaded: [],
     ibonCode: '',
   };
-  if (!order.baby) return fail('請填寫寶寶名字');
-  if (!rcp.length) return fail('請至少加入一位收件人');
   if (!order.cname) return fail('請填寫稱呼');
   if (!validEmail(order.email)) return fail('Email 格式錯誤');
   if (b.agree !== true) return fail('請同意照片使用方式');

@@ -136,7 +136,7 @@ function render(){
     <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span></h3>
     <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}・${esc(PAYM[o.payMethod]||'')}<br>
     ${o.phone?esc(o.phone)+'・':''}${esc(o.email||'')}<br>
-    寶寶「${esc(o.baby)}」給 ${esc(o.rcp.join('、'))}<br>
+    ${o.baby?'寶寶「'+esc(o.baby)+'」':'沒填寶寶名字'}・${o.rcp.filter(Boolean).length?'給 '+esc(o.rcp.filter(Boolean).join('、')):'沒有收件人（不印 To）'}<br>
     款式：${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}${o.filesDeletedAt?'<br>照片檔已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>
     ${stateBox(o,n)}
     <details class="man"><summary>手動處理</summary>
@@ -169,7 +169,7 @@ $('list').addEventListener('click',async e=>{
       toast(d.mailError?'列印碼已儲存，但'+d.mailError+'，請用「複製訊息」手動傳':'已寄給 '+d.email)}
     if(b.dataset.a==='confirm'||b.dataset.a==='nores'){if(b.dataset.a==='confirm'){b.disabled=true;b.textContent=IBON?'處理中：上傳 ibon、等列印碼（約 1 分鐘）…':'處理中…'}const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:b.dataset.a==='confirm'?'confirm-paid':'not-received',id:o.id})});const d=await r.json();orders[+b.dataset.n]=d;render();toast(b.dataset.a!=='confirm'?'已退回待付款':d.auto&&d.auto.ok?'已確認收款，並自動上傳 ibon、寄出列印碼 '+d.auto.pincode:d.auto&&d.auto.pending?'已確認收款並寄給 ibon，回信還沒到，稍後按「重新整理」':d.auto&&d.auto.error?'已確認收款，但自動上傳失敗：'+d.auto.error:'已確認收款，可以上傳 ibon 了')}
     if(b.dataset.a==='code'){const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'code',id:o.id,code:$('code'+b.dataset.n).value})});orders[+b.dataset.n]=await r.json();render();toast('已儲存')}
-    if(b.dataset.a==='copy'){const msg=`${o.cname}您好，${o.baby}的專屬紅包袋好囉！共 ${o.rcp.length} 張：${o.rcp.join('、')}\n\n7-ELEVEN ibon 列印碼：${o.ibonCode}\n訂單編號：${o.id}\n\n列印方式：\n1. 到任一 7-11 的 ibon 機台，選擇列印服務並輸入列印碼\n2. 紙張選 A4、彩色、實際大小（不要選符合頁面）\n3. 印好後沿黑色實線剪下、虛線摺、「上膠」處黏合\n\nibon 只保留檔案 3 天，請盡快列印。新年快樂！`;await navigator.clipboard.writeText(msg);toast('已複製訊息')}
+    if(b.dataset.a==='copy'){const msg=`${o.cname}您好，${o.baby?o.baby+'的':''}專屬紅包袋好囉！共 ${o.rcp.length} 張${o.rcp.filter(Boolean).length?'：'+o.rcp.filter(Boolean).join('、'):''}\n\n7-ELEVEN ibon 列印碼：${o.ibonCode}\n訂單編號：${o.id}\n\n列印方式：\n1. 到任一 7-11 的 ibon 機台，選擇列印服務並輸入列印碼\n2. 紙張選 A4、彩色、實際大小（不要選符合頁面）\n3. 印好後沿黑色實線剪下、虛線摺、「上膠」處黏合\n\nibon 只保留檔案 3 天，請盡快列印。新年快樂！`;await navigator.clipboard.writeText(msg);toast('已複製訊息')}
     if(b.dataset.a==='del'){if(!window.confirm(`確定刪除 ${o.id} 的照片與印刷檔？刪除後無法再下載。`))return;await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete-files',id:o.id})});toast('已刪除');load()}
   }catch(err){toast(err.message);b.disabled=false}
 });
