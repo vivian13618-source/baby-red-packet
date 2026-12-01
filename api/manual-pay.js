@@ -1,5 +1,6 @@
 // POST /api/manual-pay { id, token, method: 'linepay_qr' | 'bank' } — order is complete; buyer will pay by scan or transfer.
-import { json, fail, loadOrder, saveOrder } from '../lib/shared.js';
+import { json, fail, loadOrder, saveOrder, originOf } from '../lib/shared.js';
+import { sendMail, mails } from '../lib/mail.js';
 import { manualInfo } from '../lib/payments.js';
 
 async function handler(request) {
@@ -15,6 +16,13 @@ async function handler(request) {
 
   order.status = 'awaiting_payment';
   order.payMethod = b.method;
+  // first time only: email the order number, how to pay, and the link to report payment later
+  if (!order.awaitMailAt) {
+    const o = originOf(request);
+    const qrImg = b.method === 'linepay_qr' && info.qr ? (info.qr.startsWith('https://') ? info.qr : o + info.qr) : null;
+    const m = await sendMail(mails.awaitPay(order, { payUrl: `${o}/paid.html?id=${order.id}`, qrImg, qrLink: b.method === 'linepay_qr' ? info.qrLink : null, bank: b.method === 'bank' ? info.bank : null }));
+    if (m.ok) order.awaitMailAt = new Date().toISOString();
+  }
   await saveOrder(order);
   return json({ id: order.id, amount: order.amount, method: b.method, qr: info.qr, qrLink: info.qrLink, bank: info.bank });
 }
