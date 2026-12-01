@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回報付款｜寶寶紅包袋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#1c1311);--card:light-dark(#fff,#2a1d1a);--ink:light-dark(#2a1a14,#f6eadf);--mute:light-dark(#7a665c,#b9a69b);--line:light-dark(#eadfd2,#3d2c27);--red:light-dark(#9e1b22,#ff6b5e);--rb:#9e1b22;--gold:#c99a3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif}
+header{background:var(--rb);color:#fff6e8;padding:12px max(5vw,16px);display:flex;align-items:center;gap:16px}
+header a{color:inherit;text-decoration:none;font:900 20px/1 "Noto Serif TC",serif}header small{display:block;font:400 12px/1.4 "Noto Sans TC";opacity:.8;margin-top:4px}
+main{max-width:520px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px}
+h1{font:900 clamp(26px,6vw,34px)/1.2 "Noto Serif TC",serif;margin:0 0 6px}
+.meta{font-size:14px;color:var(--mute);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
+label{display:block;font-weight:700;margin:16px 0 6px}label:first-child{margin-top:0}label small{font-weight:400;color:var(--mute)}
+input{width:100%;font:16px "Noto Sans TC";color:var(--ink);background:var(--bg);padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;min-height:46px}
+input:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{width:100%;margin-top:20px;font:700 17px "Noto Sans TC";border:0;border-radius:14px;padding:14px;min-height:50px;cursor:pointer;background:#1f7a3e;color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.err{color:var(--red);font-weight:700;font-size:14px;min-height:1.4em;margin:10px 0 0}
+.ok{text-align:center}.ok .big{font-size:48px;line-height:1}.ok b{color:var(--red)}
+a.back{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+.step{display:flex;gap:10px;align-items:center;font:900 18px "Noto Serif TC",serif;margin:0 0 10px}.step i{font-style:normal;width:28px;height:28px;border-radius:14px;background:var(--rb);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:700 15px "Noto Sans TC";flex:none}
+.pay{text-align:center}.pay img{width:min(240px,70vw);aspect-ratio:1;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--line)}
+.amt{font:900 30px "Noto Serif TC",serif;color:var(--red);margin:4px 0}
+.lp{display:block;margin-top:12px;background:#06c755;color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:13px;min-height:48px}
+.bank{text-align:left;font-size:15px;background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:12px}
+</style>
+</head>
+<body>
+<header><a href="/">寶寶紅包袋<small>Baby Red Packet Studio</small></a></header>
+<main>
+  <section id="form">
+    <h1>回報付款</h1>
+    <p class="meta">先付款，再填寫下面的資料。我們核對入帳後，會把 ibon 列印碼寄到你的 Email。</p>
+    <div class="card pay" id="payBox" hidden>
+      <p class="step"><i>1</i>付款</p>
+      <div class="amt" id="amt"></div>
+      <p class="meta" id="payHint"></p>
+      <div id="qrWrap" hidden><img id="qr" alt="LINE Pay 收款碼"><p class="meta">用 LINE 掃描收款碼，輸入上面的金額付款</p><a class="lp" id="qrLink" hidden target="_blank" rel="noopener">用手機直接開啟 LINE Pay 付款</a></div>
+      <div class="bank" id="bank" hidden></div>
+    </div>
+    <form class="card" id="f" novalidate>
+      <p class="step"><i id="n2">2</i>付款後回報</p>
+      <label for="oid">訂單編號 <small>例如 BRP261201-AB12CD</small></label>
+      <input id="oid" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BRP" maxlength="20" required>
+      <label for="phone">下單時填的手機號碼 <small>用來確認是你的訂單</small></label>
+      <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="09xxxxxxxx" autocomplete="tel" required>
+      <label for="when">付款時間</label>
+      <input id="when" type="datetime-local" required>
+      <label for="note">備註 <small>選填，例如付款金額、帳號末五碼</small></label>
+      <input id="note" maxlength="40" autocomplete="off">
+      <button class="btn" id="go">送出付款通知</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <p class="meta" style="margin-top:14px">訂單編號在下單完成的畫面上（BRP 開頭）。找不到的話，請來信告訴我們你的名字和手機。</p>
+  </section>
+  <section id="done" class="card ok" hidden>
+    <div class="big">🧧</div>
+    <h1 style="margin-top:10px">收到了！</h1>
+    <p>訂單 <b id="dId"></b> 的付款通知已送出。<br>我們核對入帳後，會把 ibon 列印碼寄到 <b id="dMail"></b>。</p>
+    <p class="meta">通常在 24 小時內，沒收到的話記得看一下垃圾信件匣。</p>
+  </section>
+  <p style="margin-top:20px"><a class="back" href="/">← 回到紅包袋製作</a></p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);if(qs.get('id'))$('oid').value=qs.get('id');
+// default the time to "now" in the customer's local time
+const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('when').value=d.toISOString().slice(0,16);$('when').max=$('when').value;
+fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+  if(!c.qr&&!c.bank){$('n2').parentElement.innerHTML='付款後回報';return}
+  $('payBox').hidden=false;$('amt').textContent='NT$'+c.price;$('payHint').textContent='每組紅包袋 NT$'+c.price+'（門市列印費另計）';
+  if(c.qr){$('qrWrap').hidden=false;$('qr').src=c.qr;if(c.qrLink){$('qrLink').hidden=false;$('qrLink').href=c.qrLink}}
+  if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
+}).catch(()=>{});
+$('oid').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');e.target.setSelectionRange(p,p)});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const id=$('oid').value.trim().toUpperCase(),phone=$('phone').value.replace(/\D/g,''),when=$('when').value,note=$('note').value.trim();
+  let m='';if(!/^BRP\d{6}-[A-Z0-9]{6}$/.test(id))m='訂單編號格式不對，應該像 BRP261201-AB12CD。';else if(!/^09\d{8}$/.test(phone))m='手機號碼是 09 開頭的 10 碼。';else if(!when)m='請填寫付款時間。';
+  $('err').textContent=m;if(m)return;
+  $('go').disabled=true;$('go').textContent='送出中…';
+  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,phone,paidAt:when,note})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'送出失敗，請稍後再試');
+    $('dId').textContent=id;$('dMail').textContent=j.email||'你的 Email';$('form').hidden=true;$('done').hidden=false;try{localStorage.removeItem('brp-pending')}catch(_){} }
+  catch(err){$('err').textContent=err.message;$('go').disabled=false;$('go').textContent='送出付款通知'}
+});
+}
+</script>
+</body>
+</html>
