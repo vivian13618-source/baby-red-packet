@@ -20,10 +20,10 @@ async function handler(request) {
   if (!order.awaitMailAt) {
     const o = originOf(request);
     const qrImg = b.method === 'linepay_qr' && info.qr ? (info.qr.startsWith('https://') ? info.qr : o + info.qr) : null;
-    const m = await sendMail(mails.awaitPay(order, { payUrl: `${o}/paid.html?id=${order.id}`, qrImg, qrLink: b.method === 'linepay_qr' ? info.qrLink : null, bank: b.method === 'bank' ? info.bank : null }));
+    const m = await sendMail(mails.awaitPay(order, { payUrl: `${o}/paid.html?id=${order.id}`, qrImg, bank: b.method === 'bank' ? info.bank : null }));
     if (m.ok) order.awaitMailAt = new Date().toISOString();
   }
   await saveOrder(order);
-  return json({ id: order.id, amount: order.amount, method: b.method, qr: info.qr, qrLink: info.qrLink, bank: info.bank });
+  return json({ id: order.id, amount: order.amount, method: b.method, qr: info.qr, bank: info.bank });
 }
 export const POST = handler;

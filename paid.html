@@ -43,7 +43,7 @@ a.back{color:var(--mute);font-size:14px}
       <p class="step"><i>1</i>付款</p>
       <div class="amt" id="amt"></div>
       <p class="meta" id="payHint"></p>
-      <div id="qrWrap" hidden><img id="qr" alt="LINE Pay 收款碼"><p class="meta">用 LINE 掃描收款碼，輸入上面的金額付款</p><a class="lp" id="qrLink" hidden target="_blank" rel="noopener">用手機直接開啟 LINE Pay 付款</a></div>
+      <div id="qrWrap" hidden><img id="qr" alt="LINE Pay 收款碼"><p class="meta">用 LINE 掃描收款碼，輸入上面的金額付款</p></div>
       <div class="bank" id="bank" hidden></div>
     </div>
     <form class="card" id="f" novalidate>
@@ -78,7 +78,7 @@ const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('when').
 fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
   if(!c.qr&&!c.bank){$('n2').parentElement.innerHTML='付款後回報';return}
   $('payBox').hidden=false;$('amt').textContent='NT$'+c.price;$('payHint').textContent='每組紅包袋 NT$'+c.price+'（門市列印費另計）';
-  if(c.qr){$('qrWrap').hidden=false;$('qr').src=c.qr;if(c.qrLink){$('qrLink').hidden=false;$('qrLink').href=c.qrLink}}
+  if(c.qr){$('qrWrap').hidden=false;$('qr').src=c.qr;}
   if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
 }).catch(()=>{});
 $('oid').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');e.target.setSelectionRange(p,p)});

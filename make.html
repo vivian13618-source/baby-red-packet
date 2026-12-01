@@ -201,8 +201,8 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
     <div class="paybox">
       <p class="amt">應付金額 <b id="mAmt">NT$69</b></p>
       <div id="mQr" hidden>
-        <a class="btn pay" id="mQrLink" href="#" rel="noopener" hidden style="text-decoration:none;margin-bottom:6px">用手機直接開啟 LINE Pay 付款</a>
-        <p>開啟後<b>自己輸入金額 <span class="mAmt2"></span></b> 再付款。用電腦的話，請用手機 LINE 掃描下方 QR code。</p>
+        
+        <p>用 LINE 掃描下方 QR code，<b>自己輸入金額 <span class="mAmt2"></span></b> 再付款。</p>
         <img id="mQrImg" alt="LINE Pay 收款 QR code" width="240" height="240">
         <p class="meta">用手機瀏覽的話，可以先截圖，再從 LINE 掃描相簿裡的圖片。</p>
       </div>
@@ -480,7 +480,7 @@ const NOTE={linepay_qr:['付款完成後，填寫付款時間','例如：12/15 �
 function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('manual').hidden=false;scrollTo(0,0);
   $('mId').textContent=r.id;$('mLater').href='/paid.html?id='+encodeURIComponent(r.id);$('mAmt').textContent='NT$'+r.amount;document.querySelectorAll('.mAmt2').forEach(e=>e.textContent='NT$'+r.amount);
   $('mQr').hidden=r.method!=='linepay_qr';$('mBank').hidden=r.method!=='bank';
-  if(r.method==='linepay_qr'){$('mQrImg').src=r.qr||'/linepay-qr.png';const L=$('mQrLink');if(r.qrLink&&/^https:\/\/qrcodepay\.line\.me\//.test(r.qrLink)){L.href=r.qrLink;L.hidden=false}else L.hidden=true}
+  if(r.method==='linepay_qr'){$('mQrImg').src=r.qr||'/linepay-qr.png';}
   if(r.method==='bank'&&r.bank){$('bName').textContent=[r.bank.name,r.bank.code&&'（'+r.bank.code+'）'].filter(Boolean).join(' ');$('bAcct').textContent=r.bank.account;$('bHolder').textContent=r.bank.holder}
   $('mNoteLabel').textContent=NOTE[r.method][0];$('mNote').placeholder=NOTE[r.method][1];
   try{localStorage.setItem('brp-pending',JSON.stringify(r))}catch(e){}}
