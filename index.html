@@ -55,7 +55,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .tpl{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:700 13px "Noto Sans TC"}
 .tpl canvas{width:44px;height:88px;border-radius:2px;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
 .tpl.on{border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}
-.tpl{position:relative}.tpl .n{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px "Noto Sans TC";display:none}.tpl.sel .n{display:block}.tpl.sel{border-color:var(--red)}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 2px}.slot{position:relative;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 12px "Noto Sans TC";color:var(--ink)}.slot canvas{width:64px;height:64px}.slot.on{border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}.slot .x{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:10px;background:#666;color:#fff;font:700 13px/20px sans-serif;font-style:normal;text-align:center}.slot .un{color:#c0392b;font-weight:400;font-size:11px}.slot.add{justify-content:center;min-width:80px;min-height:92px;color:var(--red);border-style:dashed;font-size:13px}.slot.add b{font-size:24px;line-height:1}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pick button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13px "Noto Sans TC";cursor:pointer}.pick button.on{border-color:var(--red);background:var(--red);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 8px 6px 14px;font:700 15px "Noto Sans TC";min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -144,7 +144,9 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 
       <div class="step">
         <h2><i>2</i>選擇正面款式</h2>
-        <p class="meta">可以混搭，最多選 6 款，每位收件人各配一款。再點一次已選的款式可以取消。<b id="selCount"></b></p>
+        <p class="meta">最多做 6 款，每位收件人各配一款。同一個正面可以按「＋ 新增一款」再做一次，搭配不同背面。</p>
+        <div class="slots" id="slots"></div>
+        <p class="grp" id="slotHint"></p>
         <p class="grp">羊年限定</p>
         <div class="tpls" id="tplsGoat"></div>
         <p class="grp">經典款</p>
@@ -152,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
       </div>
 
       <div class="step">
-        <h2><i>3</i>選擇背面款式</h2>
+        <h2><i>3</i><span id="backTitle">選擇背面款式</span></h2>
         <div class="tpls" id="tplsBack"></div>
       </div>
 
@@ -242,14 +244,19 @@ const SANS='"Noto Sans TC",sans-serif',SERIF='"Noto Serif TC",serif',SCRIPT='Pac
 const RED='#9e1b22',GOLD='#f4b740',CREAM='#fbe3b5',WOOL='#fff6e6';
 const BLESS=['新年快樂','平安長大','健康快樂','大吉大利','恭喜發財'];
 const $=id=>document.getElementById(id);
-const st={tpl:'yy',sel:['yy'],rt:['yy','yy'],manual:false,pos:{},back:'knot',img:null,frameOn:false,feather:.45,dragMode:'move',name:'滿滿',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',view:'front'};
-// photo position is kept per front template (each template's photo frame is different)
-const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1};
-['ox','oy','px','py','ps','zoom'].forEach(f=>Object.defineProperty(st,f,{get(){return(st.pos[st.tpl]||DEFPOS)[f]},set(v){(st.pos[st.tpl]||(st.pos[st.tpl]={...DEFPOS}))[f]=v}}));
-const MAXSEL=6;
-function leastUsed(){const n={};st.sel.forEach(k=>n[k]=0);st.rt.forEach(k=>k in n&&n[k]++);return st.sel.reduce((a,k)=>n[k]<n[a]?k:a,st.sel[0])}
-function assign(){if(!st.manual)st.rt=st.rcp.map((_,i)=>st.sel[i%st.sel.length]);else st.rt=st.rcp.map((_,i)=>st.sel.includes(st.rt[i])?st.rt[i]:null).map(k=>k||st.sel[0]);syncTpl()}
-function syncTpl(){st.tpl=st.rt[st.cur]||st.sel[0];const z=document.getElementById('zoom'),p=document.getElementById('psize');if(z){z.value=st.zoom;p.value=st.ps}}
+const st={slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,img:null,frameOn:false,feather:.45,dragMode:'move',name:'滿滿',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',view:'front'};
+// A "slot" (款) = one front + one back + its own photo position. Up to 6 slots; each recipient uses one slot.
+const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1},MAXSLOT=6;let OVT=null,OVB=null;
+Object.defineProperty(st,'tpl',{get(){return OVT||st.slots[st.cs].f}});
+Object.defineProperty(st,'back',{get(){return OVB||st.slots[st.cs].b}});
+const SP=()=>st.slots[st.cs].pos;
+['ox','oy','px','py','ps','zoom'].forEach(f=>Object.defineProperty(st,f,{get(){const p=SP();return f in p?p[f]:DEFPOS[f]},set(v){SP()[f]=v}}));
+function leastUsed(){const c=st.slots.map(()=>0);st.rs.forEach(x=>c[x]++);return c.indexOf(Math.min(...c))}
+function assign(){const n=st.slots.length;st.rs=st.manual?st.rs.map(x=>x>=0&&x<n?x:leastUsed()):st.rcp.map((_,i)=>i%n)}
+function syncUI(){const z=document.getElementById('zoom');if(z){z.value=st.zoom;document.getElementById('psize').value=st.ps}}
+function focusSlot(i){st.cs=i;if(st.rs[st.cur]!==i){const j=st.rs.indexOf(i);if(j>=0)st.cur=j}syncUI()}
+function whoFor(i){if(st.rs[st.cur]===i)return st.rcp[st.cur]||'';const j=st.rs.indexOf(i);return j>=0?st.rcp[j]:''}
+const slotLabel=i=>`款 ${i+1}`;
 
 /* ---------- primitives (mm) ---------- */
 const poly=(c,p)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()};
@@ -366,8 +373,8 @@ function photo(c,f){
 
 /* ---------- full sheet ---------- */
 function drawSheet(c,o){
-  o=o||{};const keep=st.tpl;if(o.tpl)st.tpl=o.tpl;try{drawSheetInner(c,o)}finally{st.tpl=keep}}
-function drawSheetInner(c,o){const T=TPL[st.tpl],B=BACK[o.back||st.back],who=o.who!=null?o.who:(st.rcp[st.cur]||'');
+  o=o||{};const kc=st.cs;if(o.slot!=null)st.cs=o.slot;OVT=o.tpl||null;OVB=o.back||null;try{drawSheetInner(c,o)}finally{st.cs=kc;OVT=OVB=null}}
+function drawSheetInner(c,o){const T=TPL[st.tpl],B=BACK[st.back],who=o.who!=null?o.who:whoFor(st.cs);
   c.fillStyle='#fff';c.fillRect(0,0,210,297);
   poly(c,OUT);c.fillStyle=RED;c.fill();c.lineWidth=6;c.lineJoin='miter';c.strokeStyle=RED;c.stroke();
   c.save();c.beginPath();c.rect(XB,YP,PW,PH);c.clip();c.translate(XB,YP);B.draw(c);c.restore();
@@ -395,33 +402,39 @@ let raf=0;const req=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(ren
 async function fonts(){const s=st.name+st.bless+st.rcp.join('')+'的寶寶照片上膠沿黑色實線剪下虛線摺處黏合上方開口放紅包列印請選彩色實際大小福春新年快樂平安長大健康大吉利恭喜發財羊得意三開泰如喜氣行運丁未新春到了迎接招財進寶';
   try{await Promise.all(['900 10px "Noto Serif TC"','900 10px "Noto Sans TC"','700 10px "Noto Sans TC"','400 10px "Noto Sans TC"','400 10px Pacifico'].map(f=>document.fonts.load(f,s+'Happy New Year To: 2027')))}catch(e){}req()}
 
-const card=(k,n,g)=>`<button class="tpl" data-g="${g}" data-k="${k}"><span class="n"></span><canvas width="88" height="176"></canvas>${n}</button>`;
+const card=(k,n,g)=>`<button class="tpl" data-g="${g}" data-k="${k}"><canvas width="88" height="176"></canvas>${n}</button>`;
 $('tplsGoat').innerHTML=Object.entries(TPL).filter(([,t])=>t.goat).map(([k,t])=>card(k,t.name,'f')).join('');
 $('tplsClassic').innerHTML=Object.entries(TPL).filter(([,t])=>!t.goat).map(([k,t])=>card(k,t.name,'f')).join('');
 $('tplsBack').innerHTML=Object.entries(BACK).map(([k,t])=>card(k,t.name,'b')).join('');
 function thumbs(){document.querySelectorAll('.tpl').forEach(b=>{const cv=b.querySelector('canvas'),c=cv.getContext('2d'),k=cv.width/PW,f=b.dataset.g==='f';
-  c.setTransform(k,0,0,k,-(f?XF:XB)*k,-YP*k);drawSheet(c,f?{tpl:b.dataset.k}:{back:b.dataset.k});const i=f?st.sel.indexOf(b.dataset.k):-1;b.classList.toggle('on',f?b.dataset.k===st.tpl:b.dataset.k===st.back);b.classList.toggle('sel',i>=0);b.querySelector('.n').textContent=i>=0?i+1:''});
-  $('selCount').textContent=`（已選 ${st.sel.length}/${MAXSEL}）`}
+  c.setTransform(k,0,0,k,-(f?XF:XB)*k,-YP*k);drawSheet(c,f?{tpl:b.dataset.k}:{back:b.dataset.k});b.classList.toggle('on',f?b.dataset.k===st.slots[st.cs].f:b.dataset.k===st.slots[st.cs].b)});
+  slotsUI()}
+function slotsUI(){const used=st.slots.map((_,i)=>st.rs.includes(i));
+  $('slots').innerHTML=st.slots.map((x,i)=>`<button class="slot${i===st.cs?' on':''}" data-s="${i}" aria-label="${slotLabel(i)}"><canvas width="88" height="88"></canvas>${slotLabel(i)}${used[i]?'':'<span class="un">還沒有人用</span>'}${st.slots.length>1?`<i class="x" data-sdel="${i}" role="button" aria-label="刪除${slotLabel(i)}">×</i>`:''}</button>`).join('')+(st.slots.length<MAXSLOT?'<button class="slot add" id="slotAdd"><b>＋</b>新增一款</button>':'');
+  $('slots').querySelectorAll('.slot canvas').forEach((cv,i)=>{const c=cv.getContext('2d'),k=44/PW;
+    [[0,XF],[44,XB]].forEach(([dx,sx])=>{c.save();c.beginPath();c.rect(dx,0,44,88);c.clip();c.setTransform(k,0,0,k,dx-sx*k,-YP*k);drawSheet(c,{slot:i,who:''});c.restore()})});
+  $('slotHint').textContent=st.slots.length>1?`正在設計「${slotLabel(st.cs)}」：點下面的正面款式來換`:'';
+  $('backTitle').textContent=st.slots.length>1?`幫「${slotLabel(st.cs)}」選背面`:'選擇背面款式'}
 function setView(v){st.view=v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}
-document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.tpl');if(!b)return;if(b.dataset.g==='f'){const k=b.dataset.k,i=st.sel.indexOf(k);
-    if(i<0){if(st.sel.length>=MAXSEL){toast(`最多選 ${MAXSEL} 款，先點已選的款式取消一個`);return}st.sel.push(k);if(st.manual){st.rt[st.cur]=k}assign();const j=st.rt.indexOf(k);if(j>=0)st.cur=j}
-    else if(k===st.tpl&&st.sel.length>1){st.sel.splice(i,1);assign()}
-    else{const j=st.rt.indexOf(k);if(j>=0)st.cur=j;else{st.manual=true;st.rt[st.cur]=k}}
-    syncTpl();clamp();chips();setView('front')}else{st.back=b.dataset.k;setView('back')}req()}));
+$('slots').addEventListener('click',e=>{const d=e.target.closest('[data-sdel]');
+  if(d){const i=+d.dataset.sdel;st.slots.splice(i,1);st.rs=st.rs.map(x=>x===i?-1:x>i?x-1:x);assign();st.cs=Math.min(st.cs>i?st.cs-1:st.cs,st.slots.length-1);focusSlot(st.cs);chips();req();return}
+  if(e.target.closest('#slotAdd')){if(st.slots.length>=MAXSLOT)return;const c=st.slots[st.cs];st.slots.push({f:c.f,b:c.b,pos:{...c.pos}});const n=st.slots.length-1;
+    if(st.manual){if(st.rcp.length)st.rs[st.cur]=n}else assign();focusSlot(n);chips();setView('front');req();toast(`已新增${slotLabel(n)}，換個正面或背面吧`);return}
+  const b=e.target.closest('.slot');if(b){focusSlot(+b.dataset.s);chips();setView('front');req()}});
+document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.tpl');if(!b)return;const sl=st.slots[st.cs];if(b.dataset.g==='f'){if(sl.f!==b.dataset.k){sl.f=b.dataset.k;sl.pos={};syncUI()}clamp();setView('front')}else{sl.b=b.dataset.k;setView('back')}chips();req()}));
 
 /* recipients + blessings */
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function chips(){
-  syncTpl();
-  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.sel.length>1?`<small style="opacity:.75;font-weight:400">・${esc(TPL[st.rt[i]].name)}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">至少加入一位收件人</span>');
+  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">至少加入一位收件人</span>');
   $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless?' on':''}">${b}</button>`).join('');
   $('radd').disabled=st.rcp.length>=8;
-  $('pickRow').hidden=st.sel.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
-  $('pick').innerHTML=st.sel.map(k=>`<button data-k="${k}" class="${k===st.rt[st.cur]?'on':''}">${esc(TPL[k].name)}</button>`).join('')}
-$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rt[st.cur]=b.dataset.k;syncTpl();clamp();chips();setView('front');req()});
+  $('pickRow').hidden=st.slots.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
+  $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rs[st.cur]=+b.dataset.s;st.cs=st.rs[st.cur];syncUI();clamp();chips();setView('front');req()});
 chips();
-$('rcp').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rt.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;chips();setView('front');req()}});
-function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=8)return;st.rt.push(st.manual?leastUsed():st.sel[st.rcp.length%st.sel.length]);st.rcp.push(v);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
+$('rcp').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}});
+function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=8)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
 $('radd').addEventListener('click',addR);$('rnew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addR()}});
 $('bchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.bless=b.textContent;chips();fonts()}});
 $('bname').addEventListener('input',e=>{st.name=e.target.value.trim();fonts()});
@@ -429,7 +442,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s
 
 /* ---------- photo ---------- */
 function setImg(src){const im=new Image();im.onload=()=>{const s=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  st.img=c;st.pos={};$('zoom').value=1;$('psize').value=1;$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
+  st.img=c;st.slots.forEach(x=>x.pos={});$('zoom').value=1;$('psize').value=1;$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setImg(r.result);r.readAsDataURL(f);e.target.value=''});
 $('sample').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#cfe2ee');g.addColorStop(1,'#f5e6d6');x.fillStyle=g;x.fillRect(0,0,800,1000);
@@ -486,10 +499,10 @@ $('pay').addEventListener('click',async()=>{
   busy=true;$('pay').disabled=true;const step=t=>$('payStep').textContent=t;
   try{
     step('建立訂單中…');
-    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:st.rcp,tpl:st.rt[0],tpls:st.rt,back:st.back,cname:n,phone:p,email:l,payMethod:pm,agree:true})});
+    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:st.rcp,tpl:st.slots[st.rs[0]].f,back:st.slots[st.rs[0]].b,tpls:st.rs.map(i=>st.slots[i].f),backs:st.rs.map(i=>st.slots[i].b),cname:n,phone:p,email:l,payMethod:pm,agree:true})});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
-    await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:st.rcp[0],tpl:st.rt[0]},.85));
-    for(let i=0;i<st.rcp.length;i++){step(`產生印刷檔 ${i+1}/${st.rcp.length}…`);const po={who:st.rcp[i],tpl:st.rt[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}
+    await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:st.rcp[0],slot:st.rs[0]},.85));
+    for(let i=0;i<st.rcp.length;i++){step(`產生印刷檔 ${i+1}/${st.rcp.length}…`);const po={who:st.rcp[i],slot:st.rs[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}
     try{sessionStorage.setItem('brp-email',l)}catch(e){}
     if(pm==='linepay_online'){step('前往 LINE Pay…');const r=await api('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token})});location.href=r.paymentUrl;return}
     const r=await api('/api/manual-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token,method:pm})});
