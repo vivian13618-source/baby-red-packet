@@ -6,12 +6,16 @@ import { json, fail, isAdmin, listOrders, loadOrder, saveOrder, readPage, delete
 import { sendMail, mails, twDeadline, mailReady } from '../lib/mail.js';
 import { ibonReady } from '../lib/ibon.js';
 import { autoFulfil } from '../lib/fulfil.js';
+import { ibonMailReady, checkIbonReplies } from '../lib/ibonmail.js';
 
 async function handler(request) {
   if (!isAdmin(request)) return fail('密碼錯誤', 401);
   const q = new URL(request.url).searchParams;
 
-  if (request.method === 'GET' && q.get('action') === 'status') return json({ mail: mailReady(), ibon: ibonReady() });
+  if (request.method === 'GET' && q.get('action') === 'status') return json({ mail: mailReady(), ibon: ibonReady() || ibonMailReady(), ibonVia: ibonReady() ? 'api' : ibonMailReady() ? 'email' : '' });
+  if (request.method === 'GET' && q.get('action') === 'check-ibon') {
+    try { return json({ done: await checkIbonReplies() }); } catch (e) { return fail('讀取信箱失敗：' + ((e && e.message) || ''), 502); }
+  }
   if (request.method === 'GET' && q.get('action') === 'list') {
     const paid = q.get('all') === '1';
     const orders = (await listOrders()).filter((o) => paid || o.status !== 'draft');
@@ -56,7 +60,7 @@ async function handler(request) {
       const { token, ...o } = order; return json(o);
     }
     if (b.action === 'auto-ibon') {
-      if (!ibonReady()) return fail('ibon Open API 尚未設定', 409);
+      if (!ibonReady() && !ibonMailReady()) return fail('ibon 自動上傳尚未設定', 409);
       if (!['paid', 'sent'].includes(order.status)) return fail('訂單還沒確認收款', 409);
       const f = await autoFulfil(order);
       const { token, ...o } = order; return json({ ...o, auto: f });

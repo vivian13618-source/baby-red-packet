@@ -71,3 +71,9 @@ lib/shared.js            LINE Pay 簽章、訂單存取、共用工具
 
 - 提供列印碼 30 天後，在後台按「刪除照片檔」。這是付款頁上對媽媽的承諾。
 - 想改價格，修改 `lib/shared.js` 的 `PRICE`，並同步修改 `index.html` 上顯示的金額。
+
+## ibon 自動上傳（Email 方式）
+
+在 Vercel 加上 `IBON_UPLOAD_EMAIL`（ibon 官網「Email 上傳」頁面上的收件地址），並在店家 Gmail 開啟 IMAP。
+按「確認已收款」後，系統會把 PDF 寄到 ibon，再從 Gmail 讀 ibon 的回信，取出取件編號後寄給客人。
+如果回信比較慢，到後台按「重新整理」會再檢查一次。
