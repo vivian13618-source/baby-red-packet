@@ -163,7 +163,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
         <h2><i>4</i>要送給誰？</h2>
         <p class="meta">都是選填。每位收件人各一張，紅包上會寫「To: 滿滿的阿公」；沒有收件人的話，就印一張沒有 To 的紅包袋。</p>
         <label class="f" for="bname">寶寶名字（選填）</label>
-        <input id="bname" type="text" maxlength="6" value="滿滿" autocomplete="off">
+        <input id="bname" type="text" maxlength="6" placeholder="例如：滿滿" autocomplete="off">
         <label class="f">收件人（選填，最多 8 位）</label>
         <div class="chips" id="rcp"></div>
         <div class="row" style="margin-top:10px">
@@ -244,7 +244,7 @@ const SANS='"Noto Sans TC",sans-serif',SERIF='"Noto Serif TC",serif',SCRIPT='Pac
 const RED='#9e1b22',GOLD='#f4b740',CREAM='#fbe3b5',WOOL='#fff6e6';
 const BLESS=['新年快樂','平安長大','健康快樂','大吉大利','恭喜發財'];
 const $=id=>document.getElementById(id);
-const st={slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,img:null,frameOn:false,feather:.45,dragMode:'move',name:'滿滿',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',view:'front'};
+const st={slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,img:null,frameOn:false,feather:.45,dragMode:'move',name:'',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',view:'front'};
 // A "slot" (款) = one front + one back + its own photo position. Up to 6 slots; each recipient uses one slot.
 const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1},MAXSLOT=6;let OVT=null,OVB=null;
 Object.defineProperty(st,'tpl',{get(){return OVT||st.slots[st.cs].f}});
