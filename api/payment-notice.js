@@ -1,6 +1,6 @@
 // POST /api/payment-notice — buyer says "I've paid".
 //   From the order page:      { id, token, note }
-//   From /paid.html (no token): { id, phone, paidAt: 'YYYY-MM-DDTHH:mm', note } — phone must match the order
+//   From /paid.html (no token): { id, email, paidAt: 'YYYY-MM-DDTHH:mm', note } — email must match the order
 import { json, fail, loadOrder, saveOrder, clean, validId } from '../lib/shared.js';
 import { sendMail, mails } from '../lib/mail.js';
 
@@ -13,9 +13,9 @@ async function handler(request) {
   if (!validId(id)) return fail('訂單編號格式不對');
   const order = await loadOrder(id);
   const byToken = !!b.token;
-  const phone = String(b.phone || '').replace(/\D/g, '');
+  const email = String(b.email || '').trim().toLowerCase();
   // same message for "no such order" and "wrong phone" so order numbers can't be probed
-  if (!order || (byToken ? order.token !== b.token : order.phone !== phone)) return fail('找不到這筆訂單，請確認訂單編號和手機號碼', 404);
+  if (!order || (byToken ? order.token !== b.token : !email || (order.email || '').toLowerCase() !== email)) return fail('找不到這筆訂單，請確認訂單編號和 Email', 404);
   if (['paid', 'sent'].includes(order.status)) return fail('這筆訂單已經確認收款了，列印碼會寄到你的 Email', 409);
   if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單還沒完成下單，請回到製作頁重新送出', 409);
 

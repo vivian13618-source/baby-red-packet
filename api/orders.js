@@ -33,7 +33,6 @@ async function handler(request) {
   if (!order.baby) return fail('請填寫寶寶名字');
   if (!rcp.length) return fail('請至少加入一位收件人');
   if (!order.cname) return fail('請填寫稱呼');
-  if (!/^09\d{8}$/.test(order.phone)) return fail('手機號碼格式錯誤');
   if (!validEmail(order.email)) return fail('Email 格式錯誤');
   if (b.agree !== true) return fail('請同意照片使用方式');
   if (new Set(order.tpls.map((t, i) => t + '+' + order.backs[i])).size > 6) return fail('正面款式最多混搭 6 款');

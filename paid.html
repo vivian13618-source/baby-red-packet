@@ -34,7 +34,7 @@ a.back{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
-<header><a href="/">寶寶紅包袋<small>Baby Red Packet Studio</small></a><a href="/" class="nav">製作紅包袋</a></header>
+<header><a href="/">寶寶紅包袋<small>Baby Red Packet Studio</small></a><a href="/make.html" class="nav">製作紅包袋</a></header>
 <main>
   <section id="form">
     <h1>回報付款</h1>
@@ -50,8 +50,8 @@ a.back{color:var(--mute);font-size:14px}
       <p class="step"><i id="n2">2</i>付款後回報</p>
       <label for="oid">訂單編號 <small>例如 BRP261201-AB12CD</small></label>
       <input id="oid" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BRP" maxlength="20" required>
-      <label for="phone">下單時填的手機號碼 <small>用來確認是你的訂單</small></label>
-      <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="09xxxxxxxx" autocomplete="tel" required>
+      <label for="email">下單時填的 Email <small>用來確認是你的訂單</small></label>
+      <input id="email" type="email" inputmode="email" maxlength="100" placeholder="you@example.com" autocomplete="email" required>
       <label for="when">付款時間</label>
       <input id="when" type="datetime-local" required>
       <label for="note">備註 <small>選填，例如付款金額、帳號末五碼</small></label>
@@ -59,7 +59,7 @@ a.back{color:var(--mute);font-size:14px}
       <button class="btn" id="go">送出付款通知</button>
       <p class="err" id="err" role="alert"></p>
     </form>
-    <p class="meta" style="margin-top:14px">訂單編號在下單完成的畫面上（BRP 開頭）。找不到的話，請來信告訴我們你的名字和手機。</p>
+    <p class="meta" style="margin-top:14px">訂單編號在下單完成的畫面上（BRP 開頭）。找不到的話，請看「請完成付款」那封信，或來信告訴我們你的名字和 Email。</p>
   </section>
   <section id="done" class="card ok" hidden>
     <div class="big">🧧</div>
@@ -67,7 +67,7 @@ a.back{color:var(--mute);font-size:14px}
     <p>訂單 <b id="dId"></b> 的付款通知已送出。<br>我們核對入帳後，會把 ibon 列印碼寄到 <b id="dMail"></b>。</p>
     <p class="meta">通常在 24 小時內，沒收到的話記得看一下垃圾信件匣。</p>
   </section>
-  <p style="margin-top:20px"><a class="back" href="/">← 回到紅包袋製作</a></p>
+  <p style="margin-top:20px"><a class="back" href="/make.html">← 回到紅包袋製作</a></p>
 </main>
 <script>
 {
@@ -83,11 +83,11 @@ fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').repla
 }).catch(()=>{});
 $('oid').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');e.target.setSelectionRange(p,p)});
 $('f').addEventListener('submit',async e=>{
-  e.preventDefault();const id=$('oid').value.trim().toUpperCase(),phone=$('phone').value.replace(/\D/g,''),when=$('when').value,note=$('note').value.trim();
-  let m='';if(!/^BRP\d{6}-[A-Z0-9]{6}$/.test(id))m='訂單編號格式不對，應該像 BRP261201-AB12CD。';else if(!/^09\d{8}$/.test(phone))m='手機號碼是 09 開頭的 10 碼。';else if(!when)m='請填寫付款時間。';
+  e.preventDefault();const id=$('oid').value.trim().toUpperCase(),email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim();
+  let m='';if(!/^BRP\d{6}-[A-Z0-9]{6}$/.test(id))m='訂單編號格式不對，應該像 BRP261201-AB12CD。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';
   $('err').textContent=m;if(m)return;
   $('go').disabled=true;$('go').textContent='送出中…';
-  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,phone,paidAt:when,note})});const j=await r.json().catch(()=>({}));
+  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,email,paidAt:when,note})});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'送出失敗，請稍後再試');
     $('dId').textContent=id;$('dMail').textContent=j.email||'你的 Email';$('form').hidden=true;$('done').hidden=false;try{localStorage.removeItem('brp-pending')}catch(_){} }
   catch(err){$('err').textContent=err.message;$('go').disabled=false;$('go').textContent='送出付款通知'}

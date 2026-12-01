@@ -54,7 +54,7 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
     <p class="meta">客人回報付款後，到 LINE Pay 商家 App 核對入帳，再按「確認已收款」。系統會把印刷檔寄給 ibon，拿到列印碼後自動寄給客人。列印碼寄出 30 天後，記得刪除照片檔。</p>
     <p class="warn" id="mailWarn" hidden>⚠️ 寄信功能還沒設定（SMTP_USER／SMTP_PASS），客人收不到通知，ibon 也無法自動上傳。</p>
     <div class="tabs" id="tabs"><button data-t="unpaid">未付款<b id="nUnpaid" class="g"></b></button><button data-t="todo" class="on">待處理<b id="nTodo"></b></button><button data-t="wait">等 ibon 回信<b id="nWait"></b></button><button data-t="done">已完成</button><button data-t="all">全部</button></div>
-    <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、電話、Email" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 未付款也顯示填到一半的草稿</label></div>
+    <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、Email" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 未付款也顯示填到一半的草稿</label></div>
     <p class="stats" id="stats"></p>
     <div id="list"></div>
   </section>
@@ -135,7 +135,7 @@ function render(){
   $('list').innerHTML=list.length?list.map(([o,n])=>{const [bc,bt]=badge(o);return`<article class="ord"><img data-thumb="${esc(o.id)}" data-n="${n}" alt="看印刷檔" title="點一下看完整印刷檔">
     <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span></h3>
     <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}・${esc(PAYM[o.payMethod]||'')}<br>
-    ${esc(o.phone)}・${esc(o.email||'')}<br>
+    ${o.phone?esc(o.phone)+'・':''}${esc(o.email||'')}<br>
     寶寶「${esc(o.baby)}」給 ${esc(o.rcp.join('、'))}<br>
     款式：${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}${o.filesDeletedAt?'<br>照片檔已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>
     ${stateBox(o,n)}

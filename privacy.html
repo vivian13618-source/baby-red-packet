@@ -36,7 +36,7 @@ nav.toc a{color:var(--rb)}
   <ul>
     <li>你上傳的寶寶照片，以及照片做成的紅包袋印刷檔</li>
     <li>寶寶名字、收件人稱呼（例如「爺爺」）、祝福語</li>
-    <li>你的稱呼、手機號碼、Email</li>
+    <li>你的稱呼、Email</li>
     <li>訂單編號、金額、付款狀態與 LINE Pay 交易編號。我們<strong>不會</strong>取得你的信用卡或銀行帳戶資料，付款資料都由 LINE Pay 處理。</li>
   </ul>
 
@@ -79,7 +79,7 @@ nav.toc a{color:var(--rb)}
   <ul>
         <li>Email：<a id="contact" href="#">載入中…</a></li>
   </ul>
-  <p><a href="/">← 回到紅包袋製作</a></p>
+  <p><a href="/make.html">← 回到紅包袋製作</a></p>
 </main>
 <script>
 fetch('/api/config').then(r=>r.json()).then(c=>{const a=document.getElementById('contact');if(c.contact&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(c.contact)){a.textContent=c.contact;a.href='mailto:'+c.contact}else{a.textContent='請透過訂單通知信回信聯絡我們';a.removeAttribute('href')}}).catch(()=>{});
