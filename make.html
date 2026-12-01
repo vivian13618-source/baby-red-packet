@@ -173,6 +173,10 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
         <div id="pickRow"><label class="f" id="pickLabel"></label><div class="pick" id="pick"></div></div>
         <label class="f">祝福語</label>
         <div class="chips bchips" id="bchips"></div>
+        <div class="row" style="margin-top:10px;align-items:center">
+          <input id="bcustom" type="text" placeholder="或自己寫，最多 4 個字" style="flex:1 1 180px" autocomplete="off">
+          <span class="meta" id="bcount">0/4</span>
+        </div>
       </div>
 
       <div class="step">
@@ -244,7 +248,7 @@ const SANS='"Noto Sans TC",sans-serif',SERIF='"Noto Serif TC",serif',SCRIPT='Pac
 const RED='#9e1b22',GOLD='#f4b740',CREAM='#fbe3b5',WOOL='#fff6e6';
 const BLESS=['新年快樂','平安長大','健康快樂','大吉大利','恭喜發財'];
 const $=id=>document.getElementById(id);
-const st={slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,img:null,frameOn:false,feather:.45,dragMode:'move',name:'',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',view:'front'};
+const st={slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,img:null,frameOn:false,feather:.45,dragMode:'move',name:'',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
 // A "slot" (款) = one front + one back + its own photo position. Up to 6 slots; each recipient uses one slot.
 const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1},MAXSLOT=6;let OVT=null,OVB=null;
 Object.defineProperty(st,'tpl',{get(){return OVT||st.slots[st.cs].f}});
@@ -431,7 +435,7 @@ document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{c
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function chips(){
   $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：會印一張沒有 To 的紅包袋</span>');
-  $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless?' on':''}">${b}</button>`).join('');
+  $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless&&!st.custom?' on':''}">${b}</button>`).join('');
   $('radd').disabled=st.rcp.length>=8;
   $('pickRow').hidden=st.slots.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
   $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
@@ -440,7 +444,11 @@ chips();
 $('rcp').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}});
 function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=8)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
 $('radd').addEventListener('click',addR);$('rnew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addR()}});
-$('bchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.bless=b.textContent;chips();fonts()}});
+$('bchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.bless=st.pick=b.textContent;st.custom='';$('bcustom').value='';$('bcount').textContent='0/4';chips();fonts()}});
+// custom blessing: at most 4 characters (the vertical blessing on most templates fits 4)
+function onBless(e){if(e.isComposing)return;const v=Array.from(e.target.value.replace(/\s/g,'')).slice(0,4).join('');if(v!==e.target.value)e.target.value=v;
+  $('bcount').textContent=Array.from(v).length+'/4';st.custom=v;st.bless=v||st.pick||'新年快樂';chips();fonts()}
+$('bcustom').addEventListener('input',onBless);$('bcustom').addEventListener('compositionend',onBless);
 $('bname').addEventListener('input',e=>{st.name=e.target.value.trim();fonts()});
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setView(b.dataset.v);req()}});
 
