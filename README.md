@@ -77,3 +77,9 @@ lib/shared.js            LINE Pay 簽章、訂單存取、共用工具
 在 Vercel 加上 `IBON_UPLOAD_EMAIL`（ibon 官網「Email 上傳」頁面上的收件地址），並在店家 Gmail 開啟 IMAP。
 按「確認已收款」後，系統會把 PDF 寄到 ibon，再從 Gmail 讀 ibon 的回信，取出取件編號後寄給客人。
 如果回信比較慢，到後台按「重新整理」會再檢查一次。
+
+## 寶寶去背（加購 NT$39）
+
+在 Vercel 加上 `REPLICATE_API_TOKEN`（Replicate 帳號的 API token，請設成 Sensitive）。
+可選：`CUTOUT_PRICE`（預設 39）、`REPLICATE_MODEL`（預設 `men1scus/birefnet`）。
+沒有設定 token 時，製作頁不會出現去背選項。

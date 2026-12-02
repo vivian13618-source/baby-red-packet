@@ -1,5 +1,6 @@
 // POST /api/orders — create a draft order. Returns { id, token, pages } for uploading print pages.
 import { json, fail, clean, newOrderId, newToken, saveOrder, PRICE, MAX_PAGES } from '../lib/shared.js';
+import { cutoutReady, CUTOUT_PRICE } from '../lib/cutout.js';
 import { validEmail } from '../lib/mail.js';
 
 const FRONTS = ['yy', 'sy', 'jy', 'xq', 'xdy', 'orange', 'firework', 'packets', 'flower', 'heart',
@@ -19,7 +20,9 @@ async function handler(request) {
     token: newToken(),
     status: 'draft',                 // draft → pending_payment → paid → sent (or cancelled)
     createdAt: new Date().toISOString(),
-    amount: PRICE,
+    // paid add-on: AI background removal (the server sets the price)
+    cutout: !!b.cutout && cutoutReady(),
+    amount: PRICE + (b.cutout && cutoutReady() ? CUTOUT_PRICE : 0),
     baby: clean(b.baby, 6),
     rcp,
     tpl: FRONTS.includes(b.tpl) ? b.tpl : 'yy',

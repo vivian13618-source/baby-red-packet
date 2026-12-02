@@ -19,7 +19,7 @@ async function handler(request) {
     orderId: order.id,
     packages: [{
       id: 'set', amount: order.amount, name: '寶寶紅包袋',
-      products: [{ name: `專屬寶寶紅包袋一組（${order.rcp.length} 張）`, quantity: 1, price: order.amount }],
+      products: [{ name: `專屬寶寶紅包袋一組（${order.rcp.length} 張）${order.cutout ? '＋寶寶去背' : ''}`, quantity: 1, price: order.amount }],
     }],
     redirectUrls: {
       confirmUrl: `${base}/api/linepay-confirm`,

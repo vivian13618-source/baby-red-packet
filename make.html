@@ -64,6 +64,10 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .chip.add{padding:6px 14px;border-style:dashed;color:var(--mute)}
 .bchips .chip{padding:6px 14px}
 .price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:4px;flex-wrap:wrap}
+.cut{border:1.5px solid var(--gold);background:light-dark(#fff8e6,#3a2a12);border-radius:14px;padding:12px 14px;margin:14px 0 4px}
+.cut label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.cut input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);flex:none}
+.cut b{display:block}.cut small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.cut .msg{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--red)}
+.cut.busy{opacity:.7;pointer-events:none}
 .price b{font:900 32px/1 "Noto Serif TC",serif;color:var(--red);white-space:nowrap}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);margin:14px 0}
 .check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--rb)}
@@ -132,6 +136,10 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
           <button class="btn ghost" id="sample">用範例照片試試</button>
         </div>
         <div id="photoTools" hidden>
+          <div class="cut" id="cutRow" hidden>
+            <label><input type="checkbox" id="cutChk"><span><b id="cutTitle">寶寶去背 ＋NT$39</b><small>AI 自動把照片背景去掉，寶寶直接融進紅包。先看效果，滿意再下單，不滿意取消勾選就不收費。</small></span></label>
+            <p class="msg" id="cutMsg" hidden></p>
+          </div>
           <label class="f">照片外框</label>
           <div class="seg" id="frameSeg"><button data-f="0" class="on">無相框・柔邊融合</button><button data-f="1">有相框</button></div>
           <div class="sl" id="featherRow" style="margin-top:8px">柔邊程度<input id="feather" type="range" min="0.05" max="1" step="0.01" value="0.45"></div>
@@ -181,7 +189,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 
       <div class="step">
         <h2><i>5</i>購買並取得列印碼</h2>
-        <div class="price"><span>專屬紅包袋一組（最多 8 張・可混搭 6 款）＋ibon 列印碼</span><b id="priceTag">NT$69</b></div>
+        <div class="price"><span>專屬紅包袋一組（最多 8 張・可混搭 6 款）＋ibon 列印碼<span id="cutLine" hidden><br>＋寶寶去背</span></span><b id="priceTag">NT$69</b></div>
         <p class="demo" style="margin:0 0 6px">門市列印費另計，在 ibon 機台付。</p>
         <label class="f" for="cname">您的稱呼</label>
         <input id="cname" type="text" placeholder="例如：王媽媽" autocomplete="name">
@@ -501,7 +509,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s
 
 /* ---------- photo ---------- */
 function setImg(src){const im=new Image();im.onload=()=>{const s=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  st.img=c;st.slots.forEach(x=>x.pos={});$('zoom').value=1;$('psize').value=1;$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
+  st.img=st.orig=c;st.cut=null;st.useCut=false;$('cutChk').checked=false;$('cutMsg').hidden=true;$('cutRow').hidden=!CFG.cutout;priceUI();st.slots.forEach(x=>x.pos={});$('zoom').value=1;$('psize').value=1;$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setImg(r.result);r.readAsDataURL(f);e.target.value=''});
 $('sample').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#cfe2ee');g.addColorStop(1,'#f5e6d6');x.fillStyle=g;x.fillRect(0,0,800,1000);
@@ -532,7 +540,18 @@ let busy=false,CFG={methods:[],price:69},cur=null;
 const PM={linepay_online:['LINE Pay 線上付款','付款完成會自動回到網站'],linepay_qr:['LINE Pay 掃碼付款','用 LINE 掃我們的收款碼，自己輸入金額'],bank:['銀行轉帳／ATM','轉帳後填寫帳號末五碼']};
 function renderMethods(){const el=$('payMethods');if(!CFG.methods.length){el.innerHTML='<p class="meta">付款方式設定中，請稍後再試。</p>';$('pay').disabled=true;return}
   el.innerHTML=CFG.methods.map((m,i)=>`<label class="pm"><input type="radio" name="pm" value="${m}"${i?'':' checked'}><div><b>${PM[m][0]}</b><span>${PM[m][1]}</span></div></label>`).join('');$('pay').disabled=false}
-fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;if(c.price)$('priceTag').textContent='NT$'+c.price;renderMethods()}).catch(()=>renderMethods());
+fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;priceUI();if(c.cutout){$('cutTitle').textContent='寶寶去背 ＋NT$'+c.cutout;if(st.img)$('cutRow').hidden=false}renderMethods()}).catch(()=>renderMethods());
+function priceUI(){const t=(CFG.price||69)+(st.useCut?CFG.cutout||0:0);$('priceTag').textContent='NT$'+t;$('cutLine').hidden=!st.useCut}
+// paid add-on: AI background removal. The cut-out is made once per photo; unticking goes back to the original for free.
+$('cutChk').addEventListener('change',async e=>{
+  if(!e.target.checked){st.useCut=false;st.img=st.orig;st.feather=.45;$('feather').value=.45;$('cutMsg').hidden=true;priceUI();req();return}
+  if(!st.cut){const row=$('cutRow'),msg=$('cutMsg');row.classList.add('busy');msg.hidden=false;msg.textContent='去背中，大約 10～30 秒，請稍候…';
+    try{const blob=await new Promise(r=>st.orig.toBlob(r,'image/jpeg',.92));const r=await fetch('/api/cutout',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
+      if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'去背失敗，請再試一次')}
+      const bmp=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=st.orig.width;c.height=st.orig.height;c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);st.cut=c}
+    catch(err){e.target.checked=false;row.classList.remove('busy');msg.textContent=err.message;return}
+    row.classList.remove('busy')}
+  st.useCut=true;st.img=st.cut;st.feather=.15;$('feather').value=.15;$('cutMsg').hidden=false;$('cutMsg').textContent='已去背 ✓ 下單時會加 NT$'+CFG.cutout+'，不滿意可以取消勾選。';priceUI();req()});
 const NOTE={linepay_qr:['付款完成後，填寫付款時間','例如：12/15 晚上 9:30'],bank:['轉帳完成後，填寫你的帳號末五碼','例如：12345']};
 function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('manual').hidden=false;scrollTo(0,0);
   $('mId').textContent=r.id;$('mLater').href='/paid.html?id='+encodeURIComponent(r.id);$('mAmt').textContent='NT$'+r.amount;document.querySelectorAll('.mAmt2').forEach(e=>e.textContent='NT$'+r.amount);
@@ -559,7 +578,7 @@ $('pay').addEventListener('click',async()=>{
   try{
     step('建立訂單中…');
     const RC=st.rcp.length?st.rcp:[''],RS=st.rcp.length?st.rs:[st.cs];
-    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true})});
+    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cutout:!!st.useCut,baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true})});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
     await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:RC[0],slot:RS[0]},.85));
     for(let i=0;i<RC.length;i++){step(`產生印刷檔 ${i+1}/${RC.length}…`);const po={who:RC[i],slot:RS[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}

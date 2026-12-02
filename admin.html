@@ -134,7 +134,7 @@ function render(){
   const badge=o=>waiting(o)?['wait','等 ibon 回信']:o.ibonError?['err','上傳失敗']:[o.status,STATUS[o.status]||o.status];
   $('list').innerHTML=list.length?list.map(([o,n])=>{const [bc,bt]=badge(o);return`<article class="ord"><img data-thumb="${esc(o.id)}" data-n="${n}" alt="看印刷檔" title="點一下看完整印刷檔">
     <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span></h3>
-    <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}・${esc(PAYM[o.payMethod]||'')}<br>
+    <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}${o.cutout?'（含去背）':''}・${esc(PAYM[o.payMethod]||'')}<br>
     ${o.phone?esc(o.phone)+'・':''}${esc(o.email||'')}<br>
     ${o.baby?'寶寶「'+esc(o.baby)+'」':'沒填寶寶名字'}・${o.rcp.filter(Boolean).length?'給 '+esc(o.rcp.filter(Boolean).join('、')):'沒有收件人（不印 To）'}<br>
     款式：${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}${o.filesDeletedAt?'<br>照片檔已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>
