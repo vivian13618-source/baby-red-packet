@@ -128,7 +128,23 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 
     <section>
       <div class="step">
-        <h2><i>1</i>上傳寶寶照片</h2>
+        <h2><i>1</i>選擇正面款式</h2>
+        <p class="meta">最多做 6 款，每位收件人各配一款。同一個正面可以按「＋ 新增一款」再做一次，搭配不同背面。</p>
+        <div class="slots" id="slots"></div>
+        <p class="grp" id="slotHint"></p>
+        <p class="grp">羊年限定</p>
+        <div class="tpls" id="tplsGoat"></div>
+        <p class="grp">經典款</p>
+        <div class="tpls" id="tplsClassic"></div>
+      </div>
+
+      <div class="step">
+        <h2><i>2</i><span id="backTitle">選擇背面款式</span></h2>
+        <div class="tpls" id="tplsBack"></div>
+      </div>
+
+      <div class="step">
+        <h2><i>3</i>放上寶寶照片</h2>
         <p class="meta">照片可以放到正面任何位置，也可以選擇要不要相框。寶寶臉清楚、光線明亮的照片最好看。</p>
         <p class="grp" id="photoFor"></p>
         <div class="row">
@@ -150,22 +166,6 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
           <div class="sl">構圖放大<input id="zoom" type="range" min="1" max="3" step="0.01" value="1"></div>
           <div class="row" style="margin-top:8px"><button class="btn ghost small" id="resetPos">重設位置</button></div>
         </div>
-      </div>
-
-      <div class="step">
-        <h2><i>2</i>選擇正面款式</h2>
-        <p class="meta">最多做 6 款，每位收件人各配一款。同一個正面可以按「＋ 新增一款」再做一次，搭配不同背面。</p>
-        <div class="slots" id="slots"></div>
-        <p class="grp" id="slotHint"></p>
-        <p class="grp">羊年限定</p>
-        <div class="tpls" id="tplsGoat"></div>
-        <p class="grp">經典款</p>
-        <div class="tpls" id="tplsClassic"></div>
-      </div>
-
-      <div class="step">
-        <h2><i>3</i><span id="backTitle">選擇背面款式</span></h2>
-        <div class="tpls" id="tplsBack"></div>
       </div>
 
       <div class="step">
@@ -472,7 +472,7 @@ function render(){
   const vw=sheet?210:PW,vh=sheet?297:PH,w=sheet?cw:Math.min(cw,innerHeight*.66/2,300),h=w*vh/vw;
   pv.style.width=w+'px';pv.style.height=h+'px';pv.width=Math.round(w*dpr);pv.height=Math.round(h*dpr);pv.className=sheet?'sheet':'';
   const k=pv.width/vw,c=pv.getContext('2d');c.setTransform(k,0,0,k,sheet?0:-(st.view==='back'?XB:XF)*k,sheet?0:-YP*k);drawSheet(c);
-  $('pvHint').textContent=sheet?'這就是印在 A4 上的樣子，剪下來摺成 9 × 18 cm':st.view==='back'?'背面上方約 3 cm 會被封口蓋住':st.img?(st.dragMode==='move'?'拖曳預覽可以把照片移到任何位置':'拖曳預覽可以調整照片裡的構圖'):'先上傳寶寶照片，或用範例照片試試';
+  $('pvHint').textContent=sheet?'這就是印在 A4 上的樣子，剪下來摺成 9 × 18 cm':st.view==='back'?'背面上方約 3 cm 會被封口蓋住':st.img?(st.dragMode==='move'?'拖曳預覽可以把照片移到任何位置':'拖曳預覽可以調整照片裡的構圖'):'選好款式後，在第 3 步放上寶寶照片';
   thumbs();
 }
 let raf=0;const req=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)};
