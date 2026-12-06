@@ -428,7 +428,10 @@ function cover(x,f,W,H,k){const iw=st.img.width,ih=st.img.height,s=Math.max(f.w/
 function cutPhoto(c,f){const im=st.img,iw=im.width,ih=im.height,s=Math.min(Math.min(PW-10,f.w*1.4)/iw,f.h/ih)*st.zoom,dw=iw*s,dh=ih*s;
   const t=c.getTransform(),k=Math.min(Math.hypot(t.a,t.b),2600/Math.max(dw,dh)),W=Math.max(2,Math.round(dw*k)),H=Math.max(2,Math.round(dh*k));
   const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.drawImage(im,0,0,W,H);
-  if(st.cutBottom){x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#000');g.addColorStop(.86,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  const e=st.cutBottom===true?{b:true}:st.cutBottom;
+  if(e){x.globalCompositeOperation='destination-in';let g;
+    if(e.b){g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#000');g.addColorStop(.86,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+    if(e.l||e.r){g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,e.l?'rgba(0,0,0,0)':'#000');g.addColorStop(.06,'#000');g.addColorStop(.94,'#000');g.addColorStop(1,e.r?'rgba(0,0,0,0)':'#000');x.fillStyle=g;x.fillRect(0,0,W,H)}}
   c.drawImage(o,f.x+f.w/2-dw/2+st.ox,f.y+f.h-dh+st.oy,dw,dh)}
 function softPhoto(c,f){
   if(st.img&&st.useCut){cutPhoto(c,f);return}
@@ -558,10 +561,10 @@ const PM={linepay_online:['LINE Pay 線上付款','付款完成會自動回到�
 function renderMethods(){const el=$('payMethods');if(!CFG.methods.length){el.innerHTML='<p class="meta">付款方式設定中，請稍後再試。</p>';$('pay').disabled=true;return}
   el.innerHTML=CFG.methods.map((m,i)=>`<label class="pm"><input type="radio" name="pm" value="${m}"${i?'':' checked'}><div><b>${PM[m][0]}</b><span>${PM[m][1]}</span></div></label>`).join('');$('pay').disabled=false}
 fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;window.CFGX=c;priceUI();if(c.cutout){$('cutTitle').textContent='寶寶去背 ＋NT$'+c.cutout;$('cutRow').hidden=false;if(!st.img){$('cutMsg').hidden=false;$('cutMsg').textContent='先上傳照片，就可以勾選去背。'}}renderMethods()}).catch(()=>renderMethods());
-function trimCut(c){let bottom=false;const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+function trimCut(c){let bottom=false,left=false,right=false;const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<0)return{c,bottom};bottom=y1>=H-4;const p=Math.round(Math.max(x1-x0,y1-y0)*.02);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+(bottom?0:p));
-  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return{c:o,bottom}}
+  if(x1<0)return{c,bottom};bottom=y1>=H-4;left=x0<=3;right=x1>=W-4;const p=Math.round(Math.max(x1-x0,y1-y0)*.02);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+(bottom?0:p));
+  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return{c:o,bottom:bottom||left||right?{b:bottom,l:left,r:right}:false}}
 function priceUI(){const u=anyCut(),t=(CFG.price||69)+(u?CFG.cutout||0:0);$('priceTag').textContent='NT$'+t;$('cutLine').hidden=!u}
 // paid add-on: AI background removal. The cut-out is made once per photo; unticking goes back to the original for free.
 $('cutChk').addEventListener('change',async e=>{const sl=st.slots[st.cs];
