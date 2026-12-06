@@ -173,7 +173,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
         <p class="meta">都是選填。每位收件人各一張，紅包上會寫「To: 滿滿的阿公」；沒有收件人的話，就印一張沒有 To 的紅包袋。</p>
         <label class="f" for="bname">寶寶名字（選填）</label>
         <input id="bname" type="text" maxlength="6" placeholder="例如：滿滿" autocomplete="off">
-        <label class="f">收件人（選填，最多 8 位）</label>
+        <label class="f">收件人（選填，最多 6 位）</label>
         <div class="chips" id="rcp"></div>
         <div class="row" style="margin-top:10px">
           <input id="rnew" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 160px" autocomplete="off">
@@ -190,7 +190,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 
       <div class="step">
         <h2><i>5</i>購買並取得列印碼</h2>
-        <div class="price"><span>專屬紅包袋一組（最多 8 張・可混搭 6 款）＋ibon 列印碼<span id="cutLine" hidden><br>＋寶寶去背</span></span><b id="priceTag">NT$69</b></div>
+        <div class="price"><span>專屬紅包袋一組（最多 6 張・可混搭 6 款）＋ibon 列印碼<span id="cutLine" hidden><br>＋寶寶去背</span></span><b id="priceTag">NT$69</b></div>
         <p class="demo" style="margin:0 0 6px">門市列印費另計，在 ibon 機台付。</p>
         <label class="f" for="cname">您的稱呼</label>
         <input id="cname" type="text" placeholder="例如：王媽媽" autocomplete="name">
@@ -510,14 +510,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function chips(){
   $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：會印一張沒有 To 的紅包袋</span>');
   $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless&&!st.custom?' on':''}">${b}</button>`).join('');
-  $('radd').disabled=st.rcp.length>=8;
+  $('radd').disabled=st.rcp.length>=6;
   $('pickRow').hidden=st.slots.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
   try{priceUI()}catch(_){}
   $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rs[st.cur]=+b.dataset.s;st.cs=st.rs[st.cur];syncUI();clamp();chips();setView('front');req()});
 chips();
 $('rcp').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}});
-function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=8)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
+function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=6)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
 $('radd').addEventListener('click',addR);$('rnew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addR()}});
 $('bchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.bless=st.pick=b.textContent;st.custom='';$('bcustom').value='';$('bcount').textContent='0/4';chips();fonts()}});
 // custom blessing: at most 4 characters (the vertical blessing on most templates fits 4)
