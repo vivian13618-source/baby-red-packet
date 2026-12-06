@@ -13,122 +13,99 @@
 <style>
 /*
 SUBJECT: personalised Lunar New Year red packets with the baby's photo, for Taiwanese parents, printed at 7-11.
-SIGNATURE: the hero is a sheet of packet-red paper with a fanned hand of the real packets (rendered from the live templates).
-Everything after the hero is quiet paper: text-led sections, no card grids.
+SIGNATURE: cut-out babies that step out of the layout: one sits on the fanned packets in the hero, one lies on the edge of a band,
+one cheers up from the closing band. Everything else is quiet paper and red.
 */
-:root{--red:#9e1b22;--deep:#6f1016;--gold:#e0ad4a;--cream:#fff6e8;--paper:#fbf6ef;--ink:#2a1a14;--mute:#76645a;--line:#eadccb;--green:#1f7a3e}
+:root{--red:#9e1b22;--deep:#6f1016;--gold:#e0ad4a;--cream:#fff6e8;--paper:#fbf6ef;--ink:#2a1a14;--mute:#76645a;--line:#eadccb}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Noto Serif TC",serif;margin:0;text-wrap:balance;letter-spacing:.02em}
-a{color:inherit}
-img{display:block;max-width:100%}
+a{color:inherit}img{display:block;max-width:100%}
 .wrap{max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.cut{filter:drop-shadow(0 14px 18px rgba(60,10,10,.35))}
 
-/* header */
-header{background:var(--red);color:var(--cream);position:sticky;top:0;z-index:10;border-bottom:1px solid rgba(255,246,232,.12)}
+header{background:var(--red);color:var(--cream);position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(255,246,232,.12)}
 header .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream)}
 .logo i{width:24px;height:34px;border-radius:3px;background:var(--gold);position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}
 .logo i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--red)}
-.logo b{font:900 20px/1 "Noto Serif TC",serif;display:block}
-.logo small{font-size:11px;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em}
+.logo b{font:900 20px/1 "Noto Serif TC",serif;display:block}.logo small{font-size:11px;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em}
 nav{margin-left:auto;display:flex;align-items:center;gap:4px}
-nav a{text-decoration:none;font-weight:700;font-size:15px;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
-nav a:hover{background:rgba(255,246,232,.1)}
-nav .go{background:var(--cream);color:var(--red);padding:10px 18px}
-nav .go:hover{background:#fff}
-nav a{white-space:nowrap}
-@media (max-width:720px){nav .hide{display:none}}
+nav a{text-decoration:none;font-weight:700;font-size:15px;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+nav a:hover{background:rgba(255,246,232,.1)}nav .go{background:var(--cream);color:var(--red);padding:10px 18px}nav .go:hover{background:#fff}
+@media (max-width:760px){nav .hide{display:none}}
 @media (max-width:480px){.logo small{display:none}.logo b{font-size:18px}nav a{font-size:14px;padding:8px 10px}nav .go{padding:8px 14px}}
 
-/* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 18px "Noto Sans TC";text-decoration:none;border-radius:14px;padding:14px 26px;min-height:54px}
-.btn.main{background:var(--gold);color:#3a1a05;box-shadow:0 3px 0 #b07f24}
-.btn.main:hover{background:#ebbb5c}
-.btn.line{color:var(--cream);border:1.5px solid rgba(255,246,232,.45)}
-.btn.line:hover{background:rgba(255,246,232,.08)}
+.btn.main{background:var(--gold);color:#3a1a05;box-shadow:0 3px 0 #b07f24}.btn.main:hover{background:#ebbb5c}
+.btn.line{color:var(--cream);border:1.5px solid rgba(255,246,232,.45)}.btn.line:hover{background:rgba(255,246,232,.08)}
 
-/* hero: packet-red paper with a fanned hand of packets */
-.hero{background:var(--red);color:var(--cream);overflow:hidden;position:relative}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 70%,rgba(255,214,140,.16),transparent 55%);pointer-events:none}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;min-height:min(680px,calc(100svh - 64px));padding-top:40px;padding-bottom:40px;position:relative}
-.hero h1{font-weight:900;font-size:clamp(40px,6.4vw,76px);line-height:1.12;color:var(--cream)}
-.hero h1 span{display:block}
-.hero p.lead{text-wrap:pretty;font-size:clamp(17px,1.6vw,20px);max-width:30em;margin:22px 0 0;color:#f6dcc8}
-.hero .price{margin:26px 0 0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.hero .price b{font:900 40px/1 "Noto Serif TC",serif;color:var(--gold)}
-.hero .price span{color:#f0cdb6;font-size:15px}
+/* hero */
+.hero{background:var(--red);color:var(--cream);position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 76% 62%,rgba(255,214,140,.18),transparent 55%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;min-height:min(700px,calc(100svh - 64px));padding-top:40px;padding-bottom:40px;position:relative}
+.hero h1{font-weight:900;font-size:clamp(40px,6.2vw,76px);line-height:1.12;color:var(--cream)}.hero h1 span{display:block}
+.hero p.lead{font-size:clamp(17px,1.6vw,20px);max-width:29em;margin:22px 0 0;color:#f6dcc8;text-wrap:pretty}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none}
+.chips li{border:1px solid rgba(255,246,232,.35);border-radius:999px;padding:6px 14px;font-size:15px;color:#ffe9d2}
+.chips li b{color:var(--gold);font:900 18px "Noto Serif TC",serif;margin-right:4px}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.fan{position:relative;height:min(560px,62vw);min-height:360px}
-.fan img{position:absolute;left:50%;bottom:4%;width:min(210px,24vw);min-width:120px;aspect-ratio:1/2;border-radius:4px;transform-origin:50% 115%;box-shadow:0 18px 36px -12px rgba(40,0,0,.65),0 0 0 1px rgba(255,255,255,.06);
-  transform:translateX(-50%) rotate(var(--r));transition:transform .9s cubic-bezier(.2,.8,.2,1) var(--d)}
+.stage{position:relative;height:min(600px,64vw);min-height:380px}
+.fan{position:absolute;inset:0}
+.fan img{position:absolute;left:56%;bottom:6%;width:min(200px,22vw);min-width:118px;aspect-ratio:1/2;border-radius:4px;transform-origin:50% 115%;box-shadow:0 18px 36px -12px rgba(40,0,0,.65);transform:translateX(-50%) rotate(var(--r));transition:transform .9s cubic-bezier(.2,.8,.2,1) var(--d)}
 .fan.closed img{transform:translateX(-50%) rotate(0deg)}
-@media (prefers-reduced-motion:reduce){.fan img{transition:none}}
-@media (max-width:820px){
-  .hero .wrap{grid-template-columns:1fr;min-height:0;padding-top:32px}
-  .fan{height:78vw;max-height:440px;min-height:300px;order:-1;margin-bottom:-8px}
-  .fan img{width:30vw;max-width:180px}
-}
+.sitter{position:absolute;left:-2%;bottom:-11%;width:min(230px,24vw);min-width:130px;z-index:3;transition:transform .8s cubic-bezier(.2,.8,.2,1) .35s,opacity .5s .35s}
+.fan.closed+.sitter{transform:translateY(24px);opacity:0}
+@media (prefers-reduced-motion:reduce){.fan img,.sitter{transition:none}}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr;min-height:0;padding-top:28px}.stage{order:-1;height:86vw;max-height:470px;min-height:320px}.fan img{width:28vw;max-width:170px}.sitter{width:31vw;left:2%;bottom:-6%}}
 
-/* sections */
 section.s{padding:clamp(64px,9vw,112px) 0}
 .s h2{font-weight:900;font-size:clamp(30px,3.8vw,44px);line-height:1.25}
 .s .sub{color:var(--mute);margin:12px 0 0;max-width:36em}
-.split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,80px);align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,6vw,80px);align-items:center}
 @media (max-width:820px){.split{grid-template-columns:1fr}}
 
-/* features: plain list with gold seals */
-.feats{list-style:none;margin:0;padding:0;display:grid;gap:30px}
-.feats li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px}
-.seal{width:44px;height:44px;border-radius:10px;background:var(--red);color:var(--gold);font:900 22px/44px "Noto Serif TC",serif;text-align:center;transform:rotate(-4deg)}
-.feats h3{font-size:21px;line-height:1.4}
-.feats p{margin:4px 0 0;color:var(--mute)}
+/* before / after */
+.ba{position:relative;width:min(360px,86vw);aspect-ratio:1/2;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 22px 44px -22px rgba(110,16,22,.6);touch-action:pan-y;user-select:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%}
+.ba .after{clip-path:inset(0 0 0 var(--x,50%))}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:var(--cream);pointer-events:none}
+.ba .knob{position:absolute;top:50%;left:var(--x,50%);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--cream);color:var(--red);font:900 18px/46px "Noto Sans TC";text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}
+.ba .tag{position:absolute;bottom:12px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(42,26,20,.7);color:#fff}
+.ba .t1{left:12px}.ba .t2{right:12px;background:var(--gold);color:#3a1a05}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.addon{display:inline-flex;align-items:baseline;gap:8px;margin-top:20px;background:var(--cream);border:1.5px solid var(--gold);border-radius:999px;padding:8px 16px;font-weight:700}
+.addon b{font:900 22px "Noto Serif TC",serif;color:var(--red)}
+.points{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.points li{padding-left:28px;position:relative}.points li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:3px;background:var(--red);transform:rotate(45deg)}
 
-/* who */
-.who{background:var(--cream);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.who ul{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
-.who li{padding:22px 0;border-top:1px solid var(--line)}
-.who b{display:block;font:900 22px/1.4 "Noto Serif TC",serif}
-.who span{color:var(--mute)}
-@media (max-width:720px){.who ul{grid-template-columns:1fr}}
-
-/* steps: a real sequence */
-.steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;counter-reset:st}
-.steps li{counter-increment:st;position:relative;padding-top:64px}
-.steps li::before{content:counter(st);position:absolute;top:0;left:0;width:48px;height:48px;border-radius:50%;background:var(--red);color:var(--cream);font:900 22px/48px "Noto Serif TC",serif;text-align:center}
-.steps li:not(:last-child)::after{content:"";position:absolute;top:24px;left:60px;right:-8px;border-top:2px dashed #d9c3ad}
-.steps h3{font-size:20px;line-height:1.4}
-.steps p{margin:6px 0 0;color:var(--mute);font-size:15px}
-@media (max-width:900px){.steps{grid-template-columns:1fr;gap:0}.steps li{padding:0 0 28px 66px;min-height:76px}.steps li:not(:last-child)::after{top:56px;bottom:4px;left:23px;right:auto;border-top:0;border-left:2px dashed #d9c3ad}}
-.note{margin:28px 0 0;color:var(--mute);font-size:15px}
-
-/* gallery: scrolling strip of the real templates */
-.gal{background:var(--deep);color:var(--cream)}
-.gal .sub{color:#e9c7b3}
-.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:36px max(5vw,18px) 18px;margin:0 calc(-1 * max(5vw,18px));scrollbar-color:var(--gold) transparent}
-.strip figure{margin:0;flex:none;width:150px;scroll-snap-align:start}
-.strip img{width:150px;aspect-ratio:1/2;border-radius:3px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
-.strip figcaption{font-weight:700;font-size:15px;margin-top:10px}
-.strip figcaption small{display:block;font-weight:400;color:#e2bfa9;font-size:13px}
-.strip .gap{width:1px;flex:none;background:rgba(255,246,232,.2);margin:0 6px}
-
-
-/* photo → packet */
-.flow{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,.9fr) minmax(0,.9fr);gap:clamp(12px,2.5vw,28px);align-items:center;margin-top:40px}
-.flow figure{margin:0}.flow figcaption{font-size:14px;color:var(--mute);margin-top:10px;text-align:center}
-.flow .photo img{border-radius:18px;aspect-ratio:3/4;object-fit:cover;width:100%;box-shadow:0 12px 28px -14px rgba(60,20,10,.45)}
-.flow .pk img{width:100%;aspect-ratio:1/2;border-radius:4px;box-shadow:0 14px 30px -12px rgba(110,16,22,.55)}
-.flow .arrow{font:900 34px/1 "Noto Serif TC",serif;color:var(--red)}
-@media (max-width:720px){.flow{grid-template-columns:1fr 1fr}.flow .photo{grid-column:1/-1;max-width:260px;margin:0 auto}.flow .arrow{grid-column:1/-1;text-align:center;transform:rotate(90deg)}}
-/* family row */
+/* family */
 .family{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin-top:40px}
 .family img{width:100%;aspect-ratio:1/2;border-radius:3px;box-shadow:0 10px 22px -12px rgba(110,16,22,.5)}
 .family figure{margin:0}.family figcaption{text-align:center;font-weight:700;font-size:14px;margin-top:8px}
 .family figure:nth-child(odd){transform:translateY(14px)}
 @media (max-width:820px){.family{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* steps with phone screenshots */
+
+/* features */
+.feats{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:26px}
+.feats li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px}
+.seal{width:44px;height:44px;border-radius:10px;background:var(--red);color:var(--gold);font:900 22px/44px "Noto Serif TC",serif;text-align:center;transform:rotate(-4deg)}
+.feats h3{font-size:21px;line-height:1.4}.feats p{margin:4px 0 0;color:var(--mute)}
+.toddler{position:relative;max-width:420px;margin:0 auto}
+.toddler::before{content:"";position:absolute;left:8%;right:8%;bottom:0;top:22%;background:var(--red);border-radius:200px 200px 24px 24px}
+.toddler img{position:relative;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+
+/* who */
+.who{background:var(--cream);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
+.who .lying{position:absolute;right:max(5vw,18px);top:0;width:min(300px,38vw);transform:translateY(-70%)}
+.who ul{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.who li{padding:22px 0;border-top:1px solid var(--line)}
+.who b{display:block;font:900 22px/1.4 "Noto Serif TC",serif}.who span{color:var(--mute)}
+@media (max-width:720px){.who ul{grid-template-columns:1fr}.who .lying{width:52vw}}
+
+/* steps */
 .rows{display:grid;gap:clamp(48px,7vw,84px);margin-top:48px;counter-reset:st}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,6vw,72px);align-items:center;counter-increment:st}
 .row2:nth-child(even) .shot{order:-1}
@@ -139,21 +116,31 @@ section.s{padding:clamp(64px,9vw,112px) 0}
 .phone img{width:100%;aspect-ratio:1/2;object-fit:cover;object-position:top;border-radius:27px}
 .sheet img{width:min(340px,80vw);margin:0 auto;border-radius:4px;box-shadow:0 18px 40px -20px rgba(60,20,10,.5);background:#fff}
 @media (max-width:760px){.row2{grid-template-columns:1fr}.row2:nth-child(even) .shot{order:0}}
+.note{margin:28px 0 0;color:var(--mute);font-size:15px}
+
+/* gallery */
+.gal{background:var(--deep);color:var(--cream)}.gal .sub{color:#e9c7b3}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:36px max(5vw,18px) 18px;margin:0 calc(-1 * max(5vw,18px));scrollbar-color:var(--gold) transparent}
+.strip figure{margin:0;flex:none;width:150px;scroll-snap-align:start}
+.strip img{width:150px;aspect-ratio:1/2;border-radius:3px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+.strip figcaption{font-weight:700;font-size:15px;margin-top:10px}.strip figcaption small{display:block;font-weight:400;color:#e2bfa9;font-size:13px}
+.strip .gap{width:1px;flex:none;background:rgba(255,246,232,.2);margin:0 6px}
+
 /* faq */
-.faq details{border-top:1px solid var(--line);padding:4px 0}
-.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq details{border-top:1px solid var(--line);padding:4px 0}.faq details:last-child{border-bottom:1px solid var(--line)}
 .faq summary{cursor:pointer;font-weight:700;font-size:18px;padding:16px 36px 16px 0;list-style:none;position:relative}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";position:absolute;right:4px;top:12px;font:400 26px/1 "Noto Sans TC";color:var(--red);transition:transform .2s}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{margin:0 0 18px;color:var(--mute);max-width:40em}
+.faq .split{align-items:start}
 
 /* closing */
-.end{background:var(--red);color:var(--cream);text-align:center}
-.end h2{color:var(--cream)}
-.end p{color:#f6dcc8;margin:14px auto 0;max-width:32em}
+.end{background:var(--red);color:var(--cream);text-align:center;position:relative;overflow:hidden;padding-bottom:0!important}
+.end h2{color:var(--cream)}.end p{color:#f6dcc8;margin:14px auto 0;max-width:32em}
 .end .btn{margin-top:30px}
-footer{background:var(--deep);color:#e2bfa9;font-size:14px;padding:26px 0}
+.end .cheer{width:min(300px,62vw);margin:36px auto 0;transform:translateY(12%)}
+footer{background:var(--deep);color:#e2bfa9;font-size:14px;padding:26px 0;position:relative;z-index:2}
 footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400}
 </style>
@@ -176,50 +163,49 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
     <div class="wrap">
       <div>
         <h1><span>讓寶寶當今年</span><span>紅包袋的主角</span></h1>
-        <p class="lead">上傳一張寶寶照片，選好款式、寫上要送給誰，就能到 7-ELEVEN ibon 印出來。阿公阿嬤拿到，大概會捨不得拆。</p>
-        <p class="price"><b>NT$69</b><span>一組最多 8 張，每張寫上不同的人<br>加購寶寶去背 ＋NT$39・門市列印費另計</span></p>
+        <p class="lead">選好款式、放上寶寶照片、寫上要送給誰，到 7-ELEVEN ibon 就能印出來。阿公阿嬤拿到，大概會捨不得拆。</p>
+        <ul class="chips"><li><b>NT$69</b>一組最多 8 張</li><li>加購 AI 去背 ＋NT$39</li><li>門市列印費另計</li></ul>
         <div class="cta"><a class="btn main" href="/make.html">開始製作紅包袋</a><a class="btn line" href="#styles">先看款式</a></div>
       </div>
-      <div class="fan closed" id="fan" aria-label="紅包袋範例">
-        <img src="/img/front-flower.jpg" alt="紫色花花款，寫著滿滿的乾媽" style="--r:-26deg;--d:.05s">
-        <img src="/img/front-sy.jpg" alt="三羊開泰款，寫著滿滿的阿嬤" style="--r:-13deg;--d:.12s">
-        <img src="/img/front-heart.jpg" alt="愛心款，寫著滿滿的叔叔" style="--r:13deg;--d:.12s">
-        <img src="/img/front-packets.jpg" alt="紅包金幣款，寫著滿滿的阿姨" style="--r:26deg;--d:.05s">
-        <img src="/img/front-yy.jpg" alt="羊羊得意款，寫著滿滿的阿公" style="--r:0deg;--d:0s">
+      <div class="stage">
+        <div class="fan closed" id="fan" aria-label="紅包袋範例">
+          <img src="/img/front-flower.jpg" alt="紫色花花款，寫著滿滿的乾媽" style="--r:-24deg;--d:.05s">
+          <img src="/img/front-heart.jpg" alt="愛心款，寫著滿滿的叔叔" style="--r:24deg;--d:.05s">
+          <img src="/img/front-sy.jpg" alt="三羊開泰款，寫著滿滿的阿嬤" style="--r:-11deg;--d:.12s">
+          <img src="/img/front-gyfm.jpg" alt="羊羊福滿款，寫著滿滿的爸爸" style="--r:11deg;--d:.12s">
+          <img src="/img/front-yy.jpg" alt="羊羊得意款，寫著滿滿的阿公" style="--r:0deg;--d:0s">
+        </div>
+        <img class="sitter cut" src="/img/baby-5.webp" alt="" aria-hidden="true">
       </div>
     </div>
   </section>
 
-  <section class="s" id="look">
-    <div class="wrap">
-      <h2>一張手機照片，變成一組紅包</h2>
-      <p class="sub">不用修圖也不用排版。選一張寶寶笑得最開心的照片，系統會把寶寶放進紅包正面，背面再挑一款喜歡的圖案。</p>
-      <div class="flow">
-        <figure class="photo"><img src="/img/sample-photo.jpg" alt="AI 生成的範例寶寶照片" loading="lazy"><figcaption>你上傳的照片</figcaption></figure>
-        <span class="arrow" aria-hidden="true">→</span>
-        <figure class="pk"><img src="/img/front-yy.jpg" alt="正面：羊羊得意款，寫著滿滿的阿公" loading="lazy"><figcaption>正面</figcaption></figure>
-        <figure class="pk"><img src="/img/back-knot.jpg" alt="背面：中國結款" loading="lazy"><figcaption>背面</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="s" id="why">
+  <section class="s" id="cutout">
     <div class="wrap split">
       <div>
-        <h2>一般紅包袋，<br>沒有你家寶寶</h2>
-        <p class="sub">市售紅包袋每家都一樣。這組是照你家寶寶的照片做的，每一張上面還寫著收紅包的人。</p>
+        <h2>加購去背，<br>寶寶直接跳進紅包</h2>
+        <p class="sub">一般照片會用柔邊融進紅色背景。想要更乾淨，可以加購 AI 去背：背景整個拿掉，只留下寶寶，連小手小腳都清清楚楚。</p>
+        <ul class="points">
+          <li>勾選後馬上在預覽看到效果，不滿意取消勾選就不收費</li>
+          <li>趴著、躺著、坐著都可以，寶寶會完整出現，不會被裁掉頭腳</li>
+          <li>一組只收一次，每一款都可以放不同的寶寶照片</li>
+        </ul>
+        <p class="addon">寶寶去背 <b>＋NT$39</b></p>
       </div>
-      <ul class="feats">
-        <li><span class="seal" aria-hidden="true">寶</span><div><h3>寶寶就在紅包正中間</h3><p>照片邊緣會柔和地融進紅色背景，也可以選擇加相框。想讓寶寶整個融進紅包，可以加購 AI 去背（＋NT$39），先看效果、滿意再下單。</p></div></li>
-        <li><span class="seal" aria-hidden="true">名</span><div><h3>每位長輩一張專屬的</h3><p>紅包上方寫著「To: 滿滿的阿公」。一組最多 8 位，阿公、阿嬤、外公、外婆一次做完。</p></div></li>
-        <li><span class="seal" aria-hidden="true">羊</span><div><h3>羊年限定款式</h3><p>10 款丁未羊年款、10 款經典款，背面另有 15 種。同一組可以混搭最多 6 款，正面一樣也能配不同背面。</p></div></li>
-        <li><span class="seal" aria-hidden="true">印</span><div><h3>到 7-11 就能印，不用等寄送</h3><p>付款後列印碼會寄到你的 Email，3 天內到任何一家 7-ELEVEN 的 ibon 印出來，剪下摺好就完成。</p></div></li>
-        <li><span class="seal" aria-hidden="true">安</span><div><h3>照片只用來做你的紅包</h3><p>照片和印刷檔只用來製作這組紅包袋，列印碼寄出 30 天後就會刪除。</p></div></li>
-      </ul>
+      <div>
+        <div class="ba" id="ba" style="--x:50%">
+          <img src="/img/demo-before.jpg" alt="一般照片：柔邊融合" draggable="false">
+          <img class="after" src="/img/demo-after.jpg" alt="加購去背：只留下寶寶" draggable="false">
+          <span class="bar"></span><span class="knob" aria-hidden="true">⇆</span>
+          <span class="tag t1">一般照片</span><span class="tag t2">加購去背</span>
+          <input type="range" min="0" max="100" value="50" aria-label="左右拖曳比較一般照片和去背效果">
+        </div>
+        <p class="note" style="text-align:center">左右拖曳比較看看</p>
+      </div>
     </div>
   </section>
 
-  <section class="s" id="family">
+  <section class="s" id="family" style="padding-top:0">
     <div class="wrap">
       <h2>全家的紅包，一次做完</h2>
       <p class="sub">一組最多 8 張，每張寫上不同的稱呼。阿公、阿嬤、外公、外婆，各自拿到寫著自己名字的那一張。</p>
@@ -236,7 +222,24 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
     </div>
   </section>
 
+  <section class="s" id="why" style="padding-top:clamp(40px,6vw,72px);padding-bottom:clamp(130px,16vw,190px)">
+    <div class="wrap split">
+      <div class="toddler"><img class="cut" src="/img/baby-4.webp" alt="" aria-hidden="true" loading="lazy"></div>
+      <div>
+        <h2>一般紅包袋，沒有你家寶寶</h2>
+        <ul class="feats">
+          <li><span class="seal" aria-hidden="true">寶</span><div><h3>寶寶就在紅包正中間</h3><p>照片可以柔邊融進紅色背景，也可以加相框，或加購去背。位置和大小用手指拖拉就能調。</p></div></li>
+          <li><span class="seal" aria-hidden="true">名</span><div><h3>每位長輩一張專屬的</h3><p>紅包上方寫著「To: 滿滿的阿公」。一組最多 8 位，名字和收件人也可以不填。</p></div></li>
+          <li><span class="seal" aria-hidden="true">羊</span><div><h3>20 款正面、15 款背面</h3><p>10 款丁未羊年款、10 款經典款，同一組可以混搭最多 6 款，祝福語也能自己寫。</p></div></li>
+          <li><span class="seal" aria-hidden="true">印</span><div><h3>到 7-11 就能印，不用等寄送</h3><p>付款後列印碼寄到你的 Email，3 天內到任何一家 7-ELEVEN 的 ibon 印出來。</p></div></li>
+          <li><span class="seal" aria-hidden="true">安</span><div><h3>照片只用來做你的紅包</h3><p>照片和印刷檔只用來製作這組紅包袋，列印碼寄出 30 天後就會刪除。</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="s who">
+    <img class="lying cut" src="/img/baby-3.webp" alt="" aria-hidden="true" loading="lazy">
     <div class="wrap">
       <h2>誰會想做一組</h2>
       <ul>
@@ -251,13 +254,13 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
   <section class="s" id="how">
     <div class="wrap">
       <h2>五個步驟，在手機上就能完成</h2>
-      <p class="sub">在手機上就能做，不用下載 App，大約 5 分鐘。</p>
+      <p class="sub">不用下載 App，大約 5 分鐘。</p>
       <div class="rows">
         <div class="row2"><div><h3>選正面和背面</h3><p>正面有 10 款羊年限定、10 款經典款，背面 15 款。想混搭的話可以做好幾款，同一個正面也能配不同背面。</p></div><div class="shot"><div class="phone"><img src="/img/step-2.jpg" alt="製作頁：選擇正面款式" loading="lazy"></div></div></div>
-        <div class="row2"><div><h3>放上寶寶照片</h3><p>款式選好後，從手機相簿選一張照片放進去，光線明亮、臉清楚的最好看。用手指拖拉就能調整寶寶的位置和大小。每一款都可以放不同的照片，想要更融入紅包，可以加購 AI 去背。</p></div><div class="shot"><div class="phone"><img src="/img/step-1.jpg" alt="製作頁：上傳照片後的紅包預覽" loading="lazy"></div></div></div>
+        <div class="row2"><div><h3>放上寶寶照片</h3><p>從手機相簿選一張照片放進去，用手指拖拉調整位置和大小。每一款都可以放不同的照片，想讓寶寶更融入紅包，可以加購去背。</p></div><div class="shot"><div class="phone"><img src="/img/step-photo.jpg" alt="製作頁：放上照片並勾選去背" loading="lazy"></div></div></div>
         <div class="row2"><div><h3>寫上要送給誰</h3><p>填寶寶的名字和收件人，每位收件人各一張。祝福語可以從選項挑，也可以自己寫 4 個字。這些都是選填。</p></div><div class="shot"><div class="phone"><img src="/img/step-3.jpg" alt="製作頁：填寫收件人和祝福語" loading="lazy"></div></div></div>
-        <div class="row2"><div><h3>付款 NT$69</h3><p>用 LINE Pay 掃碼付款，付完回報付款時間。訂單編號和付款方式也會寄到你的 Email，晚點再付也可以。</p></div><div class="shot"><div class="phone"><img src="/img/step-4.jpg" alt="付款畫面：LINE Pay 收款碼" loading="lazy"></div></div></div>
-        <div class="row2"><div><h3>到 7-11 印出來</h3><p>核對入帳後，通常 15 分鐘內會把 ibon 列印碼寄到你的 Email。到任何一家 7-ELEVEN 的 ibon 輸入列印碼，選 A4、彩色、實際大小。一張 A4 印一個紅包，沿黑色實線剪下、照虛線摺好、在「上膠」處黏起來就完成了。</p></div><div class="shot sheet"><img src="/img/print-sheet.jpg" alt="A4 印出來的紅包展開圖" loading="lazy"></div></div>
+        <div class="row2"><div><h3>付款</h3><p>用 LINE Pay 掃碼付款，付完回報付款時間。訂單編號和付款方式也會寄到你的 Email，晚點再付也可以。</p></div><div class="shot"><div class="phone"><img src="/img/step-4.jpg" alt="付款畫面：LINE Pay 收款碼" loading="lazy"></div></div></div>
+        <div class="row2"><div><h3>到 7-11 印出來</h3><p>核對入帳後，通常 15 分鐘內會把 ibon 列印碼寄到你的 Email。到 ibon 輸入列印碼，選 A4、彩色、實際大小。一張 A4 印一個紅包，沿黑色實線剪下、照虛線摺好、在「上膠」處黏起來就完成了。</p></div><div class="shot sheet"><img src="/img/print-sheet.jpg" alt="A4 印出來的紅包展開圖" loading="lazy"></div></div>
       </div>
       <p class="note">門市列印費在 ibon 機台另外付。列印碼 3 天內有效。</p>
     </div>
@@ -266,7 +269,7 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
   <section class="s gal" id="styles">
     <div class="wrap">
       <h2>正面 20 款、背面 15 款</h2>
-      <p class="sub">下面的寶寶是 AI 生成的範例照片，呈現的是加購去背的效果；做的時候會換成你上傳的照片。往右滑可以看全部。</p>
+      <p class="sub">範例裡的寶寶是 AI 生成的照片，呈現的是加購去背的效果；做的時候會換成你上傳的照片。往右滑可以看全部。</p>
       <div class="strip" tabindex="0" aria-label="所有款式">
         <figure><img src="/img/front-yy.jpg" alt="" loading="lazy"><figcaption>羊羊得意<small>羊年限定</small></figcaption></figure>
         <figure><img src="/img/front-sy.jpg" alt="" loading="lazy"><figcaption>三羊開泰<small>羊年限定</small></figcaption></figure>
@@ -328,6 +331,7 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
       <h2>今年的紅包，換寶寶來發</h2>
       <p>一組 NT$69，最多 8 張。在手機上做好，到 7-11 就能印。</p>
       <a class="btn main" href="/make.html">開始製作紅包袋</a>
+      <img class="cheer cut" src="/img/baby-1.webp" alt="" aria-hidden="true" loading="lazy">
     </div>
   </section>
 </main>
@@ -339,8 +343,10 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
   </div>
 </footer>
 <script>
-// one load moment: the hand of packets fans open
+// one load moment: the packets fan open and the baby sits down in front
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('fan').classList.remove('closed')));
+// before/after compare
+{const ba=document.getElementById('ba'),r=ba.querySelector('input');r.addEventListener('input',()=>ba.style.setProperty('--x',r.value+'%'))}
 </script>
 </body>
 </html>

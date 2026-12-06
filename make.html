@@ -425,7 +425,7 @@ function box(){const f=TPL[st.tpl].frame,w=f.w*st.ps,h=f.h*st.ps;return{shape:f.
 function cover(x,f,W,H,k){const iw=st.img.width,ih=st.img.height,s=Math.max(f.w/iw,f.h/ih)*st.zoom,dw=iw*s,dh=ih*s;x.drawImage(st.img,((f.w/2+st.ox*st.ps-dw/2)*k),((f.h/2+st.oy*st.ps-dh/2)*k),dw*k,dh*k)}
 // cut-out baby: show the whole baby (contain), standing on the bottom of the photo area, no frame mask.
 // If the baby was cut off by the bottom of the original photo, fade that edge so it doesn't end in a hard line.
-function cutPhoto(c,f){const im=st.img,iw=im.width,ih=im.height,s=Math.min(f.w/iw,f.h/ih)*st.zoom,dw=iw*s,dh=ih*s;
+function cutPhoto(c,f){const im=st.img,iw=im.width,ih=im.height,s=Math.min(Math.min(PW-10,f.w*1.4)/iw,f.h/ih)*st.zoom,dw=iw*s,dh=ih*s;
   const t=c.getTransform(),k=Math.min(Math.hypot(t.a,t.b),2600/Math.max(dw,dh)),W=Math.max(2,Math.round(dw*k)),H=Math.max(2,Math.round(dh*k));
   const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.drawImage(im,0,0,W,H);
   if(st.cutBottom){x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#000');g.addColorStop(.86,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
