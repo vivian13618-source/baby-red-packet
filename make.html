@@ -135,11 +135,11 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
           <input id="file" type="file" accept="image/*" hidden>
           <button class="btn ghost" id="sample">用範例照片試試</button>
         </div>
-        <div id="photoTools" hidden>
           <div class="cut" id="cutRow" hidden>
-            <label><input type="checkbox" id="cutChk"><span><b id="cutTitle">寶寶去背 ＋NT$39</b><small>AI 自動把照片背景去掉，寶寶直接融進紅包。先看效果，滿意再下單，不滿意取消勾選就不收費。</small></span></label>
+            <label><input type="checkbox" id="cutChk" disabled><span><b id="cutTitle">寶寶去背 ＋NT$39</b><small>AI 自動把照片背景去掉，寶寶直接融進紅包。先看效果，滿意再下單，不滿意取消勾選就不收費。</small></span></label>
             <p class="msg" id="cutMsg" hidden></p>
           </div>
+        <div id="photoTools" hidden>
           <label class="f">照片外框</label>
           <div class="seg" id="frameSeg"><button data-f="0" class="on">無相框・柔邊融合</button><button data-f="1">有相框</button></div>
           <div class="sl" id="featherRow" style="margin-top:8px">柔邊程度<input id="feather" type="range" min="0.05" max="1" step="0.01" value="0.45"></div>
@@ -509,7 +509,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s
 
 /* ---------- photo ---------- */
 function setImg(src){const im=new Image();im.onload=()=>{const s=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  st.img=st.orig=c;st.cut=null;st.useCut=false;$('cutChk').checked=false;$('cutMsg').hidden=true;$('cutRow').hidden=!CFG.cutout;priceUI();st.slots.forEach(x=>x.pos={});$('zoom').value=1;$('psize').value=1;$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
+  st.img=st.orig=c;st.cut=null;st.useCut=false;$('cutChk').checked=false;$('cutMsg').hidden=true;$('cutChk').disabled=false;priceUI();st.slots.forEach(x=>x.pos={});$('zoom').value=1;$('psize').value=1;$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setImg(r.result);r.readAsDataURL(f);e.target.value=''});
 $('sample').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#cfe2ee');g.addColorStop(1,'#f5e6d6');x.fillStyle=g;x.fillRect(0,0,800,1000);
@@ -540,7 +540,7 @@ let busy=false,CFG={methods:[],price:69},cur=null;
 const PM={linepay_online:['LINE Pay 線上付款','付款完成會自動回到網站'],linepay_qr:['LINE Pay 掃碼付款','用 LINE 掃我們的收款碼，自己輸入金額'],bank:['銀行轉帳／ATM','轉帳後填寫帳號末五碼']};
 function renderMethods(){const el=$('payMethods');if(!CFG.methods.length){el.innerHTML='<p class="meta">付款方式設定中，請稍後再試。</p>';$('pay').disabled=true;return}
   el.innerHTML=CFG.methods.map((m,i)=>`<label class="pm"><input type="radio" name="pm" value="${m}"${i?'':' checked'}><div><b>${PM[m][0]}</b><span>${PM[m][1]}</span></div></label>`).join('');$('pay').disabled=false}
-fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;priceUI();if(c.cutout){$('cutTitle').textContent='寶寶去背 ＋NT$'+c.cutout;if(st.img)$('cutRow').hidden=false}renderMethods()}).catch(()=>renderMethods());
+fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;priceUI();if(c.cutout){$('cutTitle').textContent='寶寶去背 ＋NT$'+c.cutout;$('cutRow').hidden=false;if(!st.img){$('cutMsg').hidden=false;$('cutMsg').textContent='先上傳照片，就可以勾選去背。'}}renderMethods()}).catch(()=>renderMethods());
 function priceUI(){const t=(CFG.price||69)+(st.useCut?CFG.cutout||0:0);$('priceTag').textContent='NT$'+t;$('cutLine').hidden=!st.useCut}
 // paid add-on: AI background removal. The cut-out is made once per photo; unticking goes back to the original for free.
 $('cutChk').addEventListener('change',async e=>{
