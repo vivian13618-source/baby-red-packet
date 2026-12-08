@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "baby-red-packet.vercel.app" }],
+      "destination": "https://www.babyhongbao.com/:path",
+      "permanent": true
+    }
+  ]
+}

@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /api/
 
-Sitemap: https://baby-red-packet.vercel.app/sitemap.xml
+Sitemap: https://www.babyhongbao.com/sitemap.xml
