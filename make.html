@@ -252,7 +252,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
       <li><b id="doneStep1">我們確認照片與排版</b><br><span class="meta" id="doneStep1m">檢查照片清晰度與位置</span></li>
       <li><b>上傳 7-ELEVEN ibon，取得列印碼</b><br><span class="meta">通常 15 分鐘內完成</span></li>
       <li><b>把 ibon 列印碼寄到你的 Email</b><br><span class="meta" id="doneLine"></span></li>
-      <li><b>3 天內到 7-11 ibon 輸入列印碼印出</b><br><span class="meta">ibon 只保留檔案 3 天。選 A4、彩色、實際大小，再沿線剪、摺、黏</span></li>
+      <li><b>3 天內到 7-11 ibon 輸入列印碼印出</b><br><span class="meta">ibon 只保留檔案 3 天。選 A4、彩色、實際大小，建議用特殊用紙，再沿線剪、摺、黏</span></li>
     </ol>
     <button class="btn" id="again">再做一組</button>
   </div>
@@ -482,7 +482,7 @@ function drawSheetInner(c,o){const T=TPL[st.tpl],B=BACK[st.back],who=o.who!=null
   c.setLineDash([]);poly(c,OUT);c.lineWidth=.25;c.strokeStyle='rgba(0,0,0,.7)';c.stroke();
   txt(c,'上膠',156,252,3,700,SANS,'rgba(255,255,255,.5)');c.save();c.translate(15,150);c.rotate(-Math.PI/2);txt(c,'上膠',0,0,3,700,SANS,'rgba(255,255,255,.5)');c.restore();
   txt(c,'寶寶紅包袋 babyhongbao.com'+(o.oid?'・'+o.oid:''),105,16,3.2,700,SANS,'#555');
-  txt(c,'沿黑色實線剪下・虛線摺・「上膠」處黏合，上方開口放紅包｜ibon 請選 A4、彩色、實際大小',105,280,2.9,400,SANS,'#555');
+  txt(c,'沿黑色實線剪下・虛線摺・「上膠」處黏合，上方開口放紅包｜ibon 請選 A4、彩色、特殊用紙、實際大小',105,280,2.9,400,SANS,'#555');
 }
 
 /* ---------- preview ---------- */
@@ -496,7 +496,7 @@ function render(){
   thumbs();
 }
 let raf=0;const req=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)};
-async function fonts(){const s=st.name+st.bless+st.rcp.join('')+'的寶寶照片上膠沿黑色實線剪下虛線摺處黏合上方開口放紅包列印請選彩色實際大小福春新年快樂平安長大健康大吉利恭喜發財羊得意三開泰如喜氣行運丁未新春到了迎接招財進寶';
+async function fonts(){const s=st.name+st.bless+st.rcp.join('')+'的寶寶照片上膠沿黑色實線剪下虛線摺處黏合上方開口放紅包列印請選彩色實際大小建議特殊用紙福春新年快樂平安長大健康大吉利恭喜發財羊得意三開泰如喜氣行運丁未新春到了迎接招財進寶';
   try{await Promise.all(['900 10px "Noto Serif TC"','900 10px "Noto Sans TC"','700 10px "Noto Sans TC"','400 10px "Noto Sans TC"','400 10px Pacifico'].map(f=>document.fonts.load(f,s+'Happy New Year To: 2027')))}catch(e){}req()}
 
 const TR=Math.max(2,Math.min(3,Math.ceil(window.devicePixelRatio||1)));// sharp thumbnails on high-density screens
