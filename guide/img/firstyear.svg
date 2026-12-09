@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" rx="18" fill="#fbe9dc"/>
+<g fill="#e0ad4a"><path d="M44 50l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M276 176l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>
+<line x1="250" y1="20" x2="250" y2="44" stroke="#7a3b1e" stroke-width="3"/><ellipse cx="250" cy="66" rx="24" ry="22" fill="#c9302c"/><rect x="238" y="42" width="24" height="6" rx="2" fill="#e0ad4a"/><rect x="238" y="84" width="24" height="6" rx="2" fill="#e0ad4a"/><path d="M246 90v14M250 90v16M254 90v14" stroke="#e0ad4a" stroke-width="2"/><text x="250" y="73" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="18" fill="#f6d27a">春</text>
+<ellipse cx="150" cy="204" rx="70" ry="10" fill="#efd6c4"/>
+<path d="M104 200c0-46 20-70 46-70s46 24 46 70z" fill="#c9302c"/><path d="M128 150h44l-6 18h-32z" fill="#e0ad4a"/><circle cx="150" cy="176" r="6" fill="#f6d27a"/>
+<circle cx="150" cy="104" r="40" fill="#f7dccb"/><path d="M150 64c-6 0-10 4-8 10" fill="none" stroke="#7a3b1e" stroke-width="4" stroke-linecap="round"/>
+<circle cx="136" cy="104" r="4" fill="#2a1a14"/><circle cx="164" cy="104" r="4" fill="#2a1a14"/><circle cx="128" cy="116" r="6" fill="#f0a8a0" opacity=".7"/><circle cx="172" cy="116" r="6" fill="#f0a8a0" opacity=".7"/>
+<path d="M142 120q8 7 16 0" fill="none" stroke="#2a1a14" stroke-width="3" stroke-linecap="round"/>
+<circle cx="100" cy="164" r="11" fill="#f7dccb"/><circle cx="200" cy="164" r="11" fill="#f7dccb"/></svg>

@@ -335,7 +335,7 @@ section.s{padding:clamp(64px,9vw,112px) 0}
 .strip figcaption{font-weight:700;font-size:15px;margin-top:10px}.strip figcaption small{display:block;font-weight:400;color:#e2bfa9;font-size:13px}
 .strip .gap{width:1px;flex:none;background:rgba(255,246,232,.2);margin:0 6px}
 
-.guides .glist{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.guides .glist a{display:grid;grid-template-columns:56px 1fr;column-gap:16px;align-items:center;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none}.guides .glist img{grid-row:span 2}.guides .glist b{display:block;font:900 19px/1.4 "Noto Serif TC",serif;color:var(--red)}.guides .glist span{color:var(--mute);font-size:15px}
+.guides .glist{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:900px){.guides .glist{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.guides .glist{grid-template-columns:1fr}}.guides .glist a{display:grid;grid-template-columns:56px 1fr;column-gap:16px;align-items:center;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none}.guides .glist img{grid-row:span 2}.guides .glist b{display:block;font:900 19px/1.4 "Noto Serif TC",serif;color:var(--red)}.guides .glist span{color:var(--mute);font-size:15px}
 /* faq */
 .faq details{border-top:1px solid var(--line);padding:4px 0}.faq details:last-child{border-bottom:1px solid var(--line)}
 .faq summary{cursor:pointer;font-weight:700;font-size:18px;padding:16px 36px 16px 0;list-style:none;position:relative}
@@ -364,7 +364,7 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
       <a href="#how" class="hide">怎麼做</a>
       <div class="dd" id="dd">
         <button type="button" class="ddbtn" aria-expanded="false" aria-controls="ddm"><span class="l">過年小指南</span><span class="s">指南</span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
-        <div class="ddm" id="ddm"><a href="/guide/2027-blessings.html"><img src="/guide/img/icon-sheep.svg" alt="" width="28" height="28">2027 羊年吉祥話</a><a href="/guide/red-envelope-amount.html"><img src="/guide/img/icon-coins.svg" alt="" width="28" height="28">過年紅包包多少？</a><a href="/guide/red-envelope-size-fold.html"><img src="/guide/img/icon-scissors.svg" alt="" width="28" height="28">紅包袋尺寸與摺法</a><a href="/guide/" class="all">看全部文章</a><a href="/paid.html" class="mob">已下單？付款與回報</a></div>
+        <div class="ddm" id="ddm"><a href="/guide/2027-blessings.html"><img src="/guide/img/icon-sheep.svg" alt="" width="28" height="28">2027 羊年吉祥話</a><a href="/guide/red-envelope-amount.html"><img src="/guide/img/icon-coins.svg" alt="" width="28" height="28">過年紅包包多少？</a><a href="/guide/red-envelope-size-fold.html"><img src="/guide/img/icon-scissors.svg" alt="" width="28" height="28">紅包袋尺寸與摺法</a><a href="/guide/baby-first-new-year.html"><img src="/guide/img/icon-baby.svg" alt="" width="28" height="28">寶寶第一次過年要準備什麼</a><a href="/guide/grandparents-gifts.html"><img src="/guide/img/icon-gift.svg" alt="" width="28" height="28">過年送阿公阿嬤什麼</a><a href="/guide/baby-new-year-wishes.html"><img src="/guide/img/icon-bubble.svg" alt="" width="28" height="28">寶寶拜年吉祥話</a><a href="/guide/" class="all">看全部文章</a><a href="/paid.html" class="mob">已下單？付款與回報</a></div>
       </div>
       <a href="/paid.html" class="hide2">付款與回報</a>
       <a href="/make.html" class="go">開始製作</a>
@@ -523,11 +523,14 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
   <section class="s guides">
     <div class="wrap">
       <h2>過年小指南</h2>
-      <p class="sub">準備紅包時最常查的三件事，一次整理好。</p>
+      <p class="sub">準備過年最常查的事，一次整理好。</p>
       <ul class="glist">
         <li><a href="/guide/2027-blessings.html"><img src="/guide/img/icon-sheep.svg" alt="" width="56" height="56"><b>2027 羊年吉祥話</b><span>給長輩、爸媽、小孩的四字祝福</span></a></li>
         <li><a href="/guide/red-envelope-amount.html"><img src="/guide/img/icon-coins.svg" alt="" width="56" height="56"><b>過年紅包包多少？</b><span>紅包行情與數字禁忌</span></a></li>
         <li><a href="/guide/red-envelope-size-fold.html"><img src="/guide/img/icon-scissors.svg" alt="" width="56" height="56"><b>紅包袋尺寸與摺法</b><span>ibon 列印設定和剪、摺、黏</span></a></li>
+        <li><a href="/guide/baby-first-new-year.html"><img src="/guide/img/icon-baby.svg" alt="" width="56" height="56"><b>寶寶第一次過年要準備什麼</b><span>新手爸媽的過年清單</span></a></li>
+        <li><a href="/guide/grandparents-gifts.html"><img src="/guide/img/icon-gift.svg" alt="" width="56" height="56"><b>過年送阿公阿嬤什麼</b><span>有寶寶在的暖心小禮物</span></a></li>
+        <li><a href="/guide/baby-new-year-wishes.html"><img src="/guide/img/icon-bubble.svg" alt="" width="56" height="56"><b>寶寶拜年吉祥話</b><span>用寶寶口吻說新年快樂</span></a></li>
       </ul>
     </div>
   </section>

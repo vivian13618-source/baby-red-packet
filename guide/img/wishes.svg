@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" rx="18" fill="#fbe9dc"/>
+<path d="M140 34h140a14 14 0 0 1 14 14v58a14 14 0 0 1-14 14h-96l-24 22v-22h-20a14 14 0 0 1-14-14V48a14 14 0 0 1 14-14z" fill="#fff" stroke="#e5d6c6" stroke-width="2"/>
+<text x="210" y="74" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="22" fill="#c9302c">阿公阿嬤</text>
+<text x="210" y="102" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="22" fill="#c9302c">新年快樂！</text>
+<g transform="translate(86 150)">
+<g fill="#fff8ec" stroke="#e8d9c6" stroke-width="2"><circle cx="-24" cy="-14" r="16"/><circle cx="0" cy="-24" r="18"/><circle cx="24" cy="-14" r="16"/><circle cx="-30" cy="8" r="14"/><circle cx="30" cy="8" r="14"/></g>
+<path d="M-34 -10c-12-4-18 8-10 16 6 4 12 2 14-2" fill="none" stroke="#c9902d" stroke-width="6" stroke-linecap="round"/><path d="M34 -10c12-4 18 8 10 16-6 4-12 2-14-2" fill="none" stroke="#c9902d" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="0" cy="12" rx="28" ry="26" fill="#f7dccb"/><circle cx="-11" cy="8" r="4" fill="#2a1a14"/><circle cx="11" cy="8" r="4" fill="#2a1a14"/>
+<circle cx="-18" cy="20" r="5" fill="#f0a8a0" opacity=".8"/><circle cx="18" cy="20" r="5" fill="#f0a8a0" opacity=".8"/><path d="M-6 22q6 7 12 0" fill="none" stroke="#2a1a14" stroke-width="3" stroke-linecap="round"/></g>
+<g fill="#e0ad4a"><path d="M268 168l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g></svg>
