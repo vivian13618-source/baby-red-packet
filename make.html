@@ -117,6 +117,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .bl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff6e8}.bl i{width:24px;height:34px;border-radius:3px;background:#e0ad4a;position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}.bl i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9e1b22}.bl b{font:900 20px/1 "Noto Serif TC",serif;display:block;color:#fff6e8}.bl small{font:400 11px/1 "Noto Sans TC",system-ui,sans-serif;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em;color:#fff6e8}@media (max-width:480px){.bl small{display:none}.bl b{font-size:18px}}
 #orient{gap:8px;flex-wrap:wrap}#orient .btn{flex:1;min-width:0;white-space:nowrap}
+.rotv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
@@ -172,7 +173,8 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
           <label class="f">照片方向</label>
           <div class="row orient" id="orient"><button type="button" class="btn ghost small" data-o="l" aria-label="向左轉 90 度">↺ 向左轉</button><button type="button" class="btn ghost small" data-o="r" aria-label="向右轉 90 度">↻ 向右轉</button><button type="button" class="btn ghost small" data-o="f" aria-label="左右翻轉">⇋ 左右翻轉</button></div>
           <div class="seg" id="dragSeg" hidden><button data-d="move" class="on">移動照片位置</button></div>
-          <div class="sl" style="margin-top:10px">照片大小<input id="psize" type="range" min="0.6" max="1.5" step="0.01" value="1"></div>
+          <div class="sl" style="margin-top:10px;grid-template-columns:5.5em minmax(0,1fr) 3.2em">微調角度<input id="rot" type="range" min="-45" max="45" step="1" value="0" aria-describedby="rotV"><output id="rotV" class="rotv">0°</output></div>
+          <div class="sl">照片大小<input id="psize" type="range" min="0.6" max="1.5" step="0.01" value="1"></div>
           <input id="zoom" type="range" min="1" max="3" step="0.01" value="1" hidden>
           <div class="row" style="margin-top:8px"><button class="btn ghost small" id="resetPos">重設位置</button></div>
         </div>
@@ -269,16 +271,16 @@ const BLESS=['新年快樂','平安長大','健康快樂','大吉大利','恭喜
 const $=id=>document.getElementById(id);
 const st={slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,frameOn:false,feather:.45,dragMode:'move',name:'',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
 // A "slot" (款) = one front + one back + its own photo position. Up to 6 slots; each recipient uses one slot.
-const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1},MAXSLOT=6;let OVT=null,OVB=null;
+const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1,rot:0},MAXSLOT=6;let OVT=null,OVB=null;
 Object.defineProperty(st,'tpl',{get(){return OVT||st.slots[st.cs].f}});
 Object.defineProperty(st,'back',{get(){return OVB||st.slots[st.cs].b}});
 const SP=()=>st.slots[st.cs].pos;
 ['img','orig','cut','useCut','cutBottom'].forEach(f=>Object.defineProperty(st,f,{get(){return st.slots[st.cs][f]},set(v){st.slots[st.cs][f]=v}}));
 const anyCut=()=>st.slots.some((x,i)=>x.useCut&&(st.rcp.length?st.rs.includes(i):i===st.cs));
-['ox','oy','px','py','ps','zoom'].forEach(f=>Object.defineProperty(st,f,{get(){const p=SP();return f in p?p[f]:DEFPOS[f]},set(v){SP()[f]=v}}));
+['ox','oy','px','py','ps','zoom','rot'].forEach(f=>Object.defineProperty(st,f,{get(){const p=SP();return f in p?p[f]:DEFPOS[f]},set(v){SP()[f]=v}}));
 function leastUsed(){const c=st.slots.map(()=>0);st.rs.forEach(x=>c[x]++);return c.indexOf(Math.min(...c))}
 function assign(){const n=st.slots.length;st.rs=st.manual?st.rs.map(x=>x>=0&&x<n?x:leastUsed()):st.rcp.map((_,i)=>i%n)}
-function syncUI(){const $$=id=>document.getElementById(id),z=$$('zoom');if(z){z.value=st.zoom;$$('psize').value=st.ps}
+function syncUI(){const $$=id=>document.getElementById(id),z=$$('zoom');if(z){z.value=st.zoom;$$('psize').value=st.ps;$$('rot').value=st.rot;$$('rotV').textContent=Math.round(st.rot)+'°'}
   if(!$$('cutChk'))return;const has=!!st.img;
   $$('photoTools').hidden=!has;$$('cutChk').checked=!!st.useCut;$$('cutChk').disabled=!has;$$('featherRow').hidden=st.frameOn||!!st.useCut;
   const m=$$('cutMsg');if(!has){m.hidden=false;m.textContent=st.slots.length>1?'先幫這一款上傳照片，就可以勾選去背。':'先上傳照片，就可以勾選去背。'}
@@ -432,7 +434,11 @@ function framePath(c,f,g){g=g||0;c.beginPath();
   else if(f.shape==='arch'){const r=f.w/2+g;c.moveTo(f.x-g,f.y+f.h+g);c.lineTo(f.x-g,f.y+f.w/2);c.arc(f.x+f.w/2,f.y+f.w/2,r,Math.PI,0);c.lineTo(f.x+f.w+g,f.y+f.h+g);c.closePath()}
   else c.roundRect(f.x-g,f.y-g,f.w+2*g,f.h+2*g,4+g)}
 function box(){const f=TPL[st.tpl].frame,w=f.w*st.ps,h=f.h*st.ps;return{shape:f.shape,x:f.x+f.w/2-w/2+st.px,y:f.y+f.h/2-h/2+st.py,w,h}}
-function cover(x,f,W,H,k){const iw=st.img.width,ih=st.img.height,s=Math.max(f.w/iw,f.h/ih)*st.zoom,dw=iw*s,dh=ih*s;x.drawImage(st.img,((f.w/2+st.ox*st.ps-dw/2)*k),((f.h/2+st.oy*st.ps-dh/2)*k),dw*k,dh*k)}
+function cover(x,f,W,H,k){const iw=st.img.width,ih=st.img.height,a=(st.rot||0)*Math.PI/180,co=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a));
+  // scale so the tilted photo still fills the whole frame (no empty corners)
+  const s=Math.max((f.w*co+f.h*si)/iw,(f.w*si+f.h*co)/ih)*st.zoom,dw=iw*s,dh=ih*s;
+  if(!a){x.drawImage(st.img,((f.w/2+st.ox*st.ps-dw/2)*k),((f.h/2+st.oy*st.ps-dh/2)*k),dw*k,dh*k);return}
+  x.save();x.translate((f.w/2+st.ox*st.ps)*k,(f.h/2+st.oy*st.ps)*k);x.rotate(a);x.drawImage(st.img,-dw/2*k,-dh/2*k,dw*k,dh*k);x.restore()}
 // cut-out baby: show the whole baby (contain), standing on the bottom of the photo area, no frame mask.
 // If the baby was cut off by the bottom of the original photo, fade that edge so it doesn't end in a hard line.
 function cutPhoto(c,f){const im=st.img,iw=im.width,ih=im.height,s=Math.min(Math.min(PW-10,f.w*1.4)/iw,f.h/ih)*st.zoom,dw=iw*s,dh=ih*s;
@@ -442,7 +448,8 @@ function cutPhoto(c,f){const im=st.img,iw=im.width,ih=im.height,s=Math.min(Math.
   if(e){x.globalCompositeOperation='destination-in';let g;
     if(e.b){g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#000');g.addColorStop(.86,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
     if(e.l||e.r){g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,e.l?'rgba(0,0,0,0)':'#000');g.addColorStop(.06,'#000');g.addColorStop(.94,'#000');g.addColorStop(1,e.r?'rgba(0,0,0,0)':'#000');x.fillStyle=g;x.fillRect(0,0,W,H)}}
-  c.drawImage(o,f.x+f.w/2-dw/2+st.ox,f.y+f.h-dh+st.oy,dw,dh)}
+  const a=(st.rot||0)*Math.PI/180;if(!a){c.drawImage(o,f.x+f.w/2-dw/2+st.ox,f.y+f.h-dh+st.oy,dw,dh);return}
+  c.save();c.translate(f.x+f.w/2+st.ox,f.y+f.h-dh/2+st.oy);c.rotate(a);c.drawImage(o,-dw/2,-dh/2,dw,dh);c.restore()}
 function softPhoto(c,f){
   if(st.img&&st.useCut){cutPhoto(c,f);return}
   if(!st.img){c.save();c.setLineDash([2,1.5]);c.strokeStyle='rgba(251,227,181,.6)';c.lineWidth=.5;c.beginPath();c.roundRect(f.x,f.y,f.w,f.h,6);c.stroke();c.restore();txt(c,'寶寶照片',f.x+f.w/2,f.y+f.h/2,5,700,SANS,'rgba(251,227,181,.8)');return}
@@ -540,7 +547,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s
 
 /* ---------- photo ---------- */
 function setImg(src){const im=new Image();im.onload=()=>{const s=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  st.img=st.orig=c;st.cut=null;st.slots[st.cs].cutRaw=null;st.useCut=false;st.cutBottom=false;$('featherRow').hidden=st.frameOn;$('cutChk').checked=false;$('cutMsg').hidden=true;$('cutChk').disabled=false;priceUI();st.slots[st.cs].pos={};$('zoom').value=1;$('psize').value=1;$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
+  st.img=st.orig=c;st.cut=null;st.slots[st.cs].cutRaw=null;st.useCut=false;st.cutBottom=false;$('featherRow').hidden=st.frameOn;$('cutChk').checked=false;$('cutMsg').hidden=true;$('cutChk').disabled=false;priceUI();st.slots[st.cs].pos={};$('zoom').value=1;$('psize').value=1;$('rot').value=0;$('rotV').textContent='0°';$('photoTools').hidden=false;setView('front');req()};im.onerror=()=>toast('讀取照片失敗，請換一張試試');im.src=src}
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setImg(r.result);r.readAsDataURL(f);e.target.value=''});
 $('sample').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#cfe2ee');g.addColorStop(1,'#f5e6d6');x.fillStyle=g;x.fillRect(0,0,800,1000);
@@ -563,7 +570,9 @@ function xf(c,o){const r=o!=='f',d=document.createElement('canvas');d.width=r?c.
 $('orient').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;const sl=st.slots[st.cs];if(!sl.orig)return;const o=b.dataset.o;
   sl.orig=xf(sl.orig,o);if(sl.cutRaw){sl.cutRaw=xf(sl.cutRaw,o);const t=trimCut(sl.cutRaw);sl.cut=t.c;sl.cutBottom=t.bottom}
   sl.img=sl.useCut&&sl.cut?sl.cut:sl.orig;st.ox=0;st.oy=0;clamp();req()});
-$('resetPos').addEventListener('click',()=>{st.px=st.py=st.ox=st.oy=0;st.ps=1;st.zoom=1;$('psize').value=1;$('zoom').value=1;req()});
+$('rot').addEventListener('input',e=>{st.rot=+e.target.value;$('rotV').textContent=st.rot+'°';req()});
+$('rot').addEventListener('dblclick',()=>{st.rot=0;syncUI();req()});
+$('resetPos').addEventListener('click',()=>{st.px=st.py=st.ox=st.oy=0;st.ps=1;st.zoom=1;st.rot=0;$('rot').value=0;$('rotV').textContent='0°';$('psize').value=1;$('zoom').value=1;req()});
 function clamp(){st.px=Math.max(-60,Math.min(60,st.px));st.py=Math.max(-110,Math.min(90,st.py));if(!st.img)return;if(st.useCut){st.ox=Math.max(-45,Math.min(45,st.ox));st.oy=Math.max(-90,Math.min(40,st.oy));return}const f=TPL[st.tpl].frame,s=Math.max(f.w/st.img.width,f.h/st.img.height)*st.zoom,mx=(st.img.width*s-f.w)/2,my=(st.img.height*s-f.h)/2;st.ox=Math.max(-mx,Math.min(mx,st.ox));st.oy=Math.max(-my,Math.min(my,st.oy))}
 let drag=null;
 pv.addEventListener('pointerdown',e=>{if(st.view!=='front'||!st.img)return;drag={x:e.clientX,y:e.clientY,ox:st.ox,oy:st.oy,px:st.px,py:st.py};pv.setPointerCapture(e.pointerId)});
