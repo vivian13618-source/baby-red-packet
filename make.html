@@ -489,7 +489,8 @@ let raf=0;const req=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(ren
 async function fonts(){const s=st.name+st.bless+st.rcp.join('')+'的寶寶照片上膠沿黑色實線剪下虛線摺處黏合上方開口放紅包列印請選彩色實際大小福春新年快樂平安長大健康大吉利恭喜發財羊得意三開泰如喜氣行運丁未新春到了迎接招財進寶';
   try{await Promise.all(['900 10px "Noto Serif TC"','900 10px "Noto Sans TC"','700 10px "Noto Sans TC"','400 10px "Noto Sans TC"','400 10px Pacifico'].map(f=>document.fonts.load(f,s+'Happy New Year To: 2027')))}catch(e){}req()}
 
-const card=(k,n,g)=>`<button class="tpl" data-g="${g}" data-k="${k}"><canvas width="88" height="176"></canvas>${n}</button>`;
+const TR=Math.max(2,Math.min(3,Math.ceil(window.devicePixelRatio||1)));// sharp thumbnails on high-density screens
+const card=(k,n,g)=>`<button class="tpl" data-g="${g}" data-k="${k}"><canvas width="${44*TR}" height="${88*TR}"></canvas>${n}</button>`;
 $('tplsGoat').innerHTML=Object.entries(TPL).filter(([,t])=>t.goat).map(([k,t])=>card(k,t.name,'f')).join('');
 $('tplsClassic').innerHTML=Object.entries(TPL).filter(([,t])=>!t.goat).map(([k,t])=>card(k,t.name,'f')).join('');
 $('tplsBack').innerHTML=Object.entries(BACK).map(([k,t])=>card(k,t.name,'b')).join('');
@@ -499,9 +500,9 @@ function thumbs(){document.querySelectorAll('.tpl').forEach(b=>{const cv=b.query
 function slotsUI(){const none=!st.rcp.length;
   // which slots will actually print: with recipients, the ones assigned to someone; without, only the one being edited
   const note=i=>none?(i===st.cs?'':'加收件人才會印'):(st.rs.includes(i)?'':'還沒分給收件人');
-  $('slots').innerHTML=st.slots.map((x,i)=>`<button class="slot${i===st.cs?' on':''}" data-s="${i}" aria-label="${slotLabel(i)}"><canvas width="88" height="88"></canvas>${slotLabel(i)}${note(i)?'<span class="un">'+note(i)+'</span>':''}${st.slots.length>1?`<i class="x" data-sdel="${i}" role="button" aria-label="刪除${slotLabel(i)}">×</i>`:''}</button>`).join('')+(st.slots.length<MAXSLOT?'<button class="slot add" id="slotAdd"><b>＋</b>新增一款</button>':'');
-  $('slots').querySelectorAll('.slot canvas').forEach((cv,i)=>{const c=cv.getContext('2d'),k=44/PW;
-    [[0,XF],[44,XB]].forEach(([dx,sx])=>{c.save();c.beginPath();c.rect(dx,0,44,88);c.clip();c.setTransform(k,0,0,k,dx-sx*k,-YP*k);drawSheet(c,{slot:i,who:''});c.restore()})});
+  $('slots').innerHTML=st.slots.map((x,i)=>`<button class="slot${i===st.cs?' on':''}" data-s="${i}" aria-label="${slotLabel(i)}"><canvas width="${64*TR}" height="${64*TR}"></canvas>${slotLabel(i)}${note(i)?'<span class="un">'+note(i)+'</span>':''}${st.slots.length>1?`<i class="x" data-sdel="${i}" role="button" aria-label="刪除${slotLabel(i)}">×</i>`:''}</button>`).join('')+(st.slots.length<MAXSLOT?'<button class="slot add" id="slotAdd"><b>＋</b>新增一款</button>':'');
+  $('slots').querySelectorAll('.slot canvas').forEach((cv,i)=>{const c=cv.getContext('2d'),u=cv.width/88,k=44/PW*u;
+    [[0,XF],[44,XB]].forEach(([dx,sx])=>{c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(dx*u,0,44*u,88*u);c.clip();c.setTransform(k,0,0,k,dx*u-sx*k,-YP*k);drawSheet(c,{slot:i,who:''});c.restore()})});
   $('slotHint').textContent=st.slots.length>1?`正在設計「${slotLabel(st.cs)}」：點下面的正面款式來換`+(none?'。還沒加收件人，所以只會印這一款':''):'';
   $('backTitle').textContent=st.slots.length>1?`幫「${slotLabel(st.cs)}」選背面`:'選擇背面款式'}
 function setView(v){st.view=v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}
