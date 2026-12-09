@@ -1,4 +1,4 @@
-# 寶寶紅包袋 Baby Red Packet Studio：上線版
+# 寶寶紅包袋 babyhongbao.com：上線版
 
 媽媽上傳照片、選款式後，用 LINE Pay 付款。付款成功後，你在後台下載印刷檔，上傳 7-11 ibon 取得列印碼，再透過 LINE 傳給客人。
 
