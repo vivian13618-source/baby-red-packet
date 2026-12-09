@@ -39,10 +39,11 @@ header .sp{flex:1}header .pill{font:700 12px "Noto Sans TC";background:rgba(255,
 .code{font:900 22px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--ink)}
 details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;color:var(--mute)}details.man .row{margin-top:8px}details.man .btn{min-height:38px;padding:8px 14px;font-size:14px}
 .b-wait{background:#ece8ff;color:#3c2f80}.b-err{background:#fff3c4;color:#6b4e00}
+.bl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff6e8}.bl i{width:24px;height:34px;border-radius:3px;background:#e0ad4a;position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}.bl i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9e1b22}.bl b{font:900 20px/1 "Noto Serif TC",serif;display:block;color:#fff6e8}.bl small{font:400 11px/1 "Noto Sans TC",system-ui,sans-serif;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em;color:#fff6e8}@media (max-width:480px){.bl small{display:none}.bl b{font-size:18px}}
 </style>
 </head>
 <body>
-<header><b>寶寶紅包袋・店家後台</b><span class="sp"></span><span class="pill" id="pMail" hidden></span><span class="pill" id="pIbon" hidden></span><button id="logout" hidden>登出</button></header>
+<header><a class="bl" href="/" target="_blank" aria-label="寶寶紅包袋 首頁"><i aria-hidden="true"></i><span><b>寶寶紅包袋</b><small>babyhongbao.com</small></span></a><span style="font-weight:700;opacity:.85">店家後台</span><span class="sp"></span><span class="pill" id="pMail" hidden></span><span class="pill" id="pIbon" hidden></span><button id="logout" hidden>登出</button></header>
 <main>
   <section id="login">
     <h1>登入</h1>
