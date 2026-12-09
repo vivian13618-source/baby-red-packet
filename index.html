@@ -223,6 +223,19 @@ header .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
 nav{margin-left:auto;display:flex;align-items:center;gap:4px}
 nav a{text-decoration:none;font-weight:700;font-size:15px;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 nav a:hover{background:rgba(255,246,232,.1)}nav .go{background:var(--cream);color:var(--red);padding:10px 18px}nav .go:hover{background:#fff}
+.dd{position:relative}
+.ddbtn{font:700 15px "Noto Sans TC",sans-serif;color:inherit;background:none;border:0;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.ddbtn:hover,.dd.open .ddbtn{background:rgba(255,246,232,.1)}.ddbtn .s{display:none}
+.ddm{display:none;position:absolute;right:0;top:100%;padding-top:8px;min-width:260px}
+.ddm::before{content:"";display:block}
+.ddm>a{display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);padding:10px 16px;border-radius:0;min-height:48px;font-size:15px;white-space:nowrap}
+.ddm>a:first-child{border-radius:14px 14px 0 0;padding-top:14px}.ddm>a.all{border-radius:0 0 14px 14px;padding-bottom:14px;color:var(--red);border-top:1px solid var(--line)}
+.ddm>a:hover{background:#fbf1e6}
+.ddm{filter:drop-shadow(0 14px 28px rgba(60,10,10,.25))}
+@media (hover:hover){.dd:hover .ddm{display:block}}
+.dd.open .ddm{display:block}
+.ddm>a.mob{display:none}
+@media (max-width:480px){.ddm>a.all{border-radius:0}.ddm>a.mob{display:flex;border-radius:0 0 14px 14px;padding-bottom:14px;border-top:1px solid var(--line);font-weight:700}.ddbtn .l{display:none}.ddbtn .s{display:inline}.ddbtn{font-size:14px;padding:8px 8px}.hide2{display:none}}
 @media (max-width:760px){nav .hide{display:none}}
 @media (max-width:480px){.logo small{display:none}.logo b{font-size:18px}nav a{font-size:14px;padding:8px 10px}nav .go{padding:8px 14px}}
 
@@ -314,7 +327,7 @@ section.s{padding:clamp(64px,9vw,112px) 0}
 .strip figcaption{font-weight:700;font-size:15px;margin-top:10px}.strip figcaption small{display:block;font-weight:400;color:#e2bfa9;font-size:13px}
 .strip .gap{width:1px;flex:none;background:rgba(255,246,232,.2);margin:0 6px}
 
-.guides .glist{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.guides .glist a{display:block;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none}.guides .glist b{display:block;font:900 19px/1.4 "Noto Serif TC",serif;color:var(--red)}.guides .glist span{color:var(--mute);font-size:15px}
+.guides .glist{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.guides .glist a{display:grid;grid-template-columns:56px 1fr;column-gap:16px;align-items:center;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none}.guides .glist img{grid-row:span 2}.guides .glist b{display:block;font:900 19px/1.4 "Noto Serif TC",serif;color:var(--red)}.guides .glist span{color:var(--mute);font-size:15px}
 /* faq */
 .faq details{border-top:1px solid var(--line);padding:4px 0}.faq details:last-child{border-bottom:1px solid var(--line)}
 .faq summary{cursor:pointer;font-weight:700;font-size:18px;padding:16px 36px 16px 0;list-style:none;position:relative}
@@ -341,7 +354,11 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
     <nav aria-label="主選單">
       <a href="#styles" class="hide">款式</a>
       <a href="#how" class="hide">怎麼做</a>
-      <a href="/paid.html">付款與回報</a>
+      <div class="dd" id="dd">
+        <button type="button" class="ddbtn" aria-expanded="false" aria-controls="ddm"><span class="l">過年小指南</span><span class="s">指南</span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        <div class="ddm" id="ddm"><a href="/guide/2027-blessings.html"><img src="/guide/img/icon-sheep.svg" alt="" width="28" height="28">2027 羊年吉祥話</a><a href="/guide/red-envelope-amount.html"><img src="/guide/img/icon-coins.svg" alt="" width="28" height="28">過年紅包包多少？</a><a href="/guide/red-envelope-size-fold.html"><img src="/guide/img/icon-scissors.svg" alt="" width="28" height="28">紅包袋尺寸與摺法</a><a href="/guide/" class="all">看全部文章</a><a href="/paid.html" class="mob">已下單？付款與回報</a></div>
+      </div>
+      <a href="/paid.html" class="hide2">付款與回報</a>
       <a href="/make.html" class="go">開始製作</a>
     </nav>
   </div>
@@ -500,9 +517,9 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
       <h2>過年小指南</h2>
       <p class="sub">準備紅包時最常查的三件事，一次整理好。</p>
       <ul class="glist">
-        <li><a href="/guide/2027-blessings.html"><b>2027 羊年吉祥話</b><span>給長輩、爸媽、小孩的四字祝福</span></a></li>
-        <li><a href="/guide/red-envelope-amount.html"><b>過年紅包包多少？</b><span>紅包行情與數字禁忌</span></a></li>
-        <li><a href="/guide/red-envelope-size-fold.html"><b>紅包袋尺寸與摺法</b><span>ibon 列印設定和剪、摺、黏</span></a></li>
+        <li><a href="/guide/2027-blessings.html"><img src="/guide/img/icon-sheep.svg" alt="" width="56" height="56"><b>2027 羊年吉祥話</b><span>給長輩、爸媽、小孩的四字祝福</span></a></li>
+        <li><a href="/guide/red-envelope-amount.html"><img src="/guide/img/icon-coins.svg" alt="" width="56" height="56"><b>過年紅包包多少？</b><span>紅包行情與數字禁忌</span></a></li>
+        <li><a href="/guide/red-envelope-size-fold.html"><img src="/guide/img/icon-scissors.svg" alt="" width="56" height="56"><b>紅包袋尺寸與摺法</b><span>ibon 列印設定和剪、摺、黏</span></a></li>
       </ul>
     </div>
   </section>
@@ -544,6 +561,14 @@ footer nav{margin:0;gap:18px}footer nav a{padding:0;min-height:0;font-weight:400
 <script>
 // one load moment: the packets fan open and the baby sits down in front
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('fan').classList.remove('closed')));
+</script>
+<script>
+// header guide menu: tap to open on touch screens, close on outside tap or Esc
+(()=>{const d=document.getElementById('dd'),b=d.querySelector('.ddbtn');
+const set=o=>{d.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
+b.addEventListener('click',e=>{e.stopPropagation();set(!d.classList.contains('open'))});
+document.addEventListener('click',e=>{if(!d.contains(e.target))set(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);b.blur()}})})();
 </script>
 </body>
 </html>

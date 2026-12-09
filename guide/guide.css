@@ -48,3 +48,15 @@ footer a{color:var(--mute);margin:0 8px}
 main.wide .col{max-width:none}
 main.wide .lead{max-width:40em}
 main.wide aside .cta{max-width:none}
+header nav{display:flex;align-items:center;gap:6px}
+.dd{position:relative}
+.ddbtn{font:700 15px "Noto Sans TC",sans-serif;color:#fff6e8;background:none;border:0;padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.ddbtn:hover,.dd.open .ddbtn{background:rgba(255,246,232,.12)}
+.ddm{display:none;position:absolute;right:0;top:100%;padding-top:8px;min-width:260px;z-index:30;filter:drop-shadow(0 14px 28px rgba(60,10,10,.25))}
+.ddm>a{display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);padding:10px 16px;min-height:48px;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none}
+.ddm>a:first-child{border-radius:14px 14px 0 0;padding-top:14px}.ddm>a.all{border-radius:0 0 14px 14px;padding-bottom:14px;color:var(--rb);font-weight:700;border-top:1px solid var(--line)}
+.ddm>a:hover{background:#fbf1e6}
+.ddm img{border-radius:50%}
+@media (hover:hover){.dd:hover .ddm{display:block}}
+.dd.open .ddm{display:block}
+@media (max-width:420px){.ddbtn{font-size:14px;padding:8px}header .go{padding:7px 12px}}
