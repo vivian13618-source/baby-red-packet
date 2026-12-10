@@ -37,7 +37,7 @@ nav.toc a{color:var(--rb)}
   <nav class="toc"><a href="#privacy">個人資料與照片</a><a href="#refund">取消與退款</a><a href="#contact">聯絡我們</a></nav>
 
   <h2 id="privacy">個人資料與照片</h2>
-  <p>寶寶紅包袋（以下稱「我們」）由好用製造所（Handy Works）經營，依照《個人資料保護法》，說明我們如何蒐集與使用你的資料。</p>
+  <p>寶寶紅包袋（以下稱「我們」）目前由個人經營，依照《個人資料保護法》，說明我們如何蒐集與使用你的資料。</p>
 
   <h3>我們蒐集哪些資料</h3>
   <ul>
@@ -86,10 +86,9 @@ nav.toc a{color:var(--rb)}
 
   <h2 id="contact">聯絡我們</h2>
   <p>有任何問題，歡迎寄信到 <a id="contactMail" href="mailto:babyredpacket@gmail.com">babyredpacket@gmail.com</a>，信裡附上訂單編號會更快幫你處理。</p>
-  <p>經營者：好用製造所（Handy Works）</p>
   <p><a href="/make.html">← 回到紅包袋製作</a></p>
 </main>
-<footer style="text-align:center;font-size:13px;color:#7a665c;padding:20px">寶寶紅包袋 babyhongbao.com・© 2026 好用製造所 Handy Works</footer>
+<footer style="text-align:center;font-size:13px;color:#7a665c;padding:20px">寶寶紅包袋 babyhongbao.com・by 好用製造所 Handy Works</footer>
 <script>
 fetch('/api/config').then(r=>r.json()).then(c=>{const a=document.getElementById('contactMail');if(c.contact&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(c.contact)){a.textContent=c.contact;a.href='mailto:'+c.contact}}).catch(()=>{});
 </script>
