@@ -109,6 +109,9 @@ const H=3600e3,now=()=>Date.now();
 const codeExpired=o=>o.ibonCode&&now()-new Date(o.ibonUploadedAt||o.codeMailAt).getTime()>72*H;
 const needDelete=o=>o.status==='sent'&&!o.filesDeletedAt&&o.codeMailAt&&now()-new Date(o.codeMailAt).getTime()>30*24*H;
 const waiting=o=>o.ibonPending&&!o.ibonCode;
+const SRCN={google:'Google',facebook:'Facebook',instagram:'Instagram',threads:'Threads',line:'LINE',dcard:'Dcard',ptt:'PTT'};
+function srcLabel(o){const x=o.src;if(!x||!x.s)return'直接進站';const n=SRCN[x.s.toLowerCase()]||x.s;
+  const m=x.m==='cpc'?'廣告':x.m==='organic'?'自然搜尋':x.m==='referral'?'外部連結':x.m==='social'?'貼文':x.m==='kol'?'網紅':x.m||'';return n+(m?' '+m:'')}
 function bucket(o){if(['draft','awaiting_payment','pending_payment'].includes(o.status))return'unpaid';if(o.status==='cancelled')return'draft';if(waiting(o))return'wait';
   if(['payment_reported','paid'].includes(o.status)||o.ibonError||codeExpired(o)&&!o.filesDeletedAt||needDelete(o))return'todo';return'done'}
 let TAB='todo';
@@ -131,11 +134,12 @@ function render(){
   $('nTodo').textContent=by.todo||'';$('nWait').textContent=by.wait||'';$('nUnpaid').textContent=by.unpaid||'';
   const m=new Date();const mon=orders.filter(o=>['paid','sent'].includes(o.status)&&new Date(o.paidAt||o.createdAt).getMonth()===m.getMonth()&&new Date(o.paidAt||o.createdAt).getFullYear()===m.getFullYear());
   $('stats').textContent=`本月已收款 ${mon.length} 筆・NT$${mon.reduce((a,o)=>a+(+o.amount||0),0).toLocaleString()}・共 ${mon.reduce((a,o)=>a+o.rcp.length,0)} 張`;
+  {const c={};mon.forEach(o=>{const k=srcLabel(o);c[k]=(c[k]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join('、');if(t)$('stats').textContent+=`（來源：${t}）`}
   const list=orders.map((o,n)=>[o,n]).filter(([o])=>(TAB==='all'||bucket(o)===TAB)&&(!q||[o.id,o.cname,o.phone,o.email,o.baby,...o.rcp].join(' ').toLowerCase().includes(q)));
   const badge=o=>waiting(o)?['wait','等 ibon 回信']:o.ibonError?['err','上傳失敗']:[o.status,STATUS[o.status]||o.status];
   $('list').innerHTML=list.length?list.map(([o,n])=>{const [bc,bt]=badge(o);return`<article class="ord"><img data-thumb="${esc(o.id)}" data-n="${n}" alt="看印刷檔" title="點一下看完整印刷檔">
     <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span></h3>
-    <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}${o.cutout?'（含去背）':''}・${esc(PAYM[o.payMethod]||'')}<br>
+    <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}${o.cutout?'（含去背）':''}・${esc(PAYM[o.payMethod]||'')}・來源：${esc(srcLabel(o))}${o.src&&o.src.c?'（'+esc(o.src.c)+(o.src.n?' / '+esc(o.src.n):'')+'）':''}<br>
     ${o.phone?esc(o.phone)+'・':''}${esc(o.email||'')}<br>
     ${o.baby?'寶寶「'+esc(o.baby)+'」':'沒填寶寶名字'}・${o.rcp.filter(Boolean).length?'給 '+esc(o.rcp.filter(Boolean).join('、')):'沒有收件人（不印 To）'}<br>
     款式：${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}${o.filesDeletedAt?'<br>照片檔已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>

@@ -121,6 +121,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h2.pt{font-size:2em;margin:.67em 0}
 </style>
+<script src="/track.js"></script>
 </head>
 <body>
 <header>
@@ -618,6 +619,7 @@ $('copyAcct').addEventListener('click',async()=>{try{await navigator.clipboard.w
 $('mSent').addEventListener('click',async()=>{const note=$('mNote').value.trim();if(!note){$('mErr').textContent='請填寫對帳資訊，方便我們確認你的付款。';return}
   $('mSent').disabled=true;$('mErr').textContent='';
   try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note})});
+    window.bhTrack&&bhTrack('order_paid_report',{id:cur.id,amount:cur.amount});
     try{localStorage.removeItem('brp-pending')}catch(e){}
     $('manual').hidden=true;$('done').hidden=false;$('doneTitle').textContent='收到你的付款通知，謝謝！';$('doneId').textContent=cur.id;
     $('doneStep1').textContent='我們確認收款與排版';$('doneStep1m').textContent='確認入帳後開始製作';$('doneLine').textContent='會寄到：'+(cur.email||'你留的 Email')+'（也請看一下垃圾郵件匣）';scrollTo(0,0)}
@@ -631,7 +633,8 @@ $('pay').addEventListener('click',async()=>{
   try{
     step('建立訂單中…');
     const RC=st.rcp.length?st.rcp:[''],RS=st.rcp.length?st.rs:[st.cs];
-    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cutout:anyCut(),baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true})});
+    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cutout:anyCut(),baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true,src:window.bhSrc?bhSrc():null})});
+    window.bhTrack&&bhTrack('order_created',{pay:pm,pages:RC.length});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
     await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:RC[0],slot:RS[0]},.85));
     for(let i=0;i<RC.length;i++){step(`產生印刷檔 ${i+1}/${RC.length}…`);const po={who:RC[i],slot:RS[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}
@@ -646,7 +649,7 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('sho
 
 /* ---------- return from LINE Pay ---------- */
 {const q=new URLSearchParams(location.search);
- if(q.get('paid')){$('doneId').textContent=q.get('paid');let l='';try{l=sessionStorage.getItem('brp-email')||''}catch(e){}$('doneLine').textContent=(l?'會寄到：'+l:'會寄到你留的 Email')+'（也請看一下垃圾郵件匣）';$('editor').hidden=true;$('done').hidden=false}
+ if(q.get('paid')){$('doneId').textContent=q.get('paid');window.bhTrack&&bhTrack('order_paid_report',{id:q.get('paid')});let l='';try{l=sessionStorage.getItem('brp-email')||''}catch(e){}$('doneLine').textContent=(l?'會寄到：'+l:'會寄到你留的 Email')+'（也請看一下垃圾郵件匣）';$('editor').hidden=true;$('done').hidden=false}
  else if(q.get('cancel'))setTimeout(()=>toast('已取消付款，紅包袋設計還在，可以再按一次付款'),300);
  else if(q.get('payerror'))setTimeout(()=>toast('付款沒有完成（'+q.get('payerror')+'），請再試一次'),300);
  else{let p=null;try{p=JSON.parse(localStorage.getItem('brp-pending')||'null')}catch(e){}if(p&&p.id)setTimeout(()=>{showManual(p);toast('你有一筆訂單還沒回報付款')},50)}}

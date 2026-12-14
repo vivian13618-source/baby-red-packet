@@ -8,6 +8,14 @@ const FRONTS = ['yy', 'sy', 'jy', 'xq', 'xdy', 'orange', 'firework', 'packets', 
 const BACKS = ['knot', 'lantern', 'fu', 'crackers', 'ingot',
   'sheeps', 'coins', 'clouds', 'plum', 'oranges', 'fireworks', 'hearts', 'violets', 'chun', 'bigsheep'];
 
+// where the buyer came from (utm_* / gclid / referrer), recorded by /track.js in the browser
+function source(x) {
+  if (!x || typeof x !== 'object') return null;
+  const o = {};
+  for (const k of ['s', 'm', 'c', 't', 'n', 'g', 'land']) if (x[k]) o[k] = clean(x[k], 80);
+  return Object.keys(o).length ? o : null;
+}
+
 async function handler(request) {
   if (request.method !== 'POST') return fail('Method not allowed', 405);
   let b; try { b = await request.json(); } catch { return fail('資料格式錯誤'); }
@@ -36,6 +44,7 @@ async function handler(request) {
     payMethod: ['linepay_online', 'linepay_qr', 'bank'].includes(b.payMethod) ? b.payMethod : '',
     uploaded: [],
     ibonCode: '',
+    src: source(b.src),
   };
   if (!order.cname) return fail('請填寫稱呼');
   if (!validEmail(order.email)) return fail('Email 格式錯誤');
