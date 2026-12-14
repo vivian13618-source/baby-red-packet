@@ -3,8 +3,8 @@
    2. 記住客人是從哪個連結來的（utm_*、gclid、外部 referrer），下單時一起存進訂單
    3. Google Ads 轉換追蹤：填好下面 ADS_ID / ADS_LABEL 才會啟用 */
 (function () {
-  var ADS_ID = '';        // 例如 'AW-1234567890'
-  var ADS_LABEL = '';     // 轉換動作的標籤，例如 'AbCdEfGhIjK'
+  var ADS_ID = 'AW-18633736719';
+  var ADS_LABEL = 'XrqACKat98sdEI-EobVF';  // 轉換動作「回報已付款」
   var KEY = 'bh_src', DAYS = 30;
 
   // Vercel Web Analytics
