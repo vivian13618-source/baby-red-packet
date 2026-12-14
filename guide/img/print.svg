@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" rx="18" fill="#fbe9dc"/>
+<rect x="44" y="34" width="118" height="176" rx="10" fill="#fff" stroke="#e5d6c6" stroke-width="2"/>
+<rect x="58" y="50" width="90" height="62" rx="4" fill="#2a1a14"/>
+<text x="103" y="76" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-size="11" fill="#f6d27a">雲端列印</text>
+<g fill="#fff6e8"><rect x="68" y="86" width="12" height="16" rx="2"/><rect x="84" y="86" width="12" height="16" rx="2"/><rect x="100" y="86" width="12" height="16" rx="2"/><rect x="116" y="86" width="12" height="16" rx="2"/></g>
+<g fill="#e5d6c6"><circle cx="72" cy="128" r="6"/><circle cx="92" cy="128" r="6"/><circle cx="112" cy="128" r="6"/><circle cx="132" cy="128" r="6"/></g>
+<rect x="62" y="152" width="82" height="10" rx="3" fill="#2a1a14"/>
+<rect x="72" y="158" width="62" height="40" fill="#fff" stroke="#e5d6c6"/>
+<rect x="96" y="162" width="16" height="32" rx="1" fill="#c9302c"/>
+<path d="M186 120h22l-7-7m7 7l-7 7" stroke="#c9902d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="230" y="62" width="56" height="112" rx="3" fill="#c9302c"/><path d="M230 62h56l-28 26z" fill="#a8231f"/>
+<circle cx="258" cy="128" r="15" fill="#f6d27a"/><circle cx="253" cy="125" r="2" fill="#2a1a14"/><circle cx="263" cy="125" r="2" fill="#2a1a14"/><path d="M252 132q6 5 12 0" stroke="#2a1a14" stroke-width="2" fill="none" stroke-linecap="round"/>
+<g fill="#e0ad4a"><path d="M292 190l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M212 54l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></g>
+</svg>
