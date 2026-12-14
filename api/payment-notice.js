@@ -1,7 +1,7 @@
 // POST /api/payment-notice — buyer says "I've paid".
 //   From the order page:      { id, token, note }
 //   From /paid.html (no token): { id, email, paidAt: 'YYYY-MM-DDTHH:mm', note } — email must match the order
-import { json, fail, loadOrder, saveOrder, clean, validId } from '../lib/shared.js';
+import { json, fail, loadOrder, saveOrder, clean, validId, savePage } from '../lib/shared.js';
 import { sendMail, mails } from '../lib/mail.js';
 
 const maskEmail = (e) => String(e || '').replace(/^(.)(.*)(@.*)$/, (_, a, b, c) => a + '*'.repeat(Math.min(b.length, 6)) + c);
@@ -28,6 +28,13 @@ async function handler(request) {
     note = `付款時間 ${+m[2]}/${+m[3]} ${m[4]}:${m[5]}${extra ? '・' + extra : ''}`;
   }
   if (!note) return fail('請填寫付款資訊，方便我們對帳');
+  // optional screenshot of the LINE Pay success screen (JPEG, resized in the browser)
+  if (b.shot) {
+    const bytes = Buffer.from(String(b.shot).replace(/^data:image\/jpeg;base64,/, ''), 'base64');
+    if (bytes.length < 1000 || bytes.length > 2_000_000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return fail('付款截圖格式不對，請改用 JPG 或 PNG 圖片，或先不上傳');
+    await savePage(order.id, 'pay', bytes);
+    order.payShotAt = new Date().toISOString();
+  }
   order.status = 'payment_reported';
   order.payNote = note;
   order.reportedAt = new Date().toISOString();

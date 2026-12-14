@@ -115,7 +115,7 @@ let TAB='todo';
 const fmt=d=>new Date(d).toLocaleString('zh-TW',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const btn=(a,n,t,cls='')=>`<button class="btn ${cls}" data-a="${a}" data-n="${n}">${t}</button>`;
 function stateBox(o,n){
-  if(o.status==='payment_reported')return`<div class="state s-todo">客人說已付款${o.payNote?'（'+esc(o.payNote)+'）':''}，請到 LINE Pay 商家 App 核對 NT$${esc(o.amount)} ${btn('confirm',n,'確認已收款','" style="background:#1f7a3e')}${btn('nores',n,'查無入帳','ghost')}</div>`;
+  if(o.status==='payment_reported')return`<div class="state s-todo">客人說已付款${o.payNote?'（'+esc(o.payNote)+'）':''}，請到 LINE Pay 商家 App 核對 NT$${esc(o.amount)} ${o.payShotAt&&!o.filesDeletedAt?btn('shot',n,'看付款截圖','ghost'):''}${btn('confirm',n,'確認已收款','" style="background:#1f7a3e')}${btn('nores',n,'查無入帳','ghost')}</div>`;
   if(o.status==='draft')return`<div class="state s-wait">客人填到一半沒有送出（沒有選付款方式）</div>`;
   if(o.status==='awaiting_payment'||o.status==='pending_payment'){const h=Math.floor((now()-new Date(o.createdAt).getTime())/H);return`<div class="state s-wait">等客人付款中・已過 ${h<24?h+' 小時':Math.floor(h/24)+' 天'}${(o.payNote||'').includes('查無入帳')?'（客人回報過，但查無入帳）':''} ${btn('confirm',n,'其實已收到款項','ghost')}</div>`}
   if(o.ibonError)return`<div class="state s-err">⚠️ ${esc(o.ibonError)} ${o.filesDeletedAt?'':btn('auto',n,'重新上傳 ibon')}</div>`;
@@ -152,6 +152,7 @@ async function checkIbon(quiet){try{const d=await (await api('/api/admin?action=
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
 $('q').addEventListener('input',render);
 $('logout').addEventListener('click',logout);
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-a="shot"]');if(!b)return;const o=orders[+b.dataset.n];const w=window.open('','_blank');try{const u=await img(o.id,'pay');if(w)w.location=u}catch(err){if(w)w.close();toast('找不到付款截圖')}});
 $('list').addEventListener('click',async e=>{const im=e.target.closest('img[data-thumb]');if(!im)return;const o=orders[+im.dataset.n];if(o.filesDeletedAt)return;toast('準備印刷檔…');const w=window.open('','_blank');try{const u=URL.createObjectURL(await orderPdf(o,false));if(w)w.location=u;else saveFile(await orderPdf(o,false),`紅包袋_${o.id}.pdf`)}catch(err){if(w)w.close();toast(err.message)}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();key=$('pw').value;try{await load();try{sessionStorage.setItem('brp-admin',key)}catch(e){}}catch(err){$('loginErr').textContent='密碼錯誤或伺服器無回應'}});
 $('reload').addEventListener('click',async()=>{if(orders.some(waiting))await checkIbon(true);load().catch(e=>toast(e.message))});

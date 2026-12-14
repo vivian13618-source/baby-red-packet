@@ -23,7 +23,7 @@ async function handler(request) {
   }
   if (request.method === 'GET' && q.get('action') === 'file') {
     const id = q.get('id'), i = q.get('i');
-    if (!(i === 'thumb' || /^\d$/.test(i))) return fail('頁碼錯誤');
+    if (!(i === 'thumb' || i === 'pay' || /^\d$/.test(i))) return fail('頁碼錯誤');
     const r = await readPage(id, i);
     if (!r) return fail('檔案不存在', 404);
     return new Response(r.stream, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });

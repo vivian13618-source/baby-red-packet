@@ -37,6 +37,7 @@ a.back{color:var(--mute);font-size:14px}
 .lp{display:block;margin-top:12px;background:#06c755;color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:13px;min-height:48px}
 .bank{text-align:left;font-size:15px;background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:12px}
 .bl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff6e8}.bl i{width:24px;height:34px;border-radius:3px;background:#e0ad4a;position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}.bl i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9e1b22}.bl b{font:900 20px/1 "Noto Serif TC",serif;display:block;color:#fff6e8}.bl small{font:400 11px/1 "Noto Sans TC",system-ui,sans-serif;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em;color:#fff6e8}@media (max-width:480px){.bl small{display:none}.bl b{font-size:18px}}
+.shotbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.shotbox input{flex:1;min-width:0}#shotPrev{width:64px;height:auto;max-height:128px;object-fit:contain;border:1px solid #eadfd2;border-radius:8px}.lnk{background:none;border:0;color:#9e1b22;text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
 </style>
 </head>
 <body>
@@ -62,6 +63,8 @@ a.back{color:var(--mute);font-size:14px}
       <input id="when" type="datetime-local" required>
       <label for="note">備註 <small>選填，例如付款金額、帳號末五碼</small></label>
       <input id="note" maxlength="40" autocomplete="off">
+      <label for="shot">付款成功畫面截圖 <small>選填，有附上會更快確認</small></label>
+      <div class="shotbox"><input id="shot" type="file" accept="image/*"><img id="shotPrev" alt="" hidden><button type="button" id="shotDel" class="lnk" hidden>移除</button></div>
       <button class="btn" id="go">送出付款通知</button>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -88,12 +91,20 @@ fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').repla
   if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
 }).catch(()=>{});
 $('oid').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');e.target.setSelectionRange(p,p)});
+// payment screenshot: resize in the browser to a small JPEG before sending
+let shot='';
+$('shot').addEventListener('change',async e=>{const f=e.target.files[0];shot='';$('shotPrev').hidden=$('shotDel').hidden=true;if(!f)return;
+  try{const bm=await createImageBitmap(f);const k=Math.min(1,1200/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);shot=c.toDataURL('image/jpeg',.82);
+    $('shotPrev').src=shot;$('shotPrev').hidden=$('shotDel').hidden=false;$('err').textContent=''}
+  catch(_){e.target.value='';$('err').textContent='這張圖片讀不到，請換一張 JPG 或 PNG 截圖，或先不上傳。'}});
+$('shotDel').addEventListener('click',()=>{shot='';$('shot').value='';$('shotPrev').hidden=$('shotDel').hidden=true});
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const id=$('oid').value.trim().toUpperCase(),email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim();
   let m='';if(!/^BRP\d{6}-[A-Z0-9]{6}$/.test(id))m='訂單編號格式不對，應該像 BRP261201-AB12CD。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';
   $('err').textContent=m;if(m)return;
   $('go').disabled=true;$('go').textContent='送出中…';
-  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,email,paidAt:when,note})});const j=await r.json().catch(()=>({}));
+  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,email,paidAt:when,note,shot:shot||undefined})});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'送出失敗，請稍後再試');
     $('dId').textContent=id;$('dMail').textContent=j.email||'你的 Email';$('form').hidden=true;$('done').hidden=false;try{localStorage.removeItem('brp-pending')}catch(_){} }
   catch(err){$('err').textContent=err.message;$('go').disabled=false;$('go').textContent='送出付款通知'}
