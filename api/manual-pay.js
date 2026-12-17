@@ -2,6 +2,7 @@
 import { json, fail, loadOrder, saveOrder, originOf } from '../lib/shared.js';
 import { sendMail, mails } from '../lib/mail.js';
 import { manualInfo } from '../lib/payments.js';
+import { notifyOwner, notes } from '../lib/notify.js';
 
 async function handler(request) {
   if (request.method !== 'POST') return fail('Method not allowed', 405);
@@ -23,6 +24,7 @@ async function handler(request) {
     const m = await sendMail(mails.awaitPay(order, { payUrl: `${o}/paid.html?id=${order.id}`, qrImg, bank: b.method === 'bank' ? info.bank : null }));
     if (m.ok) order.awaitMailAt = new Date().toISOString();
   }
+  if (!order.notifiedNewAt) { const n = await notifyOwner(notes.newOrder(order)); if (n.ok) order.notifiedNewAt = new Date().toISOString(); }
   await saveOrder(order);
   return json({ id: order.id, amount: order.amount, method: b.method, qr: info.qr, bank: info.bank });
 }
