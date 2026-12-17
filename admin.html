@@ -141,7 +141,7 @@ function render(){
     <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span></h3>
     <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}${o.cutout?'（含去背）':''}・${esc(PAYM[o.payMethod]||'')}・來源：${esc(srcLabel(o))}${o.src&&o.src.c?'（'+esc(o.src.c)+(o.src.n?' / '+esc(o.src.n):'')+'）':''}<br>
     ${o.phone?esc(o.phone)+'・':''}${esc(o.email||'')}<br>
-    ${o.baby?'寶寶「'+esc(o.baby)+'」':'沒填寶寶名字'}・${o.rcp.filter(Boolean).length?'給 '+esc(o.rcp.filter(Boolean).join('、')):'沒有收件人（不印 To）'}<br>
+    ${o.baby?'寶寶「'+esc(o.baby)+'」':'沒填寶寶名字'}・共 ${o.rcp.length} 張・${o.rcp.filter(Boolean).length?'給 '+esc(o.rcp.filter(Boolean).join('、'))+(o.rcp.filter(r=>!r).length?'，另 '+o.rcp.filter(r=>!r).length+' 張沒有 To':''):'沒有收件人（不印 To）'}<br>
     款式：${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}${o.filesDeletedAt?'<br>照片檔已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>
     ${stateBox(o,n)}
     <details class="man"><summary>手動處理</summary>

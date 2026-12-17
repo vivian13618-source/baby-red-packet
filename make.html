@@ -81,6 +81,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .err{color:var(--red);font-size:14px;min-height:20px;margin:8px 0 0}
 .meta{font-size:14px;color:var(--mute)}
 .demo{font-size:12px;color:var(--mute);margin:10px 0 0}
+.pages{font-size:14px;font-weight:700;margin:12px 0 8px;color:var(--ink,#2a1a14)}.pages.warn{color:#b3261e}
 .status{font-size:14px;margin:10px 0 0;color:var(--mute)}
 .modal{position:fixed;inset:0;background:rgba(20,8,6,.6);display:none;place-items:center;padding:12px;z-index:9}
 .modal.open{display:grid}
@@ -214,6 +215,7 @@ h2.pt{font-size:2em;margin:.67em 0}
         <label class="check"><input type="checkbox" id="agree">我同意照片只用於製作這筆訂單，提供列印碼 30 天後會刪除照片與印刷檔，並已閱讀<a href="/privacy.html" target="_blank" rel="noopener" style="color:var(--red)">隱私權與退款說明</a>（客製化商品不適用七天鑑賞期）。</label>
         <label class="f">付款方式</label>
         <div class="paym" id="payMethods"><p class="meta">載入付款方式中…</p></div>
+        <p class="pages" id="pages"></p>
         <button class="btn pay" id="pay">送出訂單並付款</button>
         <p class="err" id="err" role="alert"></p>
         <p class="demo" id="payStep"></p>
@@ -290,6 +292,11 @@ function syncUI(){const $$=id=>document.getElementById(id),z=$$('zoom');if(z){z.
   else if(st.useCut){m.hidden=false;m.textContent='已去背 ✓ 下單時會加 NT$'+((window.CFGX&&CFGX.cutout)||39)+'（一組只收一次），不滿意可以取消勾選。'}else m.hidden=true;
   const h=$$('photoFor');if(h)h.textContent=st.slots.length>1?`正在幫「${slotLabel(st.cs)}」放照片。每一款都可以用不同的寶寶照片。`:''}
 function focusSlot(i){st.cs=i;if(st.rs[st.cur]!==i){const j=st.rs.indexOf(i);if(j>=0)st.cur=j}syncUI()}
+function plan(){const has=i=>!!(st.slots[i]&&st.slots[i].img);let RC,RS;
+  if(st.rcp.length){RC=[...st.rcp];RS=[...st.rs];st.slots.forEach((x,i)=>{if(!RS.includes(i)&&has(i)){RC.push('');RS.push(i)}})}
+  else{RS=st.slots.map((x,i)=>i).filter(has);if(!RS.length)RS=[st.cs];RC=RS.map(()=>'')}
+  return{RC,RS}}
+function pagesLine(){const el=$('pages');if(!el)return;const p=plan(),n=p.RC.length,blank=p.RC.filter(r=>!r).length;el.textContent=`會印 ${n} 張紅包袋`+(blank&&st.rcp.length?`（其中 ${blank} 張沒有寫收件人）`:'')+(n>6?'，一組最多 6 張，請刪掉用不到的款式或收件人':'');el.classList.toggle('warn',n>6)}
 function whoFor(i){if(st.rs[st.cur]===i)return st.rcp[st.cur]||'';const j=st.rs.indexOf(i);return j>=0?st.rcp[j]:''}
 const slotLabel=i=>`款 ${i+1}`;
 
@@ -512,11 +519,12 @@ function thumbs(){document.querySelectorAll('.tpl').forEach(b=>{const cv=b.query
   slotsUI()}
 function slotsUI(){const none=!st.rcp.length;
   // which slots will actually print: with recipients, the ones assigned to someone; without, only the one being edited
-  const note=i=>none?(i===st.cs?'':'加收件人才會印'):(st.rs.includes(i)?'':'還沒分給收件人');
+  const note=i=>none?'':(st.rs.includes(i)?'':'沒寫 To 也會印');
   $('slots').innerHTML=st.slots.map((x,i)=>`<button class="slot${i===st.cs?' on':''}" data-s="${i}" aria-label="${slotLabel(i)}"><canvas width="${64*TR}" height="${64*TR}"></canvas>${slotLabel(i)}${note(i)?'<span class="un">'+note(i)+'</span>':''}${st.slots.length>1?`<i class="x" data-sdel="${i}" role="button" aria-label="刪除${slotLabel(i)}">×</i>`:''}</button>`).join('')+(st.slots.length<MAXSLOT?'<button class="slot add" id="slotAdd"><b>＋</b>新增一款</button>':'');
   $('slots').querySelectorAll('.slot canvas').forEach((cv,i)=>{const c=cv.getContext('2d'),u=cv.width/88,k=44/PW*u;
     [[0,XF],[44,XB]].forEach(([dx,sx])=>{c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(dx*u,0,44*u,88*u);c.clip();c.setTransform(k,0,0,k,dx*u-sx*k,-YP*k);drawSheet(c,{slot:i,who:''});c.restore()})});
-  $('slotHint').textContent=st.slots.length>1?`正在設計「${slotLabel(st.cs)}」：點下面的正面款式來換`+(none?'。還沒加收件人，所以只會印這一款':''):'';
+  $('slotHint').textContent=st.slots.length>1?`正在設計「${slotLabel(st.cs)}」：點下面的正面款式來換`+(none?'。沒寫收件人時，每一款各印一張沒有 To 的':''):'';
+  pagesLine();
   $('backTitle').textContent=st.slots.length>1?`幫「${slotLabel(st.cs)}」選背面`:'選擇背面款式'}
 function setView(v){st.view=v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}
 $('slots').addEventListener('click',e=>{const d=e.target.closest('[data-sdel]');
@@ -529,11 +537,12 @@ document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{c
 /* recipients + blessings */
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function chips(){
-  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：會印一張沒有 To 的紅包袋</span>');
+  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：每一款各印一張沒有 To 的紅包袋</span>');
   $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless&&!st.custom?' on':''}">${b}</button>`).join('');
   $('radd').disabled=st.rcp.length>=6;
   $('pickRow').hidden=st.slots.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
   try{priceUI()}catch(_){}
+  pagesLine();
   $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rs[st.cur]=+b.dataset.s;st.cs=st.rs[st.cur];syncUI();clamp();chips();setView('front');req()});
 chips();
@@ -627,12 +636,12 @@ $('mSent').addEventListener('click',async()=>{const note=$('mNote').value.trim()
 $('pay').addEventListener('click',async()=>{
   if(busy)return;
   const n=$('cname').value.trim(),l=$('cemail').value.trim(),pm=(document.querySelector('input[name=pm]:checked')||{}).value;let m='';
-  const RS0=st.rcp.length?[...new Set(st.rs)]:[st.cs],miss=RS0.find(i=>!st.slots[i].img);if(miss!=null)m=st.slots.length>1?`「${slotLabel(miss)}」還沒有寶寶照片。`:'請先上傳寶寶照片。';else if(!n)m='請填寫您的稱呼。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(l))m='請填寫正確的 Email，列印碼會寄到這裡。';else if(!pm)m='請選擇付款方式。';else if(!$('agree').checked)m='請勾選同意照片使用方式。';
+  const PL=plan(),RS0=[...new Set(PL.RS)],miss=RS0.find(i=>!st.slots[i].img);if(PL.RC.length>6)m=`一組最多 6 張，現在會印 ${PL.RC.length} 張，請刪掉用不到的款式或收件人。`;else if(miss!=null)m=st.slots.length>1?`「${slotLabel(miss)}」還沒有寶寶照片。`:'請先上傳寶寶照片。';else if(!n)m='請填寫您的稱呼。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(l))m='請填寫正確的 Email，列印碼會寄到這裡。';else if(!pm)m='請選擇付款方式。';else if(!$('agree').checked)m='請勾選同意照片使用方式。';
   $('err').textContent=m;if(m)return;
   busy=true;$('pay').disabled=true;const step=t=>$('payStep').textContent=t;
   try{
     step('建立訂單中…');
-    const RC=st.rcp.length?st.rcp:[''],RS=st.rcp.length?st.rs:[st.cs];
+    const {RC,RS}=plan();
     const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cutout:anyCut(),baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true,src:window.bhSrc?bhSrc():null})});
     window.bhTrack&&bhTrack('order_created',{pay:pm,pages:RC.length});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});

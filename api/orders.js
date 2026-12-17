@@ -21,7 +21,9 @@ async function handler(request) {
   let b; try { b = await request.json(); } catch { return fail('資料格式錯誤'); }
 
   // recipients are optional: none → one page without the "To:" line (stored as [''])
-  let rcp = Array.isArray(b.rcp) ? b.rcp.map((r) => clean(r, 6)).filter(Boolean).slice(0, MAX_PAGES) : [];
+  // one entry per printed page; an empty string is a page without the "To:" line
+  if (Array.isArray(b.rcp) && b.rcp.length > MAX_PAGES) return fail(`一組最多 ${MAX_PAGES} 張`);
+  let rcp = Array.isArray(b.rcp) ? b.rcp.map((r) => clean(r, 6)).slice(0, MAX_PAGES) : [];
   if (!rcp.length) rcp = [''];
   const order = {
     id: newOrderId(),
