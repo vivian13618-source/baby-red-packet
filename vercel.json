@@ -2,9 +2,20 @@
   "redirects": [
     {
       "source": "/:path((?!api/).*)",
-      "has": [{ "type": "host", "value": "baby-red-packet.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "baby-red-packet.vercel.app"
+        }
+      ],
       "destination": "https://www.babyhongbao.com/:path",
       "permanent": true
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "30 19 * * *"
     }
   ]
 }
