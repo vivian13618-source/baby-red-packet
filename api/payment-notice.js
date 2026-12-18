@@ -5,6 +5,7 @@ import { json, fail, loadOrder, saveOrder, clean, validId, savePage } from '../l
 import { sendMail, mails } from '../lib/mail.js';
 import { notifyOwner, notes } from '../lib/notify.js';
 import { originOf } from '../lib/shared.js';
+import { logEvent, ipOf } from '../lib/security.js';
 
 const maskEmail = (e) => String(e || '').replace(/^(.)(.*)(@.*)$/, (_, a, b, c) => a + '*'.repeat(Math.min(b.length, 6)) + c);
 
@@ -17,7 +18,10 @@ async function handler(request) {
   const byToken = !!b.token;
   const email = String(b.email || '').trim().toLowerCase();
   // same message for "no such order" and "wrong phone" so order numbers can't be probed
-  if (!order || (byToken ? order.token !== b.token : !email || (order.email || '').toLowerCase() !== email)) return fail('找不到這筆訂單，請確認訂單編號和 Email', 404);
+  if (!order || (byToken ? order.token !== b.token : !email || (order.email || '').toLowerCase() !== email)) {
+    await logEvent('pay_miss', ipOf(request));
+    return fail('找不到這筆訂單，請確認訂單編號和 Email', 404);
+  }
   if (['paid', 'sent'].includes(order.status)) return fail('這筆訂單已經確認收款了，列印碼會寄到你的 Email', 409);
   if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單還沒完成下單，請回到製作頁重新送出', 409);
 

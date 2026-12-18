@@ -6,15 +6,20 @@ import { json, fail, isAdmin, listOrders, loadOrder, saveOrder, readPage, delete
 import { sendMail, mails, twDeadline, mailReady } from '../lib/mail.js';
 import { ibonReady } from '../lib/ibon.js';
 import { autoFulfil } from '../lib/fulfil.js';
+import { adminGate, readLog, todayTW, yesterdayTW } from '../lib/security.js';
 import { ibonMailReady, checkIbonReplies, lookupCode } from '../lib/ibonmail.js';
 
 async function handler(request) {
-  if (!isAdmin(request)) return fail('密碼錯誤', 401);
+  const denied = await adminGate(request);
+  if (denied) return denied;
   const q = new URL(request.url).searchParams;
 
   if (request.method === 'GET' && q.get('action') === 'status') return json({ mail: mailReady(), ibon: ibonReady() || ibonMailReady(), ibonVia: ibonReady() ? 'api' : ibonMailReady() ? 'email' : '' });
   if (request.method === 'GET' && q.get('action') === 'check-ibon') {
     try { return json({ done: await checkIbonReplies() }); } catch (e) { return fail('讀取信箱失敗：' + ((e && e.message) || ''), 502); }
+  }
+  if (request.method === 'GET' && q.get('action') === 'security') {
+    return json({ today: await readLog(todayTW()), yesterday: await readLog(yesterdayTW()) });
   }
   if (request.method === 'GET' && q.get('action') === 'list') {
     const paid = q.get('all') === '1';
