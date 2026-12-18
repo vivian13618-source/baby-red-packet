@@ -6,7 +6,7 @@ import { json, fail, isAdmin, listOrders, loadOrder, saveOrder, readPage, delete
 import { sendMail, mails, twDeadline, mailReady } from '../lib/mail.js';
 import { ibonReady } from '../lib/ibon.js';
 import { autoFulfil } from '../lib/fulfil.js';
-import { ibonMailReady, checkIbonReplies } from '../lib/ibonmail.js';
+import { ibonMailReady, checkIbonReplies, lookupCode } from '../lib/ibonmail.js';
 
 async function handler(request) {
   if (!isAdmin(request)) return fail('密碼錯誤', 401);
@@ -33,15 +33,31 @@ async function handler(request) {
     const order = await loadOrder(b.id);
     if (!order) return fail('找不到訂單', 404);
     if (b.action === 'code') {
-      order.ibonCode = clean(b.code, 40);
+      const code = clean(b.code, 40);
+      let deadlineISO = '';
+      if (code) {
+        // a pickup code belongs to exactly one order
+        const other = (await listOrders()).find((x) => x.id !== order.id && (x.ibonCode === code || (x.prevIbonCodes || []).includes(code)));
+        if (other) return fail(`這組列印碼是訂單 ${other.id} 的，不能用在這筆。請到 ibon 通知信確認檔名是 ${order.id}.pdf 的那組`, 409);
+        // when the shop inbox is connected, check ibon's notice names this order's PDF before anything is sent
+        if (b.notify && ibonMailReady()) {
+          let hit = { found: false };
+          try { hit = await lookupCode(code); } catch (e) { console.error('lookupCode', e && e.message); }
+          if (hit.found && hit.file !== `${order.id}.pdf`) return fail(`ibon 通知信顯示這組列印碼的檔案是 ${hit.file || '（無法辨識）'}，不是 ${order.id}.pdf，沒有寄出`, 409);
+          if (!hit.found && !b.force) return json({ needConfirm: `在店家信箱找不到列印碼 ${code} 的 ibon 通知信，無法確認它是 ${order.id}.pdf。確定要寄給 ${order.email} 嗎？` }, 409);
+          deadlineISO = hit.deadline || '';
+        }
+      }
+      order.ibonCode = code;
       if (order.status === 'paid' && order.ibonCode) order.status = 'sent';
       if (order.status === 'sent' && !order.ibonCode) order.status = 'paid';
       let mailError = '';
       if (b.notify && order.ibonCode) {
-        // ibon keeps files 72 h from upload; we count from now (the code was just obtained)
-        order.ibonUploadedAt = new Date().toISOString();
-        const m = await sendMail(mails.code(order, twDeadline(order.ibonUploadedAt, 72)));
-        if (m.ok) { order.codeMailAt = order.ibonUploadedAt; order.codeMailTo = order.email; } else mailError = m.error;
+        // ibon keeps files 72 h from upload: use ibon's own deadline when we found the notice
+        const deadline = deadlineISO ? twDeadline(new Date(new Date(deadlineISO).getTime() - 72 * 3600e3).toISOString(), 72) : twDeadline(new Date().toISOString(), 72);
+        order.ibonUploadedAt = deadlineISO ? new Date(new Date(deadlineISO).getTime() - 72 * 3600e3).toISOString() : new Date().toISOString();
+        const m = await sendMail(mails.code(order, deadline));
+        if (m.ok) { order.codeMailAt = new Date().toISOString(); order.codeMailTo = order.email; } else mailError = m.error;
       }
       await saveOrder(order);
       const { token, ...o } = order; return json({ ...o, mailError });

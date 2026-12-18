@@ -171,7 +171,12 @@ $('list').addEventListener('click',async e=>{
     if(b.dataset.a==='pdf'){b.disabled=true;toast('準備 PDF 中…');saveFile(await orderPdf(o,false),`紅包袋_${o.id}.pdf`);b.disabled=false}
     if(b.dataset.a==='auto'){if(o.ibonCode&&!window.confirm('會重新上傳並產生新的列印碼，再寄給客人一次。確定嗎？'))return;b.disabled=true;b.textContent='上傳 ibon、等列印碼中（約 1 分鐘）…';const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auto-ibon',id:o.id})});const d=await r.json();orders[+b.dataset.n]=d;render();toast(d.auto&&d.auto.ok?'已上傳 ibon，列印碼 '+d.auto.pincode+(d.auto.mailError?'（但寄信失敗）':'，已寄給客人'):d.auto&&d.auto.pending?'已寄給 ibon，回信還沒到，稍後按「重新整理」':'上傳失敗：'+((d.auto&&d.auto.error)||''))}
     if(b.dataset.a==='send'){const code=$('code'+b.dataset.n).value.trim();if(!code){toast('請先貼上 ibon 列印碼');return}b.disabled=true;
-      const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'code',id:o.id,code,notify:true})});const d=await r.json();orders[+b.dataset.n]=d;render();
+      const post=force=>fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},body:JSON.stringify({action:'code',id:o.id,code,notify:true,force})});
+      let r=await post(false);let d=await r.json().catch(()=>({}));
+      if(r.status===409&&d.needConfirm){if(!window.confirm(d.needConfirm)){b.disabled=false;return}r=await post(true);d=await r.json().catch(()=>({}))}
+      if(r.status===401){logout();throw new Error('請重新登入')}
+      if(!r.ok){b.disabled=false;throw new Error(d.error||'錯誤 '+r.status)}
+      orders[+b.dataset.n]=d;render();
       toast(d.mailError?'列印碼已儲存，但'+d.mailError+'，請用「複製訊息」手動傳':'已寄給 '+d.email)}
     if(b.dataset.a==='confirm'||b.dataset.a==='nores'){if(b.dataset.a==='confirm'){b.disabled=true;b.textContent=IBON?'處理中：上傳 ibon、等列印碼（約 1 分鐘）…':'處理中…'}const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:b.dataset.a==='confirm'?'confirm-paid':'not-received',id:o.id})});const d=await r.json();orders[+b.dataset.n]=d;render();toast(b.dataset.a!=='confirm'?'已退回待付款':d.auto&&d.auto.ok?'已確認收款，並自動上傳 ibon、寄出列印碼 '+d.auto.pincode:d.auto&&d.auto.pending?'已確認收款並寄給 ibon，回信還沒到，稍後按「重新整理」':d.auto&&d.auto.error?'已確認收款，但自動上傳失敗：'+d.auto.error:'已確認收款，可以上傳 ibon 了')}
     if(b.dataset.a==='code'){const r=await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'code',id:o.id,code:$('code'+b.dataset.n).value})});orders[+b.dataset.n]=await r.json();render();toast('已儲存')}
