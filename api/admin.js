@@ -86,6 +86,13 @@ async function handler(request) {
       const f = await autoFulfil(order);
       const { token, ...o } = order; return json({ ...o, auto: f });
     }
+    if (b.action === 'flag') {
+      // test = your own test order (left out of stats); free = no charge (counted as NT$0)
+      if (!['test', 'free'].includes(b.flag)) return fail('flag 只能是 test 或 free');
+      order[b.flag] = !!b.on;
+      await saveOrder(order);
+      const { token, ...o } = order; return json(o);
+    }
     if (b.action === 'delete-files') {
       await deleteOrderFiles(order.id);
       order.filesDeletedAt = new Date().toISOString(); order.uploaded = [];
