@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>製作寶寶紅包袋｜選款式、放照片、寫收件人</title>
-<meta name="description" content="在手機上做印著寶寶照片的紅包袋：20 款正面、15 款背面，每位長輩一張。一組 NT$69 最多 6 張，到 7-11 ibon 列印。">
+<meta name="description" content="在手機上做印著寶寶照片的紅包袋：30 款正面、25 款背面，每位長輩一張。一組 NT$69 最多 6 張，到 7-11 ibon 列印。">
 <link rel="canonical" href="https://www.babyhongbao.com/make.html">
 <meta property="og:image" content="https://www.babyhongbao.com/img/og.jpg">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
@@ -417,7 +417,37 @@ const TPL={
    over(c){[[18,168,3],[26,170,2.6],[64,170,2.6],[72,166,3],[45,172,2.2]].forEach(([x,y,r])=>coin(c,x,y,r));ingot(c,45,164,.9)}},
  xyry:{name:'祥雲如意',frame:F('arch',24,46,58,120),
    draw(c){c.globalAlpha=.55;[[12,36],[70,30],[16,96],[78,88],[12,150],[74,158]].forEach(([x,y])=>cloud(c,x,y,.9,GOLD));c.globalAlpha=1;vtxt(c,'萬事如意',11,52,8,GOLD,SERIF)},
-   over(c){txt(c,st.bless,53,175,5,900,SANS,CREAM,56)}}
+   over(c){txt(c,st.bless,53,175,5,900,SANS,CREAM,56)}},
+ fqyy:{name:'福氣羊溢',goat:1,frame:F('round',14,66,62,90),
+   draw(c){c.save();c.translate(16,38);c.rotate(Math.PI/4);rect(c,-8,-8,16,16,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=.5;c.strokeRect(-6.5,-6.5,13,13);c.restore();txt(c,'福',16,38.5,9.5,900,SERIF,GOLD);txt(c,'福氣羊溢',52,38,10,900,SERIF,GOLD,56);txt(c,'2027 羊年',52,50,4.2,700,SANS,CREAM);spark(c,82,30,2)},
+   over(c){sheep(c,74,150,.9);cloud(c,18,172,.8,GOLD);txt(c,st.bless,40,173,5,900,SANS,CREAM,40)}},
+ mmfc:{name:'咩咩發大財',goat:1,frame:F('arch',16,68,58,94),
+   draw(c){sheep(c,18,32,.8);bubble(c,58,36,44,12,'咩咩發大財！');coin(c,80,52,2.6);coin(c,72,56,1.8);spark(c,40,54,1.8)},
+   over(c){coin(c,14,166,3);coin(c,22,172,2.2);coin(c,76,168,2.6);txt(c,st.bless,47,173,5,900,SANS,CREAM,40)}},
+ ygpz:{name:'羊光普照',goat:1,frame:F('round',14,72,62,88),
+   draw(c){c.strokeStyle='#f6c86b';c.lineWidth=.8;c.lineCap='round';for(let i=0;i<12;i++){const a=Math.PI+i/11*Math.PI;c.beginPath();c.moveTo(45+Math.cos(a)*15,48+Math.sin(a)*15);c.lineTo(45+Math.cos(a)*21,48+Math.sin(a)*21);c.stroke()}circ(c,45,48,12,'#f6c86b');sheep(c,45,40,.85);txt(c,'羊光普照',45,64,8.5,900,SERIF,GOLD,64)},
+   over(c){cloud(c,20,172,.8,GOLD);cloud(c,70,170,.8,GOLD);vtxt(c,st.bless.slice(0,4),84,110,4.6,CREAM)}},
+ jygs:{name:'金羊賀歲',goat:1,frame:F('circle',15,86,60,60),
+   draw(c){scallop(c,45,46,17,GOLD);circ(c,45,46,14,'#d8352b');sheep(c,45,38,1);txt(c,'金羊賀歲',45,72,9,900,SERIF,GOLD,64);spark(c,14,34,2.2);spark(c,78,30,1.8)},
+   over(c){coin(c,16,156,2.6);coin(c,74,156,2.6);txt(c,st.bless,45,166,7,900,SERIF,CREAM,60)}},
+ sspa:{name:'歲歲平安',frame:F('round',22,62,54,100),
+   draw(c){knot(c,11,40,.42);vtxt(c,'歲歲平安',83,56,7.5,GOLD,SERIF);spark(c,30,34,2)},
+   over(c){vtxt(c,st.bless.slice(0,4),83,124,4.6,CREAM);cloud(c,20,172,.8,GOLD)}},
+ wsry:{name:'萬事如意',frame:F('arch',14,74,62,90),
+   draw(c){ingot(c,45,40,1.5);coin(c,24,42,2.6);coin(c,66,42,2.6);[[12,32],[78,30]].forEach(([x,y])=>cloud(c,x,y,.7,GOLD));txt(c,'萬事如意',45,60,9.5,900,SERIF,GOLD,70)},
+   over(c){txt(c,st.bless,45,173,5,900,SANS,CREAM,60);coin(c,14,166,2.4);coin(c,78,166,2.4)}},
+ cnhk:{name:'春暖花開',frame:F('round',14,70,62,92),
+   draw(c){plum(c,86,34,.8,-1);txt(c,'春暖花開',34,44,9,900,SERIF,GOLD,52);flower(c,14,58,4,'#f6a4b4');flower(c,24,62,2.8,'#f6a4b4')},
+   over(c){plum(c,4,160,.6,1);txt(c,st.bless,58,174,5,900,SANS,CREAM,40)}},
+ xnkl:{name:'新年快樂',frame:F('arch',14,70,62,94),
+   draw(c){fw(c,16,36,8,GOLD);fw(c,76,40,7,'#f3a1a6');fw(c,46,30,4,'#f6c86b');txt(c,'新年快樂',45,54,11,900,SERIF,GOLD,70)},
+   over(c){txt(c,st.bless,45,174,5,900,SANS,CREAM,60);spark(c,12,164,2);spark(c,80,162,2)}},
+ ddlj:{name:'大吉大利',frame:F('round',22,64,46,100),
+   draw(c){c.strokeStyle='#e8a33d';c.lineWidth=.5;c.beginPath();c.moveTo(2,28);c.quadraticCurveTo(45,34,88,28);c.stroke();lantern(c,11,46,1,'吉');lantern(c,79,46,1,'祥');txt(c,'大吉大利',45,44,8.5,900,SERIF,GOLD,46)},
+   over(c){lantern(c,11,128,.8,'福');lantern(c,79,128,.8,'壽');txt(c,st.bless,45,174,5,900,SANS,CREAM,60)}},
+ fqmm:{name:'福氣滿滿',frame:F('round',14,68,62,92),
+   draw(c){const r=rnd(5);for(let i=0;i<9;i++){const x=8+r()*74,y=28+r()*24;i%2?coin(c,x,y,1.4+r()*1.2):packet(c,x,y,4.5+r()*2,(r()-.5)*.8)}c.beginPath();c.roundRect(14,48,62,14,7);c.fillStyle=GOLD;c.fill();txt(c,'福氣滿滿',45,55.3,8.5,900,SERIF,RED,56)},
+   over(c){packet(c,74,168,7,.3);txt(c,st.bless,40,173,5,900,SANS,CREAM,44)}}
 };
 
 /* ---------- back templates (panel mm; top ~30 mm is covered by the closing flap) ---------- */
@@ -436,7 +466,17 @@ const BACK={
  hearts:{name:'愛心',draw(c){const r=rnd(9);for(let i=0;i<18;i++){c.globalAlpha=.8;heart(c,8+r()*74,38+r()*110,2.5+r()*4,'#f2a7b6')}c.globalAlpha=1;heart(c,45,100,12,'#f6c0c8');txt(c,'平安喜樂',45,156,9,900,SERIF,GOLD,70)}},
  violets:{name:'紫色花花',draw(c){[[18,46,8],[70,52,10],[40,78,6],[16,110,9],[74,116,7],[46,128,9]].forEach(([x,y,r])=>flower(c,x,y,r,'#b9a6ee'));txt(c,'健康快樂',45,156,9,900,SERIF,GOLD,70)}},
  chun:{name:'春',draw(c){c.save();c.translate(45,88);c.rotate(Math.PI/4);rect(c,-22,-22,44,44,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=1;c.strokeRect(-19,-19,38,38);c.restore();txt(c,'春',45,89,24,900,SERIF,GOLD);plum(c,2,40,.6,1);txt(c,'迎春納福',45,140,7,700,SANS,CREAM)}},
- bigsheep:{name:'大羊',draw(c){sheep(c,45,74,2.3);bubble(c,70,40,24,11,'咩～');txt(c,'羊年行好運',45,150,9,900,SERIF,GOLD,70)}}
+ bigsheep:{name:'大羊',draw(c){sheep(c,45,74,2.3);bubble(c,70,40,24,11,'咩～');txt(c,'羊年行好運',45,150,9,900,SERIF,GOLD,70)}},
+ fuyang:{name:'福羊',draw(c){c.strokeStyle='#e8a33d';c.lineWidth=.6;c.beginPath();c.moveTo(45,30);c.lineTo(45,44);c.stroke();c.save();c.translate(45,58);c.rotate(Math.PI/4);rect(c,-12,-12,24,24,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=.8;c.strokeRect(-10,-10,20,20);c.restore();txt(c,'福',45,58.5,14,900,SERIF,GOLD);sheep(c,45,96,1.7);txt(c,'羊年納福',45,150,9,900,SERIF,GOLD,70)}},
+ packets2:{name:'紅包滿滿',draw(c){const r=rnd(13);for(let i=0;i<22;i++){const x=8+r()*74,y=36+r()*96;if(Math.abs(x-45)<20&&Math.abs(y-88)<16)continue;i%3?packet(c,x,y,5+r()*3,(r()-.5)*.9):coin(c,x,y,1.6+r()*1.2)}c.beginPath();c.roundRect(20,80,50,16,8);c.fillStyle=GOLD;c.fill();txt(c,'紅包拿來',45,88.5,8.5,900,SERIF,RED,42);txt(c,'恭喜發財',45,150,9,900,SERIF,GOLD,70)}},
+ knots2:{name:'好事成雙',draw(c){knot(c,28,54,.7);knot(c,62,54,.7);spark(c,45,46,2.4);txt(c,'好事成雙',45,150,9,900,SERIF,GOLD,70)}},
+ sunrise:{name:'新年新希望',draw(c){c.strokeStyle='#f6c86b';c.lineWidth=1;c.lineCap='round';for(let i=0;i<13;i++){const a=Math.PI+i/12*Math.PI;c.beginPath();c.moveTo(45+Math.cos(a)*22,100+Math.sin(a)*22);c.lineTo(45+Math.cos(a)*30,100+Math.sin(a)*30);c.stroke()}c.save();c.beginPath();c.rect(0,0,90,100);c.clip();circ(c,45,100,18,'#f6c86b');c.restore();[[18,112],[70,116],[44,124]].forEach(([x,y])=>cloud(c,x,y,1,GOLD));txt(c,'新年新希望',45,152,9,900,SERIF,GOLD,70)}},
+ oranges2:{name:'四季平安',draw(c){[[22,70],[45,64],[68,70],[33,92],[57,92]].forEach(([x,y],i)=>orange(c,x,y,i<3?8:7));spark(c,14,46,2);spark(c,78,48,2);txt(c,'四季平安',45,132,9,900,SERIF,GOLD,70)}},
+ blooms:{name:'花開富貴',draw(c){[[22,52,9,'#f6a4b4'],[66,48,7,GOLD],[44,76,10,'#f6a4b4'],[18,104,7,GOLD],[70,100,9,'#f6a4b4'],[44,122,6,GOLD]].forEach(([x,y,r,col])=>{flower(c,x,y,r,col);circ(c,x,y,r*.28,'#fff1c7')});txt(c,'花開富貴',45,152,9,900,SERIF,GOLD,70)}},
+ lanterns3:{name:'新年好',draw(c){c.strokeStyle='#e8a33d';c.lineWidth=.5;c.beginPath();c.moveTo(2,34);c.quadraticCurveTo(45,46,88,34);c.stroke();lantern(c,18,60,1.2,'新');lantern(c,45,66,1.3,'年');lantern(c,72,60,1.2,'好');spark(c,30,112,2);spark(c,62,116,2);txt(c,'闔家歡樂',45,148,9,900,SERIF,GOLD,70)}},
+ sheepfam:{name:'羊羊一家',draw(c){sheep(c,26,66,1.4);sheep(c,62,62,1.6);sheep(c,46,104,.9);[[14,124],[76,126]].forEach(([x,y])=>cloud(c,x,y,.9,GOLD));txt(c,'闔家平安',45,152,9,900,SERIF,GOLD,70)}},
+ caiyun:{name:'財運亨通',draw(c){[[16,48],[72,44],[14,120],[76,116]].forEach(([x,y])=>cloud(c,x,y,1.1,GOLD));ingot(c,45,82,2.8);coin(c,26,96,3);coin(c,64,96,3);coin(c,45,58,2.2);txt(c,'財運亨通',45,146,9,900,SERIF,GOLD,70)}},
+ huanxi:{name:'歡喜過年',draw(c){firecrackers(c,18,34,10,.9);firecrackers(c,72,34,10,.9);fw(c,45,74,13,GOLD);fw(c,30,108,7,'#f3a1a6');fw(c,62,112,8,'#f6c86b');txt(c,'歡喜過年',45,150,9,900,SERIF,GOLD,70)}}
 };
 
 function framePath(c,f,g){g=g||0;c.beginPath();
