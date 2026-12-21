@@ -362,7 +362,7 @@ const TPL={
    draw(c){txt(c,'羊羊得意',45,37,12.5,900,SERIF,GOLD,76);txt(c,'2027 丁未羊年',45,49,4,700,SANS,CREAM);spark(c,10,30,2.4);spark(c,82,44,2)},
    over(c){sheep(c,20,148,1.15);sheep(c,70,150,1);[[45,166],[34,170],[58,171]].forEach(([x,y])=>cloud(c,x,y,.7,GOLD));vtxt(c,st.bless.slice(0,4),84,72,5.5,CREAM)}},
  sy:{name:'三羊開泰',goat:1,frame:F('arch',16,74,58,92),
-   draw(c){circ(c,45,41,15,'#e8a33d');[0,1,2,3,4,5,7].forEach(i=>{const a=i/8*Math.PI*2;c.strokeStyle='#e8a33d';c.lineWidth=.8;c.beginPath();c.moveTo(45+Math.cos(a)*17,41+Math.sin(a)*17);c.lineTo(45+Math.cos(a)*20,41+Math.sin(a)*20);c.stroke()});sheep(c,45,36.5,.72);sheep(c,14,38,.58);sheep(c,76,38,.58);txt(c,'三羊開泰',45,65,10,900,SERIF,GOLD,76)},
+   draw(c){circ(c,45,41,15,'#e8a33d');[0,1,3,4,5,7].forEach(i=>{const a=i/8*Math.PI*2;c.strokeStyle='#e8a33d';c.lineWidth=.8;c.beginPath();c.moveTo(45+Math.cos(a)*17,41+Math.sin(a)*17);c.lineTo(45+Math.cos(a)*20,41+Math.sin(a)*20);c.stroke()});sheep(c,45,36.5,.72);sheep(c,14,38,.58);sheep(c,76,38,.58);txt(c,'三羊開泰',45,65,10,900,SERIF,GOLD,76)},
    over(c){cloud(c,14,170,.8,GOLD);cloud(c,76,168,.8,GOLD);vtxt(c,st.bless.slice(0,4),8,100,4.6,CREAM)}},
  jy:{name:'吉羊如意',goat:1,frame:F('round',10,78,58,92),
    draw(c){scallop(c,40,48,18,GOLD);circ(c,40,48,15,'#d8352b');sheep(c,40,40,1.05);vtxt(c,'吉羊如意',80,78,8,GOLD,SERIF);cloud(c,78,40,.9,GOLD)},
