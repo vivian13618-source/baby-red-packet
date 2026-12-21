@@ -113,7 +113,7 @@ const SRCN={google:'Google',facebook:'Facebook',instagram:'Instagram',threads:'T
 function srcLabel(o){const x=o.src;if(!x||!x.s)return'直接進站';const n=SRCN[x.s.toLowerCase()]||x.s;
   const m=x.m==='cpc'?'廣告':x.m==='organic'?'自然搜尋':x.m==='referral'?'外部連結':x.m==='social'?'貼文':x.m==='kol'?'網紅':x.m||'';return n+(m?' '+m:'')}
 function bucket(o){if(['draft','awaiting_payment','pending_payment'].includes(o.status))return'unpaid';if(o.status==='cancelled')return'draft';if(waiting(o))return'wait';
-  if(['payment_reported','paid'].includes(o.status)||o.ibonError||codeExpired(o)&&!o.filesDeletedAt||needDelete(o))return'todo';return'done'}
+  if(['payment_reported','paid'].includes(o.status)||o.ibonError||needDelete(o))return'todo';return'done'}
 let TAB='todo';
 const fmt=d=>new Date(d).toLocaleString('zh-TW',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const btn=(a,n,t,cls='')=>`<button class="btn ${cls}" data-a="${a}" data-n="${n}">${t}</button>`;
@@ -126,7 +126,7 @@ function stateBox(o,n){
   if(o.status==='paid')return`<div class="state s-todo">已收款，還沒上傳 ibon ${o.filesDeletedAt?'':btn('auto',n,'上傳 ibon 並寄列印碼')}</div>`;
   if(o.status==='sent'){const dl=new Date(new Date(o.ibonUploadedAt||o.codeMailAt).getTime()+72*H);
     if(needDelete(o))return`<div class="state s-err">列印碼寄出已超過 30 天，請刪除照片檔 ${btn('del',n,'刪除照片檔')}</div>`;
-    if(codeExpired(o)&&!o.filesDeletedAt)return`<div class="state s-err">列印碼 <span class="code">${esc(o.ibonCode)}</span> 已過期（${fmt(dl)}）。客人還沒印的話可以重新上傳 ${btn('auto',n,'重新上傳並寄新列印碼','ghost')}</div>`;
+    if(codeExpired(o)&&!o.filesDeletedAt)return`<div class="state s-ok">已完成・列印碼 <span class="code">${esc(o.ibonCode)}</span> 已於 ${fmt(dl)} 到期。客人說還沒印的話，可以 ${btn('auto',n,'重新上傳並寄新列印碼','ghost')}</div>`;
     return`<div class="state s-ok">列印碼 <span class="code">${esc(o.ibonCode)}</span> ${o.codeMailAt?'已寄到 '+esc(o.codeMailTo||o.email):'<b>還沒寄給客人</b>'}・期限 ${fmt(dl)}</div>`}
   return''}
 function render(){
