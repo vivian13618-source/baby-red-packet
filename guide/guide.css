@@ -7,7 +7,7 @@ header .go{font-weight:700;font-size:15px;background:#fff6e8;color:var(--rb);pad
 main{max-width:1160px;margin:0 auto;padding:28px max(5vw,18px) 64px}
 main.two .col{max-width:720px}
 .hero{margin:6px 0 26px}.hero img{width:100%;max-width:480px;border-radius:14px}
-.sheet img{max-width:420px;border:1px solid var(--line)}
+.sheet img{max-width:min(420px,100%);border:1px solid var(--line)}
 @media (min-width:1000px){
  main.two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:64px;align-items:start}
  main.two .col{max-width:760px}
