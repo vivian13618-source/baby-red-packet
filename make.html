@@ -701,7 +701,8 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('sho
  if(q.get('paid')){$('doneId').textContent=q.get('paid');window.bhTrack&&bhTrack('order_paid_report',{id:q.get('paid')});let l='';try{l=sessionStorage.getItem('brp-email')||''}catch(e){}$('doneLine').textContent=(l?'會寄到：'+l:'會寄到你留的 Email')+'（也請看一下垃圾郵件匣）';$('editor').hidden=true;$('done').hidden=false}
  else if(q.get('cancel'))setTimeout(()=>toast('已取消付款，紅包袋設計還在，可以再按一次付款'),300);
  else if(q.get('payerror'))setTimeout(()=>toast('付款沒有完成（'+q.get('payerror')+'），請再試一次'),300);
- else{let p=null;try{p=JSON.parse(localStorage.getItem('brp-pending')||'null')}catch(e){}if(p&&p.id)setTimeout(()=>{showManual(p);toast('你有一筆訂單還沒回報付款')},50)}}
+ else{let p=null;try{p=JSON.parse(localStorage.getItem('brp-pending')||'null')}catch(e){}if(p&&p.id)setTimeout(()=>{showManual(p);toast('你有一筆訂單還沒回報付款')},50)}
+ const tk=q.get('tpl');if(tk&&/^[a-z0-9]{1,12}$/.test(tk)&&Object.prototype.hasOwnProperty.call(TPL,tk))setTimeout(()=>{const b=document.querySelector('.tpl[data-k="'+tk+'"]');b&&b.click()},60)}
 req();fonts();
 }
 </script>
