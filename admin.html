@@ -43,7 +43,7 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
 .dc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .dc span{font-size:13px;color:var(--mute);font-weight:700}.dc b{font:900 24px/1.2 "Noto Serif TC",serif}.dc small{font-size:13px;color:var(--mute)}.dc.low b{color:#9e1b22}.dc .btn{min-height:40px;padding:8px 12px}
-.ord h3 .amt{margin-left:auto;font-size:17px}.kv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 12px;margin:10px 0 4px;font-size:14px;line-height:1.55}.kv dt{color:var(--mute);font-weight:700}.kv dd{margin:0;overflow-wrap:anywhere}.kv .p3{font-size:15px;letter-spacing:.06em}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:#fdecea;color:#9e1b22;font-size:13px;font-weight:700}.tag.fr{background:#e8f3ee;color:#1f6b45}.tag.none{background:#f1ece6;color:var(--mute);font-weight:400}</style>
+.ord h3 .amt{margin-left:auto;font-size:17px}.kv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 12px;margin:10px 0 4px;font-size:14px;line-height:1.55}.kv dt{color:var(--mute);font-weight:700}.kv dd{margin:0;overflow-wrap:anywhere}.kv .p3{font-size:16px;letter-spacing:.08em}.more{margin:4px 0 6px;font-size:14px}.more summary{cursor:pointer;color:var(--mute);font-weight:700;padding:4px 0}.more summary span{font-weight:400;margin-left:8px}.more .kv{margin-top:4px}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:#fdecea;color:#9e1b22;font-size:13px;font-weight:700}.tag.fr{background:#e8f3ee;color:#1f6b45}.tag.none{background:#f1ece6;color:var(--mute);font-weight:400}</style>
 </head>
 <body>
 <header><a class="bl" href="/" target="_blank" aria-label="寶寶紅包袋 首頁"><i aria-hidden="true"></i><span><b>寶寶紅包袋</b><small>babyhongbao.com</small></span></a><span style="font-weight:700;opacity:.85">店家後台</span><span class="sp"></span><span class="pill" id="pMail" hidden></span><span class="pill" id="pIbon" hidden></span><button id="logout" hidden>登出</button></header>
@@ -139,10 +139,11 @@ function stateBox(o,n){
     return`<div class="state s-ok">列印碼 <span class="code">${esc(o.ibonCode)}</span> ${o.codeMailAt?'已寄到 '+esc(o.codeMailTo||o.email):'<b>還沒寄給客人</b>'}・期限 ${fmt(dl)}</div>`}
   return''}
 function p3of(o){return o.payPhone3||((/手機末 ?3 ?碼 ?(\d{3})/.exec(o.payNote||'')||[])[1])||''}
-function payInfo(o){const n=o.payNote||'',p3=p3of(o),t=o.payTime,tx=o.payTxn,g=(/一次付 \d+ 筆共 NT\$[\d,]+/.exec(n)||[])[0];
-  if(!t&&!p3&&!tx&&!n)return'';const tn=(/付款時間 [^・]+/.exec(n)||[])[0];const parts=[t?'付款時間 '+fmt(t):tn?esc(tn):'',p3?'手機末三碼 <b class="p3">'+esc(p3)+'</b>':'',tx?'交易編號 '+esc(tx):'',g?esc(g):''].filter(Boolean);
-  const extra=n.split('・').filter(x=>x&&!/^付款時間|^手機末|^交易編號|^一次付/.test(x)).join('・');
-  return`<dt>回報</dt><dd>${parts.join('・')||''}${extra?(parts.length?'<br>':'')+'備註：'+esc(extra):''}</dd>`}
+function payInfo(o){const n=o.payNote||'',p3=p3of(o),t=o.payTime,tx=o.payTxn,g=(/一次付 \d+ 筆共 NT\$[\d,]+/.exec(n)||[])[0],tn=(/付款時間 ([^・]+)/.exec(n)||[])[1];
+  if(!t&&!p3&&!tx&&!n)return'';const extra=n.split('・').filter(x=>x&&!/^付款時間|^手機末|^交易編號|^一次付/.test(x)).join('・');
+  return[p3?`<dt>手機末三碼</dt><dd><b class="p3">${esc(p3)}</b></dd>`:'',(t||tn)?`<dt>付款時間</dt><dd>${t?fmt(t):esc(tn)}${g?'・'+esc(g):''}</dd>`:(g?`<dt>合併付款</dt><dd>${esc(g)}</dd>`:''),
+    tx?`<dt>交易編號</dt><dd>${esc(tx)}</dd>`:'',extra?`<dt>備註</dt><dd>${esc(extra)}</dd>`:''].join('')}
+function rcpSum(o){const f=o.rcp.filter((r,i)=>r&&o.dirs&&o.dirs[i]==='from').length,t=o.rcp.filter(Boolean).length-f,e=o.rcp.length-t-f;return[t?'To '+t+' 位':'',f?'From '+f+' 位':'',e?e+' 張沒寫':''].filter(Boolean).join('・')}
 function rcpTags(o){const t=o.rcp.map((r,i)=>r?`<span class="tag${o.dirs&&o.dirs[i]==='from'?' fr':''}">${o.dirs&&o.dirs[i]==='from'?'From':'To'} ${esc(r)}</span>`:'').filter(Boolean),e=o.rcp.filter(r=>!r).length;
   return t.length?t.join('')+(e?`<span class="tag none">另 ${e} 張沒寫</span>`:''):'<span class="tag none">沒寫 To／From</span>'}
 function render(){
@@ -160,12 +161,16 @@ function render(){
       <dt>付款</dt><dd>${esc(PAYM[o.payMethod]||'未選')}${o.cutout?'・含去背':''}</dd>
       ${payInfo(o)}
       <dt>聯絡</dt><dd>${[o.phone,o.email].filter(Boolean).map(esc).join('・')||'—'}</dd>
-      <dt>寶寶</dt><dd>${o.baby?esc(o.baby):'沒填名字'}</dd>
-      <dt>收件</dt><dd class="tags">${rcpTags(o)}</dd>
-      <dt>款式</dt><dd>${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}</dd>
       <dt>來源</dt><dd>${esc(srcLabel(o))}${o.src&&o.src.c?'（'+esc(o.src.c)+(o.src.n?' / '+esc(o.src.n):'')+'）':''}</dd>
       ${o.filesDeletedAt?'<dt>照片</dt><dd>已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除</dd>':''}
     </dl>
+    <details class="more"><summary>寶寶・收件・款式<span>${o.baby?esc(o.baby)+'・':''}${rcpSum(o)}</span></summary>
+      <dl class="kv">
+        <dt>寶寶</dt><dd>${o.baby?esc(o.baby):'沒填名字'}</dd>
+        <dt>收件</dt><dd class="tags">${rcpTags(o)}</dd>
+        <dt>款式</dt><dd>${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}</dd>
+      </dl>
+    </details>
     ${stateBox(o,n)}
     <details class="man"><summary>手動處理</summary>
       <div class="row">${o.filesDeletedAt?'':btn('pdf',n,'下載 PDF','ghost')+btn('ibon',n,'開 ibon 網頁手動上傳','ghost')}${['paid','sent'].includes(o.status)&&!o.filesDeletedAt&&!waiting(o)?btn('auto',n,'重新寄給 ibon','ghost'):''}${o.filesDeletedAt?'':btn('del',n,'刪除照片檔','ghost')}${btn('test',n,o.test?'取消測試標記':'標記為測試（不算營收）','ghost')}${btn('free',n,o.free?'取消免費':'標記為免費（算 NT$0）','ghost')}</div>
