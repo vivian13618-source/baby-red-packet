@@ -43,7 +43,7 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
 .dc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .dc span{font-size:13px;color:var(--mute);font-weight:700}.dc b{font:900 24px/1.2 "Noto Serif TC",serif}.dc small{font-size:13px;color:var(--mute)}.dc.low b{color:#9e1b22}.dc .btn{min-height:40px;padding:8px 12px}
-</style>
+.ord h3 .amt{margin-left:auto;font-size:17px}.kv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 12px;margin:10px 0 4px;font-size:14px;line-height:1.55}.kv dt{color:var(--mute);font-weight:700}.kv dd{margin:0;overflow-wrap:anywhere}.kv .p3{font-size:15px;letter-spacing:.06em}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:#fdecea;color:#9e1b22;font-size:13px;font-weight:700}.tag.fr{background:#e8f3ee;color:#1f6b45}.tag.none{background:#f1ece6;color:var(--mute);font-weight:400}</style>
 </head>
 <body>
 <header><a class="bl" href="/" target="_blank" aria-label="寶寶紅包袋 首頁"><i aria-hidden="true"></i><span><b>寶寶紅包袋</b><small>babyhongbao.com</small></span></a><span style="font-weight:700;opacity:.85">店家後台</span><span class="sp"></span><span class="pill" id="pMail" hidden></span><span class="pill" id="pIbon" hidden></span><button id="logout" hidden>登出</button></header>
@@ -58,7 +58,7 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
     <p class="meta">客人回報付款後，到 LINE Pay 商家 App 核對入帳，再按「確認已收款」（也可以直接在 LINE 通知按「確認已收款」）。系統會把印刷檔寄給 ibon，拿到列印碼後自動寄給客人。列印碼寄出 30 天後，記得刪除照片檔。</p>
     <p class="warn" id="mailWarn" hidden>⚠️ 寄信功能還沒設定（SMTP_USER／SMTP_PASS），客人收不到通知，ibon 也無法自動上傳。</p>
     <div class="tabs" id="tabs"><button data-t="unpaid">未付款<b id="nUnpaid" class="g"></b></button><button data-t="todo" class="on">待處理<b id="nTodo"></b></button><button data-t="wait">等 ibon 回信<b id="nWait"></b></button><button data-t="done">已完成</button><button data-t="all">全部</button></div>
-    <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、Email" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 未付款也顯示填到一半的草稿</label></div>
+    <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、Email、手機末三碼" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 未付款也顯示填到一半的草稿</label></div>
     <p class="stats" id="stats"></p>
     <section class="dash" id="dash" hidden aria-label="去背額度">
       <div class="dc"><span>去背額度（估計剩餘）</span><b id="dLeft">尚未設定</b><small id="dLeftSub">到 Replicate 看目前餘額，填在右邊</small></div>
@@ -127,7 +127,7 @@ let TAB='todo';
 const fmt=d=>new Date(d).toLocaleString('zh-TW',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const btn=(a,n,t,cls='')=>`<button class="btn ${cls}" data-a="${a}" data-n="${n}">${t}</button>`;
 function stateBox(o,n){
-  if(o.status==='payment_reported')return`<div class="state s-todo">客人說已付款${o.payNote?'（'+esc(o.payNote)+'）':''}，請到 LINE Pay 商家 App 核對 NT$${esc(o.amount)} ${o.payShotAt&&!o.filesDeletedAt?btn('shot',n,'看付款截圖','ghost'):''}${btn('confirm',n,'確認已收款','" style="background:#1f7a3e')}${btn('nores',n,'查無入帳','ghost')}</div>`;
+  if(o.status==='payment_reported')return`<div class="state s-todo">客人說已付款，請到 LINE Pay 商家 App 核對 NT$${esc(o.amount)}${p3of(o)?'・手機末三碼 '+esc(p3of(o)):''} ${o.payShotAt&&!o.filesDeletedAt?btn('shot',n,'看付款截圖','ghost'):''}${btn('confirm',n,'確認已收款','" style="background:#1f7a3e')}${btn('nores',n,'查無入帳','ghost')}</div>`;
   if(o.status==='draft')return`<div class="state s-wait">客人填到一半沒有送出（沒有選付款方式）</div>`;
   if(o.status==='awaiting_payment'||o.status==='pending_payment'){const h=Math.floor((now()-new Date(o.createdAt).getTime())/H);return`<div class="state s-wait">等客人付款中・已過 ${h<24?h+' 小時':Math.floor(h/24)+' 天'}${(o.payNote||'').includes('查無入帳')?'（客人回報過，但查無入帳）':''} ${btn('confirm',n,'其實已收到款項','ghost')}</div>`}
   if(o.ibonError)return`<div class="state s-err">⚠️ ${esc(o.ibonError)} ${o.filesDeletedAt?'':btn('auto',n,'重新上傳 ibon')}</div>`;
@@ -138,20 +138,34 @@ function stateBox(o,n){
     if(codeExpired(o)&&!o.filesDeletedAt)return`<div class="state s-ok">已完成・列印碼 <span class="code">${esc(o.ibonCode)}</span> 已於 ${fmt(dl)} 到期。客人說還沒印的話，可以 ${btn('auto',n,'重新上傳並寄新列印碼','ghost')}</div>`;
     return`<div class="state s-ok">列印碼 <span class="code">${esc(o.ibonCode)}</span> ${o.codeMailAt?'已寄到 '+esc(o.codeMailTo||o.email):'<b>還沒寄給客人</b>'}・期限 ${fmt(dl)}</div>`}
   return''}
+function p3of(o){return o.payPhone3||((/手機末 ?3 ?碼 ?(\d{3})/.exec(o.payNote||'')||[])[1])||''}
+function payInfo(o){const n=o.payNote||'',p3=p3of(o),t=o.payTime,tx=o.payTxn,g=(/一次付 \d+ 筆共 NT\$[\d,]+/.exec(n)||[])[0];
+  if(!t&&!p3&&!tx&&!n)return'';const tn=(/付款時間 [^・]+/.exec(n)||[])[0];const parts=[t?'付款時間 '+fmt(t):tn?esc(tn):'',p3?'手機末三碼 <b class="p3">'+esc(p3)+'</b>':'',tx?'交易編號 '+esc(tx):'',g?esc(g):''].filter(Boolean);
+  const extra=n.split('・').filter(x=>x&&!/^付款時間|^手機末|^交易編號|^一次付/.test(x)).join('・');
+  return`<dt>回報</dt><dd>${parts.join('・')||''}${extra?(parts.length?'<br>':'')+'備註：'+esc(extra):''}</dd>`}
+function rcpTags(o){const t=o.rcp.map((r,i)=>r?`<span class="tag${o.dirs&&o.dirs[i]==='from'?' fr':''}">${o.dirs&&o.dirs[i]==='from'?'From':'To'} ${esc(r)}</span>`:'').filter(Boolean),e=o.rcp.filter(r=>!r).length;
+  return t.length?t.join('')+(e?`<span class="tag none">另 ${e} 張沒寫</span>`:''):'<span class="tag none">沒寫 To／From</span>'}
 function render(){
   const q=$('q').value.trim().toLowerCase(),by={todo:0,wait:0,unpaid:0};orders.forEach(o=>{const b=bucket(o);if(b in by)by[b]++});
   $('nTodo').textContent=by.todo||'';$('nWait').textContent=by.wait||'';$('nUnpaid').textContent=by.unpaid||'';
   const m=new Date();const mon=orders.filter(o=>!o.test&&['paid','sent'].includes(o.status)&&new Date(o.paidAt||o.createdAt).getMonth()===m.getMonth()&&new Date(o.paidAt||o.createdAt).getFullYear()===m.getFullYear());
   $('stats').textContent=`本月已收款 ${mon.length} 筆・NT$${mon.reduce((a,o)=>a+(o.free?0:+o.amount||0),0).toLocaleString()}・共 ${mon.reduce((a,o)=>a+o.rcp.length,0)} 張`;
   {const c={};mon.forEach(o=>{const k=srcLabel(o);c[k]=(c[k]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join('、');if(t)$('stats').textContent+=`（來源：${t}）`}
-  const list=orders.map((o,n)=>[o,n]).filter(([o])=>(TAB==='all'||bucket(o)===TAB)&&(!q||[o.id,o.cname,o.phone,o.email,o.baby,...o.rcp].join(' ').toLowerCase().includes(q)));
+  const list=orders.map((o,n)=>[o,n]).filter(([o])=>(TAB==='all'||bucket(o)===TAB)&&(!q||[o.id,o.cname,o.phone,o.email,o.baby,o.payPhone3,...o.rcp].join(' ').toLowerCase().includes(q)));
   const badge=o=>waiting(o)?['wait','等 ibon 回信']:o.ibonError?['err','上傳失敗']:[o.status,STATUS[o.status]||o.status];
   $('list').innerHTML=list.length?list.map(([o,n])=>{const [bc,bt]=badge(o);return`<article class="ord"><img data-thumb="${esc(o.id)}" data-n="${n}" alt="看印刷檔" title="點一下看完整印刷檔">
-    <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span>${o.test?'<span class="badge b-flag">測試</span>':''}${o.free?'<span class="badge b-flag">免費</span>':''}</h3>
-    <p class="meta">${esc(o.id)}・${fmt(o.createdAt)}・NT$${esc(o.amount)}${o.cutout?'（含去背）':''}・${esc(PAYM[o.payMethod]||'')}・來源：${esc(srcLabel(o))}${o.src&&o.src.c?'（'+esc(o.src.c)+(o.src.n?' / '+esc(o.src.n):'')+'）':''}<br>
-    ${o.phone?esc(o.phone)+'・':''}${esc(o.email||'')}<br>
-    ${o.baby?'寶寶「'+esc(o.baby)+'」':'沒填寶寶名字'}・共 ${o.rcp.length} 張・${o.rcp.filter(Boolean).length?esc(o.rcp.map((r,i)=>r?((o.dirs&&o.dirs[i]==='from')?'From ':'給 ')+r:'').filter(Boolean).join('、'))+(o.rcp.filter(r=>!r).length?'，另 '+o.rcp.filter(r=>!r).length+' 張沒有 To':''):'沒有收件人（不印 To）'}<br>
-    款式：${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}${o.filesDeletedAt?'<br>照片檔已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除':''}</p>
+    <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span>${o.test?'<span class="badge b-flag">測試</span>':''}${o.free?'<span class="badge b-flag">免費</span>':''}<span class="amt">NT$${esc(o.amount)}</span></h3>
+    <dl class="kv">
+      <dt>訂單</dt><dd>${esc(o.id)}・${fmt(o.createdAt)}</dd>
+      <dt>付款</dt><dd>${esc(PAYM[o.payMethod]||'未選')}${o.cutout?'・含去背':''}</dd>
+      ${payInfo(o)}
+      <dt>聯絡</dt><dd>${[o.phone,o.email].filter(Boolean).map(esc).join('・')||'—'}</dd>
+      <dt>寶寶</dt><dd>${o.baby?esc(o.baby):'沒填名字'}</dd>
+      <dt>收件</dt><dd class="tags">${rcpTags(o)}</dd>
+      <dt>款式</dt><dd>${esc([...new Set((o.tpls||[o.tpl]).map((k,i)=>(FRONT[k]||k)+'＋'+(BACK[(o.backs||[])[i]||o.back]||o.back)))].join('、'))}</dd>
+      <dt>來源</dt><dd>${esc(srcLabel(o))}${o.src&&o.src.c?'（'+esc(o.src.c)+(o.src.n?' / '+esc(o.src.n):'')+'）':''}</dd>
+      ${o.filesDeletedAt?'<dt>照片</dt><dd>已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除</dd>':''}
+    </dl>
     ${stateBox(o,n)}
     <details class="man"><summary>手動處理</summary>
       <div class="row">${o.filesDeletedAt?'':btn('pdf',n,'下載 PDF','ghost')+btn('ibon',n,'開 ibon 網頁手動上傳','ghost')}${['paid','sent'].includes(o.status)&&!o.filesDeletedAt&&!waiting(o)?btn('auto',n,'重新寄給 ibon','ghost'):''}${o.filesDeletedAt?'':btn('del',n,'刪除照片檔','ghost')}${btn('test',n,o.test?'取消測試標記':'標記為測試（不算營收）','ghost')}${btn('free',n,o.free?'取消免費':'標記為免費（算 NT$0）','ghost')}</div>
