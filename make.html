@@ -572,9 +572,9 @@ const TPL={
      const g=c.createLinearGradient(45-w/2,0,45+w/2,0);['#f3a1a6','#f6c86b','#ffe27a','#7cd3c0','#8fb1ee','#c59be6'].forEach((col,i,a)=>g.addColorStop(i/(a.length-1),col));
      c.fillStyle=g;c.fillText(t,45,157,74);c.restore();
      txt(c,st.bless,45,175,4.8,900,SANS,CREAM,40)}},
- bdstar:{name:'閃亮寶貝',occ:'baby',frame:F('circle',15,68,60,60),
-   draw(c){moon(c,18,38,6);[[34,30,2],[60,34,2.6],[80,30,1.8],[72,50,1.6],[10,56,1.4]].forEach(([x,y,r],i)=>star(c,x,y,r,i%2?'#ffd25a':CREAM));txt(c,'閃亮寶貝',48,50,9,900,SERIF,GOLD,48)},
-   over(c){[[12,140,2.2],[80,138,2],[20,170,1.6],[74,170,2.4]].forEach(([x,y,r])=>star(c,x,y,r,'#ffd25a'));txt(c,st.bless,45,160,7,900,SERIF,CREAM,60)}},
+ bdstar:{name:'閃亮寶貝',occ:'baby',frame:F('round',12,40,66,108),
+   draw(c){rays(c,45,92,'#f6c86b',.13,18);moon(c,14,36,5);[[30,30,2],[78,34,2.4],[84,90,1.6],[6,100,1.4]].forEach(([x,y,r],i)=>star(c,x,y,r,i%2?'#ffd25a':CREAM))},
+   over(c){txt(c,'閃亮寶貝',45,160,10,900,SERIF,GOLD,64);txt(c,st.bless,45,172,4.6,900,SANS,CREAM,40)}},
  bdzhuazhou:{name:'抓周大吉',occ:'baby',frame:F('round',14,66,62,94),
    draw(c){book(c,16,40,.9);coin(c,74,36,3);coin(c,80,44,2.2);ingot(c,66,46,.8);txt(c,'抓周大吉',45,56,10,900,SERIF,GOLD,64)},
    over(c){coin(c,14,168,2.6);coin(c,20,174,1.8);book(c,76,168,.6);txt(c,st.bless,45,174,5,900,SANS,CREAM,40)}},
