@@ -36,7 +36,7 @@ async function handler(request) {
     baby: clean(b.baby, 6),
     rcp,
     occ: b.occ === 'bday' ? 'bday' : 'ny',
-    dir: b.dir === 'from' ? 'from' : 'to',
+    dirs: rcp.map((_, i) => (Array.isArray(b.dirs) && b.dirs[i] === 'from' ? 'from' : 'to')),
     tpl: FRONTS.includes(b.tpl) ? b.tpl : 'yy',
     // one front template per recipient, at most 6 different ones
     tpls: rcp.map((_, i) => (Array.isArray(b.tpls) && FRONTS.includes(b.tpls[i]) ? b.tpls[i] : (FRONTS.includes(b.tpl) ? b.tpl : 'yy'))),

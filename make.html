@@ -122,7 +122,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .rotv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h2.pt{font-size:2em;margin:.67em 0}
-</style>
+.chip .dirt{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:999px;padding:1px 7px;margin-right:5px;background:rgba(158,27,34,.12);color:inherit;cursor:pointer}.chip.on .dirt{background:rgba(255,255,255,.25)}#dirSeg{flex:0 0 auto}</style>
 <script src="/track.js"></script>
 </head>
 <body>
@@ -193,14 +193,14 @@ h2.pt{font-size:2em;margin:.67em 0}
 
       <div class="step">
         <h2><i>4</i>要送給誰？</h2>
-        <div class="seg" id="dirSeg" role="group" aria-label="紅包上方要寫 To 還是 From" style="margin-bottom:10px"><button type="button" data-dir="to" class="on">To：送給誰</button><button type="button" data-dir="from">From：誰送的</button></div>
-        <p class="meta" id="dirHint"></p>
+        <p class="meta" id="dirHint">都是選填。每位各印一張，每一張都可以選寫 To（送給誰）或 From（誰送的），同一組可以混搭，點名字前面的 To／From 就能切換。有填寶寶名字的話，會寫成「To: 滿滿的阿公」「From: 滿滿的乾媽」；直接寫寶寶的名字就是「From: 滿滿」。</p>
         <label class="f" for="bname">寶寶名字（選填）</label>
         <input id="bname" type="text" maxlength="6" placeholder="例如：滿滿" autocomplete="off">
-        <label class="f" id="rlabel">收件人（選填，最多 6 位）</label>
+        <label class="f" id="rlabel">收件人或署名（選填，最多 6 位）</label>
         <div class="chips" id="rcp"></div>
         <div class="row" style="margin-top:10px">
-          <input id="rnew" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 160px" autocomplete="off">
+          <div class="seg" id="dirSeg" role="group" aria-label="新加入的這位要寫 To 還是 From"><button type="button" data-dir="to" class="on">To</button><button type="button" data-dir="from">From</button></div>
+          <input id="rnew" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 120px" autocomplete="off">
           <button class="btn ghost" id="radd">加入</button>
         </div>
         <div id="pickRow"><label class="f" id="pickLabel"></label><div class="pick" id="pick"></div></div>
@@ -289,7 +289,7 @@ const SANS='"Noto Sans TC",sans-serif',SERIF='"Noto Serif TC",serif',SCRIPT='Pac
 const RED='#9e1b22',GOLD='#f4b740',CREAM='#fbe3b5',WOOL='#fff6e6';
 const BLESS_NY=['新年快樂','平安長大','健康快樂','大吉大利','恭喜發財'],BLESS_BD=['生日快樂','平安長大','健康快樂','福壽安康','長命百歲','壽比南山'];let BLESS=BLESS_NY;
 const $=id=>document.getElementById(id);
-const st={occ:'ny',slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,frameOn:false,feather:.45,dragMode:'move',dir:'to',name:'',rcp:['爺爺','奶奶'],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
+const st={occ:'ny',slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,frameOn:false,feather:.45,dragMode:'move',dir:'to',name:'',rcp:['爺爺','奶奶'],dirs:['to','to'],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
 // A "slot" (款) = one front + one back + its own photo position. Up to 6 slots; each recipient uses one slot.
 const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1,rot:0},MAXSLOT=6;let OVT=null,OVB=null;
 Object.defineProperty(st,'tpl',{get(){return OVT||st.slots[st.cs].f}});
@@ -310,8 +310,10 @@ function focusSlot(i){st.cs=i;if(st.rs[st.cur]!==i){const j=st.rs.indexOf(i);if(
 function plan(){const has=i=>!!(st.slots[i]&&st.slots[i].img);let RC,RS;
   if(st.rcp.length){RC=[...st.rcp];RS=[...st.rs];st.slots.forEach((x,i)=>{if(!RS.includes(i)&&has(i)){RC.push('');RS.push(i)}})}
   else{RS=st.slots.map((x,i)=>i).filter(has);if(!RS.length)RS=[st.cs];RC=RS.map(()=>'')}
-  return{RC,RS}}
+  const RD=RC.map((_,i)=>i<st.rcp.length&&st.dirs[i]==='from'?'from':'to');
+  return{RC,RS,RD}}
 function pagesLine(){const el=$('pages');if(!el)return;const p=plan(),n=p.RC.length,blank=p.RC.filter(r=>!r).length;el.textContent=`會印 ${n} 張紅包袋`+(blank&&st.rcp.length?`（其中 ${blank} 張沒有寫收件人）`:'')+(n>6?'，一組最多 6 張，請刪掉用不到的款式或收件人':'');el.classList.toggle('warn',n>6)}
+function dirFor(i){if(st.rs[st.cur]===i)return st.dirs[st.cur]||'to';const j=st.rs.indexOf(i);return j>=0?(st.dirs[j]||'to'):'to'}
 function whoFor(i){if(st.rs[st.cur]===i)return st.rcp[st.cur]||'';const j=st.rs.indexOf(i);return j>=0?st.rcp[j]:''}
 const slotLabel=i=>`款 ${i+1}`;
 
@@ -678,14 +680,14 @@ function photo(c,f){
 /* ---------- full sheet ---------- */
 function drawSheet(c,o){
   o=o||{};const kc=st.cs;if(o.slot!=null)st.cs=o.slot;OVT=o.tpl||null;OVB=o.back||null;try{drawSheetInner(c,o)}finally{st.cs=kc;OVT=OVB=null}}
-function drawSheetInner(c,o){const T=TPL[st.tpl],B=BACK[st.back],who=o.who!=null?o.who:whoFor(st.cs);
+function drawSheetInner(c,o){const T=TPL[st.tpl],B=BACK[st.back],who=o.who!=null?o.who:whoFor(st.cs),dir=o.dir||(o.who!=null?'to':dirFor(st.cs));
   c.fillStyle='#fff';c.fillRect(0,0,210,297);
   poly(c,OUT);c.fillStyle=RED;c.fill();c.lineWidth=6;c.lineJoin='miter';c.strokeStyle=RED;c.stroke();
   c.save();c.beginPath();c.rect(XB,YP,PW,PH);c.clip();c.translate(XB,YP);B.draw(c);c.restore();
   c.save();c.beginPath();c.rect(XF,YP,PW,PH);c.clip();c.translate(XF,YP);T.draw(c);const bx=box();st.frameOn?photo(c,bx):softPhoto(c,bx);T.over(c);
   // "To:" line only when there is a recipient; baby name is optional
-  if(who){const fr=st.dir==='from';c.beginPath();c.roundRect(fr?27:24,12,fr?55:58,10,5);c.fillStyle=CREAM;c.fill();txt(c,fr?'From:':'To:',fr?6:8,16.5,5.5,400,SCRIPT,GOLD,0,'left');
-    txt(c,fr?who:(st.name&&who!==st.name?st.name+'的':'')+who,fr?54.5:53,17.2,4.6,700,SANS,'#c0392b',fr?47:50)}
+  if(who){const fr=dir==='from';c.beginPath();c.roundRect(fr?27:24,12,fr?55:58,10,5);c.fillStyle=CREAM;c.fill();txt(c,fr?'From:':'To:',fr?6:8,16.5,5.5,400,SCRIPT,GOLD,0,'left');
+    txt(c,(st.name&&who!==st.name?st.name+'的':'')+who,fr?54.5:53,17.2,4.6,700,SANS,'#c0392b',fr?47:50)}
   c.restore();
   c.setLineDash([2,1.4]);c.lineWidth=.2;c.strokeStyle='rgba(255,255,255,.4)';[[21,60,21,240],[111,60,111,240],[111,60,201,60],[111,240,201,240]].forEach(([a,b,d,e])=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()});
   c.setLineDash([]);poly(c,OUT);c.lineWidth=.25;c.strokeStyle='rgba(0,0,0,.7)';c.stroke();
@@ -750,7 +752,7 @@ document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{c
 /* recipients + blessings */
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function chips(){
-  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：每一款各印一張沒有 To 的紅包袋</span>');
+  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0"><button type="button" class="dirt" data-dir-i="${i}" aria-label="切換成 ${st.dirs[i]==='from'?'To':'From'}">${st.dirs[i]==='from'?'From':'To'}</button>${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：每一款各印一張沒有 To 的紅包袋</span>');
   $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless&&!st.custom?' on':''}">${b}</button>`).join('');
   $('radd').disabled=st.rcp.length>=6;
   $('pickRow').hidden=st.slots.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
@@ -759,8 +761,8 @@ function chips(){
   $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rs[st.cur]=+b.dataset.s;st.cs=st.rs[st.cur];syncUI();clamp();chips();setView('front');req()});
 chips();
-$('rcp').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}});
-function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=6)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
+$('rcp').addEventListener('click',e=>{const t=e.target.closest('[data-dir-i]');if(t){const i=+t.dataset.dirI;st.dirs[i]=st.dirs[i]==='from'?'to':'from';st.cur=i;st.cs=st.rs[i];syncUI();chips();setView('front');req();return}const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.dirs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}});
+function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=6)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.dirs.push(st.dir);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
 $('radd').addEventListener('click',addR);$('rnew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addR()}});
 $('bchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.bless=st.pick=b.textContent;st.custom='';$('bcustom').value='';$('bcount').textContent='0/4';chips();fonts()}});
 // custom blessing: at most 4 characters (the vertical blessing on most templates fits 4)
@@ -787,11 +789,10 @@ $('zoom').addEventListener('input',e=>{st.zoom=+e.target.value;clamp();req()});
 $('psize').addEventListener('input',e=>{st.ps=+e.target.value;clamp();req()});
 $('feather').addEventListener('input',e=>{st.feather=+e.target.value;req()});
 $('frameSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.frameOn=b.dataset.f==='1';document.querySelectorAll('#frameSeg button').forEach(x=>x.classList.toggle('on',x===b));$('featherRow').hidden=st.frameOn;setView('front');req()});
-const DIR={to:{hint:'都是選填。每位收件人各一張，紅包上會寫「To: 滿滿的阿公」；沒有收件人的話，就印一張沒有 To 的紅包袋。',label:'收件人（選填，最多 6 位）',ph:'例如：帥阿公、水姨姨'},
-  from:{hint:'都是選填。每個署名各一張，紅包上會寫「From: 滿滿」，適合寶寶送給長輩，或親友送給寶寶。沒有署名的話，就印一張沒有 From 的紅包袋。',label:'署名：誰送的（選填，最多 6 位）',ph:'例如：滿滿、乾媽'}};
-function setDir(d){st.dir=d==='from'?'from':'to';const D=DIR[st.dir];$('dirHint').textContent=D.hint;$('rlabel').textContent=D.label;$('rnew').placeholder=D.ph;
-  document.querySelectorAll('#dirSeg button').forEach(x=>x.classList.toggle('on',x.dataset.dir===st.dir));if(typeof pagesLine==='function')pagesLine();req()}
-$('dirSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDir(b.dataset.dir)});setDir('to');
+const DIR={to:{ph:'例如：帥阿公、水姨姨'},from:{ph:'例如：乾媽、滿滿'}};
+function showDir(d){st.dir=d==='from'?'from':'to';$('rnew').placeholder=DIR[st.dir].ph;document.querySelectorAll('#dirSeg button').forEach(x=>x.classList.toggle('on',x.dataset.dir===st.dir))}
+function setDir(d){showDir(d)}
+$('dirSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDir(b.dataset.dir)});showDir('to');
 $('dragSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.dragMode=b.dataset.d;document.querySelectorAll('#dragSeg button').forEach(x=>x.classList.toggle('on',x===b));setView('front');req()});
 // rotate 90° or mirror the current slot's photo (and its cut-out, so no new cut-out is needed)
 function xf(c,o){const r=o!=='f',d=document.createElement('canvas');d.width=r?c.height:c.width;d.height=r?c.width:c.height;const x=d.getContext('2d');
@@ -863,11 +864,11 @@ $('pay').addEventListener('click',async()=>{
   try{
     step('建立訂單中…');
     const {RC,RS}=plan();
-    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({occ:st.occ,dir:st.dir,cutout:anyCut(),baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true,src:window.bhSrc?bhSrc():null})});
+    const o=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({occ:st.occ,dirs:PL.RD,cutout:anyCut(),baby:st.name,rcp:RC,tpl:st.slots[RS[0]].f,back:st.slots[RS[0]].b,tpls:RS.map(i=>st.slots[i].f),backs:RS.map(i=>st.slots[i].b),cname:n,email:l,payMethod:pm,agree:true,src:window.bhSrc?bhSrc():null})});
     window.bhTrack&&bhTrack('order_created',{pay:pm,pages:RC.length});
     const up=async(i,blob)=>api(`/api/order-page?id=${o.id}&i=${i}&token=${o.token}`,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
-    await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:RC[0],slot:RS[0]},.85));
-    for(let i=0;i<RC.length;i++){step(`產生印刷檔 ${i+1}/${RC.length}…`);const po={who:RC[i],slot:RS[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}
+    await up('thumb',await snapBlob(2.4,XF,YP,PW,PH,{who:RC[0],dir:PL.RD[0],slot:RS[0]},.85));
+    for(let i=0;i<RC.length;i++){step(`產生印刷檔 ${i+1}/${RC.length}…`);const po={who:RC[i],dir:PL.RD[i],slot:RS[i],oid:o.id};let q=.9,b=await snapBlob(250/25.4,0,0,210,297,po,q);while(b.size>1.15e6&&q>.5){q-=.08;b=await snapBlob(250/25.4,0,0,210,297,po,q)}await up(i,b)}
     try{sessionStorage.setItem('brp-email',l)}catch(e){}
     if(pm==='linepay_online'){step('前往 LINE Pay…');const r=await api('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token})});location.href=r.paymentUrl;return}
     const r=await api('/api/manual-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,token:o.token,method:pm})});
