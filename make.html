@@ -557,21 +557,20 @@ const TPL={
  sxbday:{name:'壽星快樂',occ:'elder',frame:F('arch',14,66,62,94),
    draw(c){peach(c,16,38,6);bubble(c,56,38,40,12,'生日快樂！');heart(c,84,54,2.2,'#f3a1a6');spark(c,34,56,1.8)},
    over(c){cake(c,70,172,.55);heart(c,16,166,2.8,'#f3a1a6');txt(c,st.bless,36,174,5,900,SANS,CREAM,34)}},
- bdgift:{name:'禮物派對',occ:'baby',frame:F('round',14,64,62,94),
-   draw(c){confetti(c,21,4,26,82,30,26);txt(c,'生日禮物',45,48,10,900,SERIF,GOLD,60);gift(c,14,38,.8,'#7cc6b4');gift(c,77,40,.7,'#f3a1a6',WOOL)},
+ bdgift:{name:'寶貝生日快樂',occ:'baby',frame:F('round',14,64,62,94),
+   draw(c){confetti(c,21,4,26,82,30,26);txt(c,'寶貝生日快樂',45,48,8.6,900,SANS,GOLD,50);gift(c,14,38,.8,'#7cc6b4');gift(c,77,40,.7,'#f3a1a6',WOOL)},
    over(c){gift(c,74,168,.9,'#f6c86b','#e23b3b');txt(c,st.bless,38,174,5,900,SANS,CREAM,40)}},
- bdhat:{name:'派對時間',occ:'baby',frame:F('arch',14,66,62,94),
-   draw(c){partyHat(c,20,42,1,'#7cc6b4');partyHat(c,72,40,.9,'#f3a1a6');txt(c,'派對時間',46,52,9.5,900,SERIF,GOLD,44);confetti(c,33,30,26,30,16,10)},
+ bdhat:{name:'For My Love',occ:'baby',frame:F('arch',14,66,62,94),
+   draw(c){partyHat(c,20,42,1,'#7cc6b4');partyHat(c,72,40,.9,'#f3a1a6');txt(c,'for my love',46,51,10,400,SCRIPT,GOLD,46);heart(c,46,60,2.2,'#f3a1a6');confetti(c,33,30,26,30,16,10)},
    over(c){confetti(c,5,6,160,24,16,10);confetti(c,8,64,160,24,16,10);txt(c,st.bless,45,174,5,900,SANS,CREAM,40)}},
- bdcupcake:{name:'甜甜生日',occ:'baby',frame:F('round',14,62,62,98),
-   draw(c){cupcake(c,18,46,.75);txt(c,'甜甜生日',56,40,9.5,900,SERIF,GOLD,52);txt(c,'Happy Birthday',56,52,5,400,SCRIPT,CREAM,52)},
+ bdcupcake:{name:'今天是我生日',occ:'baby',frame:F('round',14,62,62,98),
+   draw(c){cupcake(c,18,46,.75);txt(c,'今天是',56,38,8.2,900,SANS,GOLD,52);txt(c,'我生日',56,50,10.5,900,SANS,GOLD,52)},
    over(c){star(c,78,166,2.4);star(c,70,172,1.6,'#f3a1a6');txt(c,st.bless,40,174,5,900,SANS,CREAM,44)}},
  bdrainbow:{name:'彩虹寶貝',occ:'baby',frame:F('round',14,48,62,96),
    draw(c){rainbow(c,45,108,40);[[8,108],[82,108]].forEach(([x,y])=>{circ(c,x,y,4.6,WOOL);circ(c,x+5,y+.8,3.6,WOOL);circ(c,x-5,y+1,3.2,WOOL)})},
-   over(c){rainbowHat(c,70,50,1.15,.32);c.fillStyle=CREAM;c.beginPath();c.roundRect(9,148,72,18,9);c.fill();
-     const col=['#e9707f','#f0a43c','#e6c229','#3fae9f','#6f8fd8','#a77bd0'],t='Happy Birthday';c.save();c.font='400 8.6px '+SCRIPT;c.textBaseline='middle';
-     const w=c.measureText(t).width,k=Math.min(1,66/w);c.translate(45-w*k/2,157.4);c.scale(k,k);let x=0,j=0;
-     for(const ch of t){c.fillStyle=col[j%col.length];c.fillText(ch,x,0);x+=c.measureText(ch).width;if(ch!==' ')j++}c.restore();
+   over(c){rainbowHat(c,70,50,1.15,.32);c.save();c.font='400 11px '+SCRIPT;c.textAlign='center';c.textBaseline='middle';const t='Happy Birthday',w=Math.min(c.measureText(t).width,74);
+     const g=c.createLinearGradient(45-w/2,0,45+w/2,0);['#f3a1a6','#f6c86b','#ffe27a','#7cd3c0','#8fb1ee','#c59be6'].forEach((col,i,a)=>g.addColorStop(i/(a.length-1),col));
+     c.fillStyle=g;c.fillText(t,45,157,74);c.restore();
      txt(c,st.bless,45,175,4.8,900,SANS,CREAM,40)}},
  bdstar:{name:'閃亮寶貝',occ:'baby',frame:F('circle',15,68,60,60),
    draw(c){moon(c,18,38,6);[[34,30,2],[60,34,2.6],[80,30,1.8],[72,50,1.6],[10,56,1.4]].forEach(([x,y,r],i)=>star(c,x,y,r,i%2?'#ffd25a':CREAM));txt(c,'閃亮寶貝',48,50,9,900,SERIF,GOLD,48)},
