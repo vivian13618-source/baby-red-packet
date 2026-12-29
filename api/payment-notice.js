@@ -25,15 +25,20 @@ async function handler(request) {
   if (['paid', 'sent'].includes(order.status)) return fail('這筆訂單已經確認收款了，列印碼會寄到你的 Email', 409);
   if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單還沒完成下單，請回到製作頁重新送出', 409);
 
-  let note;
-  if (byToken) note = clean(b.note, 60);
-  else {
-    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(b.paidAt || ''));
-    if (!m) return fail('請填寫付款時間');
-    const extra = clean(b.note, 40);
-    note = `付款時間 ${+m[2]}/${+m[3]} ${m[4]}:${m[5]}${extra ? '・' + extra : ''}`;
-  }
+  // structured pay time (Taiwan local 'YYYY-MM-DDTHH:mm') and the last 3 digits of the paying phone, used to check payments
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(b.paidAt || ''));
+  const txn = String(b.txn || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 30);
+  if (!byToken && !m) return fail('請填寫付款時間');
+  if (txn && txn.length < 6) return fail('交易編號太短，請確認後再填，或先空白');
+  const phone3 = String(b.phone3 || '').trim();
+  if (phone3 && !/^\d{3}$/.test(phone3)) return fail('手機末 3 碼請填 3 個數字');
+  if (!phone3 && order.payMethod === 'linepay_qr' && m) return fail('請填寫付款 LINE 帳號的手機末 3 碼');
+  const extra = clean(b.note, byToken ? 60 : 40);
+  let note = m ? `付款時間 ${+m[2]}/${+m[3]} ${m[4]}:${m[5]}${phone3 ? '・手機末 3 碼 ' + phone3 : ''}${txn ? '・交易編號 ' + txn : ''}${extra ? '・' + extra : ''}` : extra;
   if (!note) return fail('請填寫付款資訊，方便我們對帳');
+  if (m) order.payTime = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 8, +m[5])).toISOString();
+  if (txn) order.payTxn = txn;
+  if (phone3) order.payPhone3 = phone3;
   // optional screenshot of the LINE Pay success screen (JPEG, resized in the browser)
   if (b.shot) {
     const bytes = Buffer.from(String(b.shot).replace(/^data:image\/jpeg;base64,/, ''), 'base64');

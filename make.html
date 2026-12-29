@@ -241,8 +241,14 @@ h2.pt{font-size:2em;margin:.67em 0}
         <dl class="bank"><dt>銀行</dt><dd id="bName"></dd><dt>帳號</dt><dd><span id="bAcct"></span> <button class="btn ghost small" id="copyAcct" type="button">複製</button></dd><dt>戶名</dt><dd id="bHolder"></dd></dl>
       </div>
     </div>
-    <label class="f" for="mNote" id="mNoteLabel">付款完成後，填寫對帳資訊</label>
-    <input id="mNote" type="text" maxlength="60" autocomplete="off">
+    <div id="mLp" hidden>
+      <label class="f" for="mWhen">付款完成後，填寫付款時間</label>
+      <input id="mWhen" type="datetime-local">
+      <label class="f" for="mPhone">付款手機末三碼</label>
+      <input id="mPhone" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例如：678">
+    </div>
+    <div id="mBk"><label class="f" for="mNote" id="mNoteLabel">付款完成後，填寫對帳資訊</label>
+    <input id="mNote" type="text" maxlength="60" autocomplete="off"></div>
     <button class="btn pay" id="mSent" style="margin-top:12px">我已付款</button>
     <p class="err" id="mErr" role="alert"></p>
     <p class="meta">回報付款後，通常 15 分鐘內會把 ibon 列印碼寄到你的 Email。還沒付款的話，可以先保留這個頁面。</p>
@@ -662,12 +668,15 @@ function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('ma
   if(r.method==='linepay_qr'){$('mQrImg').src=r.qr||'/linepay-qr.png';}
   if(r.method==='bank'&&r.bank){$('bName').textContent=[r.bank.name,r.bank.code&&'（'+r.bank.code+'）'].filter(Boolean).join(' ');$('bAcct').textContent=r.bank.account;$('bHolder').textContent=r.bank.holder}
   $('mNoteLabel').textContent=NOTE[r.method][0];$('mNote').placeholder=NOTE[r.method][1];
+  const lp=r.method==='linepay_qr';$('mLp').hidden=!lp;$('mBk').hidden=lp;if(lp&&!$('mWhen').value){const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$('mWhen').value=d.toISOString().slice(0,16)}
   try{localStorage.setItem('brp-pending',JSON.stringify(r))}catch(e){}}
 $('mRestart').addEventListener('click',()=>{try{localStorage.removeItem('brp-pending')}catch(e){}$('manual').hidden=true;$('editor').hidden=false;req()});
 $('copyAcct').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bAcct').textContent);toast('已複製帳號')}catch(e){toast('請長按帳號複製')}});
-$('mSent').addEventListener('click',async()=>{const note=$('mNote').value.trim();if(!note){$('mErr').textContent='請填寫對帳資訊，方便我們確認你的付款。';return}
+$('mSent').addEventListener('click',async()=>{const lp=cur.method==='linepay_qr',note=lp?'':$('mNote').value.trim(),when=lp?$('mWhen').value:'',phone3=lp?$('mPhone').value.trim():'';
+  if(lp?!when:!note){$('mErr').textContent=lp?'請填寫付款時間，方便我們確認你的付款。':'請填寫對帳資訊，方便我們確認你的付款。';return}
+  if(lp&&!/^\d{3}$/.test(phone3)){$('mErr').textContent='請填寫手機號碼末 3 碼（3 個數字）。';return}
   $('mSent').disabled=true;$('mErr').textContent='';
-  try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note})});
+  try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note,paidAt:when||undefined,phone3:phone3||undefined})});
     window.bhTrack&&bhTrack('order_paid_report',{id:cur.id,amount:cur.amount});
     try{localStorage.removeItem('brp-pending')}catch(e){}
     $('manual').hidden=true;$('done').hidden=false;$('doneTitle').textContent='收到你的付款通知，謝謝！';$('doneId').textContent=cur.id;
