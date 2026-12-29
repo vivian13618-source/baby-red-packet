@@ -46,7 +46,7 @@ async function confirmPaid(id) {
     }
   }
   o = await loadOrder(id);
-  if (o.ibonCode && o.codeMailAt) return notifyOwner(`✅ ${id} 完成：列印碼 ${o.ibonCode} 已寄到客人的 Email`);
+  if (o.ibonCode && o.codeMailAt) return notifyOwner(`✅ ${o.cname || id} 完成，列印碼 ${o.ibonCode} 已寄出`);
   if (o.ibonCode) return notifyOwner(`⚠️ ${id} 拿到列印碼 ${o.ibonCode}，但寄信給客人失敗，請到後台用「複製訊息」手動傳`);
   if (o.ibonError) return notifyOwner(`⚠️ ${id} 上傳 ibon 失敗：${o.ibonError}\n請到後台處理`);
   return notifyOwner(`⏳ ${id} 已確認收款並寄給 ibon，還沒收到 ibon 回信。打開後台會自動再檢查`);
@@ -76,14 +76,14 @@ async function handler(request) {
     const o = await loadOrder(id);
     if (!o) { await reply(token, rt, [`找不到訂單 ${id}`]); continue; }
     if (!OPEN.includes(o.status)) { await reply(token, rt, [`${id} 已經處理過了，不用再按（${o.ibonCode ? '列印碼 ' + o.ibonCode : '狀態：' + o.status}）`]); continue; }
-    if (act === 'ask') { await reply(token, rt, [askBox(`確定 ${id} 的 NT$${o.amount} 已經入帳了嗎？確認後會上傳 ibon，並把列印碼寄給 ${o.email}`, `yes:${id}`, '確定已收款')]); continue; }
-    if (act === 'askno') { await reply(token, rt, [askBox(`確定 ${id} 沒有收到 NT$${o.amount}？訂單會退回「等客人付款」`, `no:${id}`, '確定沒收到')]); continue; }
+    if (act === 'ask') { await reply(token, rt, [askBox(`確定 NT$${o.amount} 已入帳？確認後會寄列印碼給客人`, `yes:${id}`, '確定已收款')]); continue; }
+    if (act === 'askno') { await reply(token, rt, [askBox(`確定沒收到 NT$${o.amount}？訂單會退回等付款`, `no:${id}`, '確定沒收到')]); continue; }
     if (act === 'no') {
       o.status = 'awaiting_payment'; o.payNote = (o.payNote || '') + '（查無入帳）'; await saveOrder(o);
-      await reply(token, rt, [`好，${id} 已退回「等客人付款」。需要的話可以回信跟客人確認`]); continue;
+      await reply(token, rt, [`已退回等付款`]); continue;
     }
     if (act === 'yes') {
-      await reply(token, rt, [`收到！${id} 已確認收款，正在上傳 ibon，拿到列印碼會再通知你（約 1–2 分鐘）`]);
+      await reply(token, rt, [`已確認收款，正在上傳 ibon（約 1–2 分鐘）`]);
       jobs.push(confirmPaid(id).catch((e) => notifyOwner(`⚠️ ${id} 處理時發生錯誤：${(e && e.message) || e}，請到後台查看`)));
     }
   }

@@ -25,7 +25,7 @@ async function handler(request) {
   if (['paid', 'sent'].includes(order.status)) return fail('這筆訂單已經確認收款了，列印碼會寄到你的 Email', 409);
   if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單還沒完成下單，請回到製作頁重新送出', 409);
 
-  // structured pay time (Taiwan local 'YYYY-MM-DDTHH:mm') and the LINE Pay transaction number, used for reconciliation
+  // structured pay time (Taiwan local 'YYYY-MM-DDTHH:mm') and the last 3 digits of the paying phone, used to check payments
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(b.paidAt || ''));
   const txn = String(b.txn || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 30);
   if (!byToken && !m) return fail('請填寫付款時間');
@@ -50,7 +50,7 @@ async function handler(request) {
   order.payNote = note;
   order.reportedAt = new Date().toISOString();
   if (!order.receivedMailAt) { const m = await sendMail(mails.received(order)); if (m.ok) order.receivedMailAt = new Date().toISOString(); }
-  await notifyOwner(notes.reported(order, originOf(request)), [payButtons(order, originOf(request))]);
+  await notifyOwner(notes.reported(order), [payButtons(order, originOf(request))], { only: true });
   await saveOrder(order);
   return json({ ok: true, email: maskEmail(order.email) });
 }
