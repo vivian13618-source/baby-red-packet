@@ -40,6 +40,9 @@ header .sp{flex:1}header .pill{font:700 12px "Noto Sans TC";background:rgba(255,
 details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;color:var(--mute)}details.man .row{margin-top:8px}details.man .btn{min-height:38px;padding:8px 14px;font-size:14px}
 .b-wait{background:#ece8ff;color:#3c2f80}.b-err{background:#fff3c4;color:#6b4e00}
 .bl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff6e8}.bl i{width:24px;height:34px;border-radius:3px;background:#e0ad4a;position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}.bl i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9e1b22}.bl b{font:900 20px/1 "Noto Serif TC",serif;display:block;color:#fff6e8}.bl small{font:400 11px/1 "Noto Sans TC",system-ui,sans-serif;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em;color:#fff6e8}@media (max-width:480px){.bl small{display:none}.bl b{font-size:18px}}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.dc span{font-size:13px;color:var(--mute);font-weight:700}.dc b{font:900 24px/1.2 "Noto Serif TC",serif}.dc small{font-size:13px;color:var(--mute)}.dc.low b{color:#9e1b22}.dc .btn{min-height:40px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -52,11 +55,17 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
   </section>
   <section id="app" hidden>
     <h1>訂單</h1>
-    <p class="meta">客人回報付款後，到 LINE Pay 商家 App 核對入帳，再按「確認已收款」。系統會把印刷檔寄給 ibon，拿到列印碼後自動寄給客人。列印碼寄出 30 天後，記得刪除照片檔。</p>
+    <p class="meta">客人回報付款後，到 LINE Pay 商家 App 核對入帳，再按「確認已收款」（也可以直接在 LINE 通知按「確認已收款」）。系統會把印刷檔寄給 ibon，拿到列印碼後自動寄給客人。列印碼寄出 30 天後，記得刪除照片檔。</p>
     <p class="warn" id="mailWarn" hidden>⚠️ 寄信功能還沒設定（SMTP_USER／SMTP_PASS），客人收不到通知，ibon 也無法自動上傳。</p>
     <div class="tabs" id="tabs"><button data-t="unpaid">未付款<b id="nUnpaid" class="g"></b></button><button data-t="todo" class="on">待處理<b id="nTodo"></b></button><button data-t="wait">等 ibon 回信<b id="nWait"></b></button><button data-t="done">已完成</button><button data-t="all">全部</button></div>
     <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、Email" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 未付款也顯示填到一半的草稿</label></div>
     <p class="stats" id="stats"></p>
+    <section class="dash" id="dash" hidden aria-label="去背額度">
+      <div class="dc"><span>去背額度（估計剩餘）</span><b id="dLeft">尚未設定</b><small id="dLeftSub">到 Replicate 看目前餘額，填在右邊</small></div>
+      <div class="dc"><span>本月去背</span><b id="dMonth">—</b><small id="dMonthSub"></small></div>
+      <div class="dc"><span>前兩個月</span><b id="dPrev" style="font-size:17px">—</b><small>每次約 US$0.002</small></div>
+      <form class="dc" id="dForm"><span>更新目前餘額（美金）</span><div class="row"><input type="text" inputmode="decimal" id="dUsd" placeholder="例如 9.85" style="width:110px"><button class="btn ghost">儲存</button></div><small><a href="https://replicate.com/account/billing" target="_blank" rel="noopener">打開 Replicate 帳單頁</a></small></form>
+    </section>
     <div id="list"></div>
   </section>
 </main>
@@ -99,7 +108,7 @@ async function img(id,i){const k=id+'/'+i;if(!fileUrl[k]){const r=await api(`/ap
 
 async function load(){
   const r=await api('/api/admin?action=list'+($('showAll').checked?'&all=1':''));orders=await r.json();
-  $('login').hidden=true;$('app').hidden=false;render();
+  $('login').hidden=true;$('app').hidden=false;render();loadUsage();
   $('logout').hidden=false;
   api('/api/admin?action=status').then(r=>r.json()).then(s=>{$('mailWarn').hidden=!!s.mail;IBON=!!s.ibon;
     $('pMail').hidden=$('pIbon').hidden=false;$('pMail').textContent=s.mail?'寄信 ✓':'寄信未設定';$('pMail').classList.toggle('bad',!s.mail);
@@ -185,6 +194,17 @@ $('list').addEventListener('click',async e=>{
     if(b.dataset.a==='del'){if(!window.confirm(`確定刪除 ${o.id} 的照片與印刷檔？刪除後無法再下載。`))return;await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete-files',id:o.id})});toast('已刪除');load()}
   }catch(err){toast(err.message);b.disabled=false}
 });
+
+/* ---------- background-removal balance (estimated from usage) ---------- */
+function usageUI(u){$('dash').hidden=false;const f=n=>'US$'+Number(n).toFixed(2);
+  const m=u.perMonth[0]||{runs:0,usd:0};$('dMonth').textContent=m.runs+' 次';$('dMonthSub').textContent='約 '+f(m.usd);
+  $('dPrev').textContent=u.perMonth.slice(1).map(x=>x.month.slice(5)+' 月 '+x.runs+' 次').join('・')||'—';
+  const c=$('dLeft').parentElement;
+  if(u.est){$('dLeft').textContent=f(u.est.left);$('dLeftSub').textContent=`約還能去背 ${u.est.runsLeft} 次・${fmt(u.balance.at)} 設定 ${f(u.balance.usd)} 後用了 ${u.est.runsSince} 次`;c.classList.toggle('low',u.est.left<1)}
+  else{$('dLeft').textContent='尚未設定';$('dLeftSub').textContent='到 Replicate 看目前餘額，填在右邊';c.classList.remove('low')}}
+function loadUsage(){api('/api/admin?action=usage').then(r=>r.json()).then(usageUI).catch(()=>{})}
+$('dForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('dUsd').value.trim();if(!/^\d+(\.\d{1,2})?$/.test(v)){toast('請輸入金額，例如 9.85');return}
+  try{const u=await (await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'set-balance',usd:+v})})).json();usageUI(u);$('dUsd').value='';toast('已更新去背餘額')}catch(err){toast(err.message)}});
 if(key)load().catch(()=>logout());
 }
 </script>

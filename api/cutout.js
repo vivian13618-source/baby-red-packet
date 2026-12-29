@@ -2,6 +2,7 @@
 // Used for the paid "寶寶去背" add-on preview; the charge is added to the order when it is placed.
 import { fail } from '../lib/shared.js';
 import { cutoutReady, removeBackground } from '../lib/cutout.js';
+import { logCutout } from '../lib/usage.js';
 
 const hits = new Map(); // light per-IP limit per instance: 12 per hour
 function limited(ip) {
@@ -21,9 +22,11 @@ async function handler(request) {
   if (!buf.length || buf.length > 4.3 * 1048576) return fail('照片太大了，請換一張');
   try {
     const png = await removeBackground(buf, type);
+    await logCutout(removeBackground.lastSec, true);
     return new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('cutout', e && e.message);
+    if (removeBackground.failedRun) await logCutout(removeBackground.lastSec, false); // a run that started is billed
     return fail((e && e.message) || '去背失敗，請再試一次', 502);
   }
 }

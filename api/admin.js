@@ -8,6 +8,7 @@ import { ibonReady } from '../lib/ibon.js';
 import { autoFulfil } from '../lib/fulfil.js';
 import { adminGate, readLog, todayTW, yesterdayTW } from '../lib/security.js';
 import { ibonMailReady, checkIbonReplies, lookupCode } from '../lib/ibonmail.js';
+import { usageSummary, setBalance } from '../lib/usage.js';
 
 async function handler(request) {
   const denied = await adminGate(request);
@@ -21,6 +22,7 @@ async function handler(request) {
   if (request.method === 'GET' && q.get('action') === 'security') {
     return json({ today: await readLog(todayTW()), yesterday: await readLog(yesterdayTW()) });
   }
+  if (request.method === 'GET' && q.get('action') === 'usage') return json(await usageSummary());
   if (request.method === 'GET' && q.get('action') === 'list') {
     const paid = q.get('all') === '1';
     const orders = (await listOrders()).filter((o) => paid || o.status !== 'draft');
@@ -35,6 +37,11 @@ async function handler(request) {
   }
   if (request.method === 'POST') {
     let b; try { b = await request.json(); } catch { return fail('資料格式錯誤'); }
+    if (b.action === 'set-balance') {
+      const usd = Number(b.usd);
+      if (!(usd >= 0 && usd < 10000)) return fail('請輸入 0 以上的金額');
+      await setBalance(usd); return json(await usageSummary());
+    }
     const order = await loadOrder(b.id);
     if (!order) return fail('找不到訂單', 404);
     if (b.action === 'code') {
