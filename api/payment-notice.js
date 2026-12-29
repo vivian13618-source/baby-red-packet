@@ -3,7 +3,7 @@
 //   From /paid.html (no token): { id, email, paidAt: 'YYYY-MM-DDTHH:mm', note } — email must match the order
 import { json, fail, loadOrder, saveOrder, clean, validId, savePage } from '../lib/shared.js';
 import { sendMail, mails } from '../lib/mail.js';
-import { notifyOwner, notes } from '../lib/notify.js';
+import { notifyOwner, notes, payButtons } from '../lib/notify.js';
 import { originOf } from '../lib/shared.js';
 import { logEvent, ipOf } from '../lib/security.js';
 
@@ -46,7 +46,7 @@ async function handler(request) {
   order.payNote = note;
   order.reportedAt = new Date().toISOString();
   if (!order.receivedMailAt) { const m = await sendMail(mails.received(order)); if (m.ok) order.receivedMailAt = new Date().toISOString(); }
-  await notifyOwner(notes.reported(order, originOf(request)));
+  await notifyOwner(notes.reported(order, originOf(request)), [payButtons(order, originOf(request))]);
   await saveOrder(order);
   return json({ ok: true, email: maskEmail(order.email) });
 }
