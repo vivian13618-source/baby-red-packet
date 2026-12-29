@@ -1,7 +1,7 @@
-// Routing middleware: the test site (www.babyhongbao-uat.com) asks for a password before anything loads.
+// Routing middleware: the test site (www-uat.babyhongbao.com) asks for a password before anything loads.
 // Production hosts pass straight through. If STAGING_PASSWORD is not set, the test site stays closed.
 export const config = { matcher: '/:path*' };
-const UAT = 'www.babyhongbao-uat.com';
+const UAT = 'www-uat.babyhongbao.com';
 const pass = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
 function same(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 export default function middleware(request) {

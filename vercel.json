@@ -45,7 +45,7 @@
       "has": [
         {
           "type": "host",
-          "value": "www.babyhongbao-uat.com"
+          "value": "www-uat.babyhongbao.com"
         }
       ],
       "headers": [
