@@ -122,7 +122,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .rotv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h2.pt{font-size:2em;margin:.67em 0}
-.chip .dirt{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:999px;padding:1px 7px;margin-right:5px;background:rgba(158,27,34,.12);color:inherit;cursor:pointer}.chip.on .dirt{background:rgba(255,255,255,.25)}#dirSeg{flex:0 0 auto}</style>
+.dirg{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin-top:12px}.dirg .meta{margin:0 0 4px}.dirg .chips:empty{display:none}</style>
 <script src="/track.js"></script>
 </head>
 <body>
@@ -193,16 +193,22 @@ h2.pt{font-size:2em;margin:.67em 0}
 
       <div class="step">
         <h2><i>4</i>要送給誰？</h2>
-        <p class="meta" id="dirHint">都是選填。每位各印一張，每一張都可以選寫 To（送給誰）或 From（誰送的），同一組可以混搭，點名字前面的 To／From 就能切換。有填寶寶名字的話，會寫成「To: 滿滿的阿公」「From: 滿滿的乾媽」；直接寫寶寶的名字就是「From: 滿滿」。</p>
+        <p class="meta">都是選填，最多 6 位，每位各印一張。「送給誰」和「誰送的」可以混著填。</p>
         <label class="f" for="bname">寶寶名字（選填）</label>
         <input id="bname" type="text" maxlength="6" placeholder="例如：滿滿" autocomplete="off">
-        <label class="f" id="rlabel">收件人或署名（選填，最多 6 位）</label>
-        <div class="chips" id="rcp"></div>
-        <div class="row" style="margin-top:10px">
-          <div class="seg" id="dirSeg" role="group" aria-label="新加入的這位要寫 To 還是 From"><button type="button" data-dir="to" class="on">To</button><button type="button" data-dir="from">From</button></div>
-          <input id="rnew" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 120px" autocomplete="off">
-          <button class="btn ghost" id="radd">加入</button>
+        <div class="dirg">
+          <label class="f" for="rnewTo">送給誰（To）</label>
+          <p class="meta">寶寶送給長輩，或寫給寶寶自己：會印「To: 滿滿的阿公」，直接寫寶寶的名字就是「To: 滿滿」。</p>
+          <div class="chips" id="rcpTo"></div>
+          <div class="row" style="margin-top:8px"><input id="rnewTo" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 160px" autocomplete="off"><button class="btn ghost" id="raddTo" data-dir="to">加入</button></div>
         </div>
+        <div class="dirg">
+          <label class="f" for="rnewFrom">誰送的（From）</label>
+          <p class="meta">親友送給寶寶的紅包：會印「From: 滿滿的乾媽」。</p>
+          <div class="chips" id="rcpFrom"></div>
+          <div class="row" style="margin-top:8px"><input id="rnewFrom" type="text" maxlength="6" placeholder="例如：乾媽、舅舅" style="flex:1 1 160px" autocomplete="off"><button class="btn ghost" id="raddFrom" data-dir="from">加入</button></div>
+        </div>
+        <p class="meta" id="rcpNone"></p>
         <div id="pickRow"><label class="f" id="pickLabel"></label><div class="pick" id="pick"></div></div>
         <label class="f">祝福語</label>
         <div class="chips bchips" id="bchips"></div>
@@ -289,7 +295,7 @@ const SANS='"Noto Sans TC",sans-serif',SERIF='"Noto Serif TC",serif',SCRIPT='Pac
 const RED='#9e1b22',GOLD='#f4b740',CREAM='#fbe3b5',WOOL='#fff6e6';
 const BLESS_NY=['新年快樂','平安長大','健康快樂','大吉大利','恭喜發財'],BLESS_BD=['生日快樂','平安長大','健康快樂','福壽安康','長命百歲','壽比南山'];let BLESS=BLESS_NY;
 const $=id=>document.getElementById(id);
-const st={occ:'ny',slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,frameOn:false,feather:.45,dragMode:'move',dir:'to',name:'',rcp:['爺爺','奶奶'],dirs:['to','to'],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
+const st={occ:'ny',slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,frameOn:false,feather:.45,dragMode:'move',name:'',rcp:['爺爺','奶奶'],dirs:['to','to'],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
 // A "slot" (款) = one front + one back + its own photo position. Up to 6 slots; each recipient uses one slot.
 const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1,rot:0},MAXSLOT=6;let OVT=null,OVB=null;
 Object.defineProperty(st,'tpl',{get(){return OVT||st.slots[st.cs].f}});
@@ -752,18 +758,22 @@ document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{c
 /* recipients + blessings */
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function chips(){
-  $('rcp').innerHTML=st.rcp.map((r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0"><button type="button" class="dirt" data-dir-i="${i}" aria-label="切換成 ${st.dirs[i]==='from'?'To':'From'}">${st.dirs[i]==='from'?'From':'To'}</button>${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`).join('')+(st.rcp.length?'':'<span class="meta">還沒有收件人：每一款各印一張沒有 To 的紅包袋</span>');
+  const chip=(r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`;
+  const idx=d=>st.rcp.map((r,i)=>i).filter(i=>(st.dirs[i]==='from'?'from':'to')===d);
+  $('rcpTo').innerHTML=idx('to').map(i=>chip(st.rcp[i],i)).join('');$('rcpFrom').innerHTML=idx('from').map(i=>chip(st.rcp[i],i)).join('');
+  $('rcpNone').textContent=st.rcp.length?'':'兩邊都沒填的話，每一款各印一張沒有 To／From 的紅包袋。';
   $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless&&!st.custom?' on':''}">${b}</button>`).join('');
-  $('radd').disabled=st.rcp.length>=6;
+  $('raddTo').disabled=$('raddFrom').disabled=st.rcp.length>=6;
   $('pickRow').hidden=st.slots.length<2||!st.rcp.length;$('pickLabel').textContent=`「${st.rcp[st.cur]||''}」這張用的款式`;
   try{priceUI()}catch(_){}
   pagesLine();
   $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rs[st.cur]=+b.dataset.s;st.cs=st.rs[st.cur];syncUI();clamp();chips();setView('front');req()});
 chips();
-$('rcp').addEventListener('click',e=>{const t=e.target.closest('[data-dir-i]');if(t){const i=+t.dataset.dirI;st.dirs[i]=st.dirs[i]==='from'?'to':'from';st.cur=i;st.cs=st.rs[i];syncUI();chips();setView('front');req();return}const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.dirs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}});
-function addR(){const v=$('rnew').value.trim();if(!v||st.rcp.length>=6)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.dirs.push(st.dir);st.cur=st.rcp.length-1;$('rnew').value='';chips();fonts()}
-$('radd').addEventListener('click',addR);$('rnew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addR()}});
+const onChips=e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.dirs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}};
+$('rcpTo').addEventListener('click',onChips);$('rcpFrom').addEventListener('click',onChips);
+function addR(dir){const inp=$(dir==='from'?'rnewFrom':'rnewTo'),v=inp.value.trim();if(!v||st.rcp.length>=6)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.dirs.push(dir);st.cur=st.rcp.length-1;inp.value='';chips();fonts();setView('front');req()}
+['To','From'].forEach(k=>{const d=k.toLowerCase();$('radd'+k).addEventListener('click',()=>addR(d));$('rnew'+k).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addR(d)}})});
 $('bchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.bless=st.pick=b.textContent;st.custom='';$('bcustom').value='';$('bcount').textContent='0/4';chips();fonts()}});
 // custom blessing: at most 4 characters (the vertical blessing on most templates fits 4)
 function onBless(e){if(e.isComposing)return;const v=Array.from(e.target.value.replace(/\s/g,'')).slice(0,4).join('');if(v!==e.target.value)e.target.value=v;
@@ -789,10 +799,6 @@ $('zoom').addEventListener('input',e=>{st.zoom=+e.target.value;clamp();req()});
 $('psize').addEventListener('input',e=>{st.ps=+e.target.value;clamp();req()});
 $('feather').addEventListener('input',e=>{st.feather=+e.target.value;req()});
 $('frameSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.frameOn=b.dataset.f==='1';document.querySelectorAll('#frameSeg button').forEach(x=>x.classList.toggle('on',x===b));$('featherRow').hidden=st.frameOn;setView('front');req()});
-const DIR={to:{ph:'例如：帥阿公、水姨姨'},from:{ph:'例如：乾媽、滿滿'}};
-function showDir(d){st.dir=d==='from'?'from':'to';$('rnew').placeholder=DIR[st.dir].ph;document.querySelectorAll('#dirSeg button').forEach(x=>x.classList.toggle('on',x.dataset.dir===st.dir))}
-function setDir(d){showDir(d)}
-$('dirSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDir(b.dataset.dir)});showDir('to');
 $('dragSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.dragMode=b.dataset.d;document.querySelectorAll('#dragSeg button').forEach(x=>x.classList.toggle('on',x===b));setView('front');req()});
 // rotate 90° or mirror the current slot's photo (and its cut-out, so no new cut-out is needed)
 function xf(c,o){const r=o!=='f',d=document.createElement('canvas');d.width=r?c.height:c.width;d.height=r?c.width:c.height;const x=d.getContext('2d');
