@@ -251,8 +251,6 @@ h2.pt{font-size:2em;margin:.67em 0}
     <div id="mLp" hidden>
       <label class="f" for="mWhen">付款完成後，填寫付款時間</label>
       <input id="mWhen" type="datetime-local">
-      <label class="f" for="mTxn">LINE Pay 交易編號 <small>選填，填了確認更快。在 LINE 錢包的交易紀錄裡可以找到</small></label>
-      <input id="mTxn" type="text" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="例如：2026122812345678">
     </div>
     <div id="mBk"><label class="f" for="mNote" id="mNoteLabel">付款完成後，填寫對帳資訊</label>
     <input id="mNote" type="text" maxlength="60" autocomplete="off"></div>
@@ -750,10 +748,10 @@ function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('ma
   try{localStorage.setItem('brp-pending',JSON.stringify(r))}catch(e){}}
 $('mRestart').addEventListener('click',()=>{try{localStorage.removeItem('brp-pending')}catch(e){}$('manual').hidden=true;$('editor').hidden=false;req()});
 $('copyAcct').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bAcct').textContent);toast('已複製帳號')}catch(e){toast('請長按帳號複製')}});
-$('mSent').addEventListener('click',async()=>{const lp=cur.method==='linepay_qr',note=lp?'':$('mNote').value.trim(),when=lp?$('mWhen').value:'',txn=lp?$('mTxn').value.trim():'';
+$('mSent').addEventListener('click',async()=>{const lp=cur.method==='linepay_qr',note=lp?'':$('mNote').value.trim(),when=lp?$('mWhen').value:'';
   if(lp?!when:!note){$('mErr').textContent=lp?'請填寫付款時間，方便我們確認你的付款。':'請填寫對帳資訊，方便我們確認你的付款。';return}
   $('mSent').disabled=true;$('mErr').textContent='';
-  try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note,paidAt:when||undefined,txn:txn||undefined})});
+  try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note,paidAt:when||undefined})});
     window.bhTrack&&bhTrack('order_paid_report',{id:cur.id,amount:cur.amount});
     try{localStorage.removeItem('brp-pending')}catch(e){}
     $('manual').hidden=true;$('done').hidden=false;$('doneTitle').textContent='收到你的付款通知，謝謝！';$('doneId').textContent=cur.id;
