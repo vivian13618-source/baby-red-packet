@@ -122,7 +122,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .rotv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h2.pt{font-size:2em;margin:.67em 0}
-.dirg{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin-top:12px}.dirg .meta{margin:0 0 4px}.dirg .chips:empty{display:none}</style>
+.dirpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dirpick button{font:inherit;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-height:64px}.dirpick b{font-size:16px}.dirpick span{font-size:13px;opacity:.7}.dirpick em{font-style:normal;font-size:12px;font-weight:700;color:var(--red,#9e1b22)}.dirpick button[aria-selected=true]{border-color:var(--red,#9e1b22);background:#fff4f0;box-shadow:0 0 0 2px rgba(158,27,34,.12)}.dirg{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin-top:10px}.dirg .meta{margin:0 0 4px}.dirg .chips:empty{display:none}</style>
 <script src="/track.js"></script>
 </head>
 <body>
@@ -193,20 +193,22 @@ h2.pt{font-size:2em;margin:.67em 0}
 
       <div class="step">
         <h2><i>4</i>要送給誰？</h2>
-        <p class="meta">都是選填，最多 6 位，每位各印一張。「送給誰」和「誰送的」可以混著填。</p>
+        <p class="meta">都是選填，最多 6 位，每位各印一張。先選紅包上方要寫「送給誰」還是「誰送的」，再加名字，同一組會用同一種寫法。</p>
         <label class="f" for="bname">寶寶名字（選填）</label>
         <input id="bname" type="text" maxlength="6" placeholder="例如：滿滿" autocomplete="off">
-        <div class="dirg">
-          <label class="f" for="rnewTo">送給誰（To）</label>
-          <p class="meta">寶寶送給長輩，或寫給寶寶自己：會印「To: 滿滿的阿公」，直接寫寶寶的名字就是「To: 滿滿」。</p>
-          <div class="chips" id="rcpTo"></div>
-          <div class="row" style="margin-top:8px"><input id="rnewTo" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 160px" autocomplete="off"><button class="btn ghost" id="raddTo" data-dir="to">加入</button></div>
+        <div class="dirpick" role="tablist" aria-label="紅包上方要寫什麼">
+          <button type="button" role="tab" data-g="to" aria-selected="false"><b>送給誰</b><span>To: 滿滿的阿公</span><em id="cntTo"></em></button>
+          <button type="button" role="tab" data-g="from" aria-selected="false"><b>誰送的</b><span>From: 滿滿的乾媽</span><em id="cntFrom"></em></button>
         </div>
-        <div class="dirg">
-          <label class="f" for="rnewFrom">誰送的（From）</label>
-          <p class="meta">親友送給寶寶的紅包：會印「From: 滿滿的乾媽」。</p>
+        <div class="dirg" data-g="to" hidden>
+                    <p class="meta">送給長輩的紅包會印「To: 滿滿的阿公」；送給寶寶的，直接寫寶寶的名字就是「To: 滿滿」。</p>
+          <div class="chips" id="rcpTo"></div>
+          <div class="row" style="margin-top:8px"><input id="rnewTo" aria-label="送給誰" type="text" maxlength="6" placeholder="例如：帥阿公、水姨姨" style="flex:1 1 160px" autocomplete="off"><button class="btn ghost" id="raddTo" data-dir="to">加入</button></div>
+        </div>
+        <div class="dirg" data-g="from" hidden>
+                    <p class="meta">親友送給寶寶的紅包會印「From: 滿滿的乾媽」；寶寶自己送的，直接寫寶寶的名字就是「From: 滿滿」。</p>
           <div class="chips" id="rcpFrom"></div>
-          <div class="row" style="margin-top:8px"><input id="rnewFrom" type="text" maxlength="6" placeholder="例如：乾媽、舅舅" style="flex:1 1 160px" autocomplete="off"><button class="btn ghost" id="raddFrom" data-dir="from">加入</button></div>
+          <div class="row" style="margin-top:8px"><input id="rnewFrom" aria-label="誰送的" type="text" maxlength="6" placeholder="例如：乾媽、舅舅" style="flex:1 1 160px" autocomplete="off"><button class="btn ghost" id="raddFrom" data-dir="from">加入</button></div>
         </div>
         <p class="meta" id="rcpNone"></p>
         <div id="pickRow"><label class="f" id="pickLabel"></label><div class="pick" id="pick"></div></div>
@@ -761,6 +763,7 @@ function chips(){
   const chip=(r,i)=>`<span class="chip${i===st.cur?' on':''}" data-i="${i}" role="button" tabindex="0">${esc(r)}${st.slots.length>1?`<small style="opacity:.75;font-weight:400">・${slotLabel(st.rs[i])}</small>`:''}<button class="x" data-del="${i}" aria-label="移除 ${esc(r)}">×</button></span>`;
   const idx=d=>st.rcp.map((r,i)=>i).filter(i=>(st.dirs[i]==='from'?'from':'to')===d);
   $('rcpTo').innerHTML=idx('to').map(i=>chip(st.rcp[i],i)).join('');$('rcpFrom').innerHTML=idx('from').map(i=>chip(st.rcp[i],i)).join('');
+  {const nt=idx('to').length,nf=idx('from').length;$('cntTo').textContent=nt?`已加 ${nt} 位`:'';$('cntFrom').textContent=nf?`已加 ${nf} 位`:''}
   $('rcpNone').textContent=st.rcp.length?'':'兩邊都沒填的話，每一款各印一張沒有 To／From 的紅包袋。';
   $('bchips').innerHTML=BLESS.map(b=>`<button class="chip${b===st.bless&&!st.custom?' on':''}">${b}</button>`).join('');
   $('raddTo').disabled=$('raddFrom').disabled=st.rcp.length>=6;
@@ -770,6 +773,8 @@ function chips(){
   $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rs[st.cur]=+b.dataset.s;st.cs=st.rs[st.cur];syncUI();clamp();chips();setView('front');req()});
 chips();
+function showG(g){if(g==='from'&&st.rcp.join()==='爺爺,奶奶'){st.rcp=[];st.rs=[];st.cur=0}st.dirs=st.rcp.map(()=>g);chips();setView('front');req();document.querySelectorAll('.dirpick button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));document.querySelectorAll('.dirg').forEach(d=>d.hidden=d.dataset.g!==g);const i=$(g==='from'?'rnewFrom':'rnewTo');if(i)i.focus({preventScroll:true})}
+document.querySelector('.dirpick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showG(b.dataset.g)});
 const onChips=e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.dirs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}};
 $('rcpTo').addEventListener('click',onChips);$('rcpFrom').addEventListener('click',onChips);
 function addR(dir){const inp=$(dir==='from'?'rnewFrom':'rnewTo'),v=inp.value.trim();if(!v||st.rcp.length>=6)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.dirs.push(dir);st.cur=st.rcp.length-1;inp.value='';chips();fonts();setView('front');req()}
