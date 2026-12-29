@@ -40,6 +40,8 @@ header .sp{flex:1}header .pill{font:700 12px "Noto Sans TC";background:rgba(255,
 details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;color:var(--mute)}details.man .row{margin-top:8px}details.man .btn{min-height:38px;padding:8px 14px;font-size:14px}
 .b-wait{background:#ece8ff;color:#3c2f80}.b-err{background:#fff3c4;color:#6b4e00}
 .bl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff6e8}.bl i{width:24px;height:34px;border-radius:3px;background:#e0ad4a;position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}.bl i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9e1b22}.bl b{font:900 20px/1 "Noto Serif TC",serif;display:block;color:#fff6e8}.bl small{font:400 11px/1 "Noto Sans TC",system-ui,sans-serif;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em;color:#fff6e8}@media (max-width:480px){.bl small{display:none}.bl b{font-size:18px}}
+.recon{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:12px 0}.recon summary{cursor:pointer;font-weight:700}
+.rtab{overflow-x:auto;margin-top:10px}.rtab table{border-collapse:collapse;width:100%;font-size:14px}.rtab th,.rtab td{border-top:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.rtab input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -57,6 +59,11 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
     <div class="tabs" id="tabs"><button data-t="unpaid">未付款<b id="nUnpaid" class="g"></b></button><button data-t="todo" class="on">待處理<b id="nTodo"></b></button><button data-t="wait">等 ibon 回信<b id="nWait"></b></button><button data-t="done">已完成</button><button data-t="all">全部</button></div>
     <div class="row"><input type="text" id="q" placeholder="搜尋訂單編號、名字、Email" style="flex:1 1 260px"><button class="btn ghost" id="reload">重新整理</button><label class="meta"><input type="checkbox" id="showAll"> 未付款也顯示填到一半的草稿</label></div>
     <p class="stats" id="stats"></p>
+    <details class="recon" id="recon"><summary>LINE Pay 對帳：上傳交易明細，自動比對</summary>
+      <p class="meta">到 LINE Pay 商家後台匯出交易明細（Excel 或 CSV），選這個檔案，系統會用交易編號、金額和付款時間比對客人回報的訂單。只有交易編號相符的「確定」會預先勾選；一筆交易只能對一筆訂單，對不準的會留給你看。檔案只在這個瀏覽器裡讀取，不會上傳。</p>
+      <div class="row"><input type="file" id="rfile" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+      <div id="rout"></div>
+    </details>
     <div id="list"></div>
   </section>
 </main>
@@ -64,8 +71,8 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
 <script>
 {
 const $=id=>document.getElementById(id);
-const FRONT={yy:'羊羊得意',sy:'三羊開泰',jy:'吉羊如意',xq:'喜氣羊羊',xdy:'羊年行大運',orange:'橘子元寶',firework:'煙火',packets:'紅包金幣',flower:'紫色花花',heart:'愛心',gyfm:'羊羊福滿',ylyz:'羊來運轉',yyhy:'羊羊好運',ynjx:'羊年吉祥',mmgn:'咩咩過年',xcdj:'新春大吉',dlgg:'燈籠高掛',hkfg:'花開富貴',cyg:'財源滾滾',xyry:'祥雲如意'};
-const BACK={knot:'中國結',lantern:'雙燈籠',fu:'福到了',crackers:'鞭炮',ingot:'招財進寶',sheeps:'羊羊滿版',coins:'金幣雨',clouds:'祥雲',plum:'梅開五福',oranges:'大吉大利',fireworks:'煙火',hearts:'愛心',violets:'紫色花花',chun:'春',bigsheep:'大羊'};
+const FRONT={yy:'羊羊得意',sy:'三羊開泰',jy:'吉羊如意',xq:'喜氣羊羊',xdy:'羊年行大運',orange:'橘子元寶',firework:'煙火',packets:'紅包金幣',flower:'紫色花花',heart:'愛心',gyfm:'羊羊福滿',ylyz:'羊來運轉',yyhy:'羊羊好運',ynjx:'羊年吉祥',mmgn:'咩咩過年',xcdj:'新春大吉',dlgg:'燈籠高掛',hkfg:'花開富貴',cyg:'財源滾滾',xyry:'祥雲如意',fqyy:'福氣羊溢',mmfc:'咩咩發大財',ygpz:'羊光普照',jygs:'金羊賀歲',sspa:'歲歲平安',wsry:'萬事如意',cnhk:'春暖花開',xnkl:'新年快樂',ddlj:'大吉大利',fqmm:'福氣滿滿',bdcake:'生日快樂',bdone:'一歲啦',bdballoon:'氣球派對',bdcrown:'週歲快樂',sxpeach:'壽比南山',sxshou:'福壽安康',sxcrane:'松鶴延年',sxbday:'壽星快樂'};
+const BACK={knot:'中國結',lantern:'雙燈籠',fu:'福到了',crackers:'鞭炮',ingot:'招財進寶',sheeps:'羊羊滿版',coins:'金幣雨',clouds:'祥雲',plum:'梅開五福',oranges:'大吉大利',fireworks:'煙火',hearts:'愛心',violets:'紫色花花',chun:'春',bigsheep:'大羊',fuyang:'福羊',packets2:'紅包滿滿',knots2:'好事成雙',sunrise:'新年新希望',oranges2:'四季平安',blooms:'花開富貴',lanterns3:'新年好',sheepfam:'羊羊一家',caiyun:'財運亨通',huanxi:'歡喜過年',bkcake:'生日蛋糕',bkballoons:'彩色氣球',bkpeach:'壽桃',bkshou:'壽字'};
 const STATUS={draft:'未送出',pending_payment:'LINE Pay 付款中',awaiting_payment:'待付款',payment_reported:'客人已回報付款・待確認',paid:'已付款・待上傳 ibon',sent:'已提供列印碼'};
 const PAYM={linepay_online:'LINE Pay 線上',linepay_qr:'LINE Pay 掃碼',bank:'銀行轉帳'};
 let key='';try{key=sessionStorage.getItem('brp-admin')||''}catch(e){}
@@ -185,6 +192,73 @@ $('list').addEventListener('click',async e=>{
     if(b.dataset.a==='del'){if(!window.confirm(`確定刪除 ${o.id} 的照片與印刷檔？刪除後無法再下載。`))return;await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete-files',id:o.id})});toast('已刪除');load()}
   }catch(err){toast(err.message);b.disabled=false}
 });
+/* ---------- LINE Pay reconciliation: read the merchant export, match it to reported orders ---------- */
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('讀不到這個 Excel 檔，請改匯出 CSV 試試');
+  const n=dv.getUint16(e+10,true),files={};let p=dv.getUint32(e+16,true);
+  for(let i=0;i<n;i++){const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);files[new TextDecoder().decode(u.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
+  const get=async name=>{const f=files[name];if(!f)return null;const st=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u.subarray(st,st+f.cs);
+    if(f.m===0)return new TextDecoder().decode(d);return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+  return{get,names:Object.keys(files)}}
+async function xlsxRows(buf){const z=await unzip(buf),P=new DOMParser(),x=s=>P.parseFromString(s,'application/xml');
+  const ss=await z.get('xl/sharedStrings.xml'),strs=ss?[...x(ss).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const sn=z.names.includes('xl/worksheets/sheet1.xml')?'xl/worksheets/sheet1.xml':z.names.filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()[0];if(!sn)throw new Error('Excel 檔裡沒有工作表');
+  const rows=[];for(const r of x(await z.get(sn)).getElementsByTagName('row')){const row=[];
+    for(const c of r.getElementsByTagName('c')){const col=(c.getAttribute('r')||'').replace(/\d+/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
+      let val=v?v.textContent:'';if(t==='s')val=strs[+val]??'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(y=>y.textContent).join('');row[col>=0?col:row.length]=val}
+    rows.push(Array.from(row,y=>y??''))}return rows}
+function csvRows(t){t=t.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===','||ch==='\t'){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(c=>String(c).trim()))}
+async function readExport(file){const buf=await file.arrayBuffer(),u=new Uint8Array(buf);
+  if(u[0]===0x50&&u[1]===0x4b)return xlsxRows(buf);
+  let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('big5').decode(buf);return csvRows(t)}
+// Taiwan wall-clock time → Date
+function twTime(v){if(v===''||v==null)return null;const n=Number(v);if(!isNaN(n)&&n>20000&&n<80000)return new Date(Math.round((n-25569)*864e5)-8*3600e3);
+  const m=String(v).match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?\D+(\d{1,2}):(\d{2})(?::(\d{2}))?/);if(!m)return null;
+  let h=+m[4];if(/下午|PM/i.test(v)&&h<12)h+=12;if(/上午|AM/i.test(v)&&h===12)h=0;return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],h-8,+m[5],+(m[6]||0)))}
+function findCols(rows){for(let r=0;r<Math.min(rows.length,20);r++){const h=rows[r].map(x=>String(x).trim()),f=re=>h.findIndex(x=>re.test(x));
+    let amt=f(/(交易|付款|訂單|消費)金額/);if(amt<0)amt=h.findIndex(x=>/金額|amount/i.test(x)&&!/手續|退|折|撥款|實收|fee/i.test(x));
+    let time=f(/(交易|付款)(時間|日期)/);if(time<0)time=f(/時間|日期|date|time/i);
+    const id=f(/交易(編號|序號|號碼|ID)|transaction/i),st=f(/狀態|status/i);
+    if(amt>=0&&time>=0)return{head:r,amt,time,id,st,names:h}}return null}
+function parseTx(rows){const c=findCols(rows);if(!c)throw new Error('找不到「金額」和「時間」欄位。檔案的第一列是：'+(rows[0]||[]).slice(0,10).join('、'));
+  const tx=[];for(const r of rows.slice(c.head+1)){const amount=Number(String(r[c.amt]??'').replace(/[^\d.\-]/g,'')),at=twTime(r[c.time]),id=c.id>=0?String(r[c.id]??'').replace(/[^0-9A-Za-z]/g,''):'',st=c.st>=0?String(r[c.st]??''):'';
+    if(!at||!(amount>0)||/退款|取消|失敗|cancel|refund|fail/i.test(st))continue;tx.push({amount,at,id:id||('T'+at.getTime()+'-'+amount),realId:!!id,st})}
+  return{tx,cols:c}}
+// one transaction ↔ one order; anything ambiguous is left for a person
+function match(tx){const open=orders.filter(o=>!o.test&&['awaiting_payment','payment_reported'].includes(o.status)),used=new Set(orders.map(o=>o.payTxnId).filter(Boolean)),M=20*60e3;
+  const res=tx.map(t=>({t,o:null,lv:'none',why:''}));
+  res.forEach(r=>{const t=r.t;if(used.has(t.id)){r.lv='used';r.why='這筆交易已對過：'+orders.find(o=>o.payTxnId===t.id).id;return}
+    const byTxn=t.realId?open.filter(o=>o.payTxn&&o.payTxn.length>=6&&(t.id===o.payTxn||t.id.endsWith(o.payTxn))):[];
+    if(byTxn.length===1){const o=byTxn[0];if(Number(o.amount)===t.amount){r.o=o;r.lv='sure';r.why='交易編號相符'}else{r.o=o;r.lv='none';r.why=`交易編號相符，但金額不同（訂單 NT$${o.amount}）`}return}
+    const byTime=open.filter(o=>Number(o.amount)===t.amount&&(o.payTime?Math.abs(new Date(o.payTime)-t.at)<=M:(t.at>=new Date(o.createdAt)-M&&(!o.reportedAt||t.at<=new Date(o.reportedAt).getTime()+M))));
+    if(byTime.length===1){r.o=byTime[0];r.lv='likely';r.why=byTime[0].payTime?'金額相同，付款時間差 '+Math.round(Math.abs(new Date(byTime[0].payTime)-t.at)/6e4)+' 分鐘':'金額相同，在下單到回報之間付款'}
+    else if(byTime.length>1){r.why=`有 ${byTime.length} 筆訂單金額、時間都對得上，請人工確認：`+byTime.map(o=>o.id).join('、')}
+    else r.why='沒有對得上的訂單'});
+  // an order may be claimed by one transaction only
+  const cnt={};res.forEach(r=>{if(r.o&&r.lv!=='none')cnt[r.o.id]=(cnt[r.o.id]||0)+1});
+  res.forEach(r=>{if(r.o&&cnt[r.o.id]>1&&r.lv!=='used'){r.why=`有 ${cnt[r.o.id]} 筆交易都對到 ${r.o.id}，請人工確認`;r.lv='none'}});
+  return res}
+let REC=[];
+function recRender(cols){const LV={sure:['s-ok','確定'],likely:['s-wait','很可能'],used:['b-flag','已對過'],none:['s-err','需人工']};
+  const ord=r=>r.o?`<b>${esc(r.o.id)}</b> ${esc(r.o.cname||'')} NT$${esc(r.o.amount)}${r.o.payNote?'<br><small class="meta">'+esc(r.o.payNote)+'</small>':''}`:'—';
+  $('rout').innerHTML=(cols?`<p class="meta">讀到 ${REC.length} 筆收款。欄位：金額「${esc(cols.names[cols.amt])}」、時間「${esc(cols.names[cols.time])}」${cols.id>=0?'、交易編號「'+esc(cols.names[cols.id])+'」':'（沒有交易編號欄，只能用金額和時間比對）'}</p>`:'')+
+    `<div class="rtab"><table><thead><tr><th></th><th>LINE Pay 收款</th><th>對到的訂單</th><th>結果</th></tr></thead><tbody>${REC.map((r,i)=>`<tr><td>${r.o&&(r.lv==='sure'||r.lv==='likely')?`<input type="checkbox" data-r="${i}" ${r.lv==='sure'?'checked':''} aria-label="確認這筆">`:''}</td>
+      <td>${fmt(r.t.at)}<br><b>NT$${esc(r.t.amount)}</b>${r.t.realId?'<br><small class="meta">'+esc(r.t.id)+'</small>':''}</td><td>${ord(r)}</td><td><span class="badge ${LV[r.lv][0]}">${LV[r.lv][1]}</span><br><small>${esc(r.why)}</small></td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="rgo">確認勾選的收款</button><span class="meta">確認後會照平常流程上傳 ibon、寄列印碼給客人。「很可能」的請先看一下時間和備註再勾。</span></div>`;
+  const upd=()=>{const n=$('rout').querySelectorAll('input[data-r]:checked').length;$('rgo').disabled=!n;$('rgo').textContent=n?`確認勾選的 ${n} 筆收款`:'沒有勾選'};upd();
+  $('rout').addEventListener('change',upd);
+  $('rgo').addEventListener('click',async()=>{const pick=[...$('rout').querySelectorAll('input[data-r]:checked')].map(x=>REC[+x.dataset.r]);if(!pick.length)return;
+    if(!window.confirm(`確認這 ${pick.length} 筆已收款？\n\n`+pick.map(r=>`${r.o.id}  NT$${r.o.amount}  ${r.o.email}`).join('\n')+'\n\n確認後會上傳 ibon，並把列印碼寄給各自的 Email。'))return;
+    $('rgo').disabled=true;const out=[];
+    for(const r of pick){$('rgo').textContent=`處理中 ${out.length+1}/${pick.length}…`;
+      try{await api('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'confirm-paid',id:r.o.id,txnId:r.t.id,txnAmount:r.t.amount,txnAt:r.t.at.toISOString(),match:r.lv==='sure'?'txn':'time'})});out.push('✓ '+r.o.id)}
+      catch(e){out.push('✗ '+r.o.id+'：'+e.message)}}
+    toast(out.filter(x=>x[0]==='✓').length+' 筆已確認');$('rout').insertAdjacentHTML('afterbegin','<p class="warn">'+out.map(esc).join('<br>')+'</p>');await load();REC=match(REC.map(r=>r.t));})}
+$('rfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('rout').innerHTML='<p class="meta">讀取中…</p>';
+  try{const {tx,cols}=parseTx(await readExport(f));if(!tx.length)throw new Error('檔案裡沒有讀到收款紀錄');REC=match(tx.sort((a,b)=>b.at-a.at));recRender(cols)}
+  catch(err){$('rout').innerHTML='<p class="warn">'+esc(err.message)+'</p>'}finally{e.target.value=''}});
 if(key)load().catch(()=>logout());
 }
 </script>

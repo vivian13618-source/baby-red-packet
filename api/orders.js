@@ -3,10 +3,10 @@ import { json, fail, clean, newOrderId, newToken, saveOrder, PRICE, MAX_PAGES } 
 import { cutoutReady, CUTOUT_PRICE } from '../lib/cutout.js';
 import { validEmail } from '../lib/mail.js';
 
-const FRONTS = ['yy', 'sy', 'jy', 'xq', 'xdy', 'orange', 'firework', 'packets', 'flower', 'heart',
-  'gyfm', 'ylyz', 'yyhy', 'ynjx', 'mmgn', 'xcdj', 'dlgg', 'hkfg', 'cyg', 'xyry'];
-const BACKS = ['knot', 'lantern', 'fu', 'crackers', 'ingot',
-  'sheeps', 'coins', 'clouds', 'plum', 'oranges', 'fireworks', 'hearts', 'violets', 'chun', 'bigsheep'];
+// design keys are only labels (the print pages are rendered in the browser), so accept any well-formed key
+const KEY = /^[a-z0-9]{1,12}$/;
+const FRONTS = { includes: (k) => typeof k === 'string' && KEY.test(k) };
+const BACKS = FRONTS;
 
 // where the buyer came from (utm_* / gclid / referrer), recorded by /track.js in the browser
 function source(x) {
@@ -35,6 +35,7 @@ async function handler(request) {
     amount: PRICE + (b.cutout && cutoutReady() ? CUTOUT_PRICE : 0),
     baby: clean(b.baby, 6),
     rcp,
+    occ: b.occ === 'bday' ? 'bday' : 'ny',
     tpl: FRONTS.includes(b.tpl) ? b.tpl : 'yy',
     // one front template per recipient, at most 6 different ones
     tpls: rcp.map((_, i) => (Array.isArray(b.tpls) && FRONTS.includes(b.tpls[i]) ? b.tpls[i] : (FRONTS.includes(b.tpl) ? b.tpl : 'yy'))),

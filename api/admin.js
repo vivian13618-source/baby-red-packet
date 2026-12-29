@@ -69,6 +69,15 @@ async function handler(request) {
     }
     if (b.action === 'confirm-paid') {
       if (!['awaiting_payment', 'payment_reported'].includes(order.status)) return fail('這筆訂單不是待確認狀態', 409);
+      // from reconciliation: one LINE Pay transaction pays exactly one order, for the right amount
+      if (b.txnId) {
+        const txnId = String(b.txnId).replace(/[^0-9A-Za-z]/g, '').slice(0, 40);
+        if (!txnId) return fail('交易編號格式不對');
+        if (!order.free && Number(b.txnAmount) !== Number(order.amount)) return fail(`交易金額 NT$${b.txnAmount} 和訂單金額 NT$${order.amount} 不同，沒有確認`, 409);
+        const other = (await listOrders()).find((x) => x.id !== order.id && x.payTxnId === txnId);
+        if (other) return fail(`這筆交易已經對到訂單 ${other.id}，不能重複使用`, 409);
+        order.payTxnId = txnId; order.payTxnAt = clean(b.txnAt, 40); order.payMatch = b.match === 'txn' ? 'txn' : 'time';
+      } else order.payMatch = 'manual';
       order.status = 'paid'; order.paidAt = new Date().toISOString();
       await saveOrder(order);
       const f = await autoFulfil(order); // no-op until IBON_CLIENT_ID / IBON_SECRET_KEY are set
