@@ -397,6 +397,34 @@ function crane(c,x,y,s,d){ // simple flying crane silhouette, d = 1 facing right
   c.strokeStyle=WOOL;c.lineWidth=.9;c.beginPath();c.moveTo(5,-.6);c.quadraticCurveTo(9,-2,12,-4);c.stroke();circ(c,12.3,-4.2,1.1,WOOL);circ(c,12.6,-5,.55,'#e23b3b');
   c.strokeStyle='#3a2a24';c.lineWidth=.45;c.beginPath();c.moveTo(13.3,-4.2);c.lineTo(15.6,-3.6);c.stroke();c.beginPath();c.moveTo(-5.5,.4);c.lineTo(-10,2.2);c.moveTo(-5.5,.9);c.lineTo(-10,3.3);c.stroke();
   c.fillStyle='#3a2a24';c.beginPath();c.moveTo(-10,-11);c.lineTo(-7.6,-9.4);c.lineTo(-8.8,-8.6);c.fill();c.beginPath();c.moveTo(9,-10);c.lineTo(7,-8.4);c.lineTo(8,-7.6);c.fill();c.restore()}
+function gift(c,x,y,s,col,rib){rect(c,x-6*s,y-4*s,12*s,9*s,col);rect(c,x-6.8*s,y-6.5*s,13.6*s,3*s,col);c.globalAlpha=.18;rect(c,x-6*s,y-3.5*s,12*s,1.2*s,'#000');c.globalAlpha=1;
+  rect(c,x-1*s,y-6.5*s,2*s,11.5*s,rib||GOLD);c.fillStyle=rib||GOLD;c.beginPath();c.ellipse(x-2.6*s,y-7.6*s,2.6*s,1.4*s,-.5,0,7);c.ellipse(x+2.6*s,y-7.6*s,2.6*s,1.4*s,.5,0,7);c.fill();circ(c,x,y-7*s,1*s,rib||GOLD)}
+function partyHat(c,x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-11*s);c.lineTo(x+5.5*s,y+2*s);c.lineTo(x-5.5*s,y+2*s);c.closePath();c.fill();
+  c.strokeStyle=WOOL;c.lineWidth=.8*s;[[-3.6,-2.8,3.6,-1.4],[-1.8,-7,1.8,-6]].forEach(([a,b,d,e])=>{c.beginPath();c.moveTo(x+a*s,y+b*s);c.lineTo(x+d*s,y+e*s);c.stroke()});
+  c.fillStyle=WOOL;[[-.3,-4.5],[1.6,-1],[-2,-.5]].forEach(([a,b])=>circ(c,x+a*s,y+b*s,.7*s,WOOL));circ(c,x,y-11.5*s,1.6*s,GOLD);rect(c,x-6*s,y+1.5*s,12*s,1.4*s,GOLD)}
+function confetti(c,seed,x0,y0,w,h,n){const r=rnd(seed),cols=[GOLD,'#f3a1a6','#7cc6b4','#fbe3b5','#ffd25a'];for(let i=0;i<n;i++){const x=x0+r()*w,y=y0+r()*h,a=r()*3,col=cols[i%5];c.save();c.translate(x,y);c.rotate(a);i%3?rect(c,-.9,-.35,1.8,.7,col):circ(c,0,0,.55,col);c.restore()}}
+function cupcake(c,x,y,s){c.fillStyle='#f6c9cf';c.beginPath();c.moveTo(x-7*s,y-6*s);c.lineTo(x+7*s,y-6*s);c.lineTo(x+5*s,y+4*s);c.lineTo(x-5*s,y+4*s);c.closePath();c.fill();
+  c.strokeStyle='rgba(158,27,34,.25)';c.lineWidth=.4*s;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(x+i*2.6*s,y-6*s);c.lineTo(x+i*1.9*s,y+4*s);c.stroke()}
+  c.fillStyle=WOOL;c.beginPath();c.ellipse(x,y-7.5*s,8*s,3.4*s,0,0,7);c.fill();c.beginPath();c.ellipse(x,y-10.5*s,5.2*s,3*s,0,0,7);c.fill();circ(c,x,y-13.5*s,2*s,'#e23b3b');
+  confetti(c,9,x-6*s,y-12*s,12*s,6*s,7)}
+function rainbow(c,x,y,r){['#f3a1a6','#f6c86b','#7cc6b4','#fbe3b5'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=r*.13;c.beginPath();c.arc(x,y,r-i*r*.14,Math.PI,0);c.stroke()})}
+function moon(c,x,y,r,col){circ(c,x,y,r,col||'#ffd25a');circ(c,x+r*.5,y-r*.3,r*.82,RED)}
+function book(c,x,y,s){rect(c,x-6*s,y-4*s,6*s,8*s,WOOL);rect(c,x,y-4*s,6*s,8*s,'#fff');c.strokeStyle='#e8a33d';c.lineWidth=.5*s;c.strokeRect(x-6*s,y-4*s,12*s,8*s);c.beginPath();c.moveTo(x,y-4*s);c.lineTo(x,y+4*s);c.stroke();
+  c.lineWidth=.3*s;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x-5*s,y-2*s+i*2*s);c.lineTo(x-1*s,y-2*s+i*2*s);c.moveTo(x+1*s,y-2*s+i*2*s);c.lineTo(x+5*s,y-2*s+i*2*s);c.stroke()}}
+function noodles(c,x,y,s){c.strokeStyle='#ffe7a8';c.lineWidth=.7*s;c.lineCap='round';for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(x+i*1.6*s,y-2*s);c.bezierCurveTo(x+i*1.6*s+2*s,y-6*s,x+i*1.6*s-2*s,y-9*s,x+i*1.2*s,y-12*s);c.stroke()}
+  c.fillStyle='#e03a2f';c.beginPath();c.moveTo(x-10*s,y-2*s);c.lineTo(x+10*s,y-2*s);c.quadraticCurveTo(x+9*s,y+7*s,x,y+7*s);c.quadraticCurveTo(x-9*s,y+7*s,x-10*s,y-2*s);c.fill();
+  rect(c,x-10.5*s,y-3*s,21*s,1.6*s,GOLD);rect(c,x-3*s,y+6.4*s,6*s,1.6*s,'#b3272e');txt(c,'壽',x,y+2.6*s,4.6*s,900,SERIF,GOLD);
+  c.strokeStyle='#7a4a2a';c.lineWidth=.7*s;c.beginPath();c.moveTo(x+4*s,y-14*s);c.lineTo(x+9*s,y-1*s);c.moveTo(x+6*s,y-14.5*s);c.lineTo(x+10*s,y-1.5*s);c.stroke()}
+function gourd(c,x,y,s){c.fillStyle='#f2a516';circ(c,x,y+4*s,6*s,'#f2a516');circ(c,x,y-4.5*s,4*s,'#f2a516');rect(c,x-1.5*s,y-1.5*s,3*s,2*s,'#f2a516');
+  c.globalAlpha=.4;circ(c,x-2*s,y+2*s,2*s,'#ffd25a');circ(c,x-1.2*s,y-5.5*s,1.3*s,'#ffd25a');c.globalAlpha=1;
+  c.strokeStyle='#d62828';c.lineWidth=.9*s;c.beginPath();c.moveTo(x-3.6*s,y-1*s);c.quadraticCurveTo(x,y+1*s,x+3.6*s,y-1*s);c.stroke();rect(c,x-.6*s,y-10*s,1.2*s,2.4*s,'#5a3d33');
+  c.fillStyle='#3f8f3a';c.beginPath();c.ellipse(x+2.4*s,y-9*s,2.4*s,1.1*s,-.4,0,7);c.fill();txt(c,'福',x,y+4.6*s,4.2*s,900,SERIF,'#b3272e')}
+function pine(c,x,y,s,d){c.strokeStyle='#5a2a1c';c.lineCap='round';c.lineWidth=1.4*s;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+14*s*d,y-4*s,x+30*s*d,y+2*s);c.stroke();c.lineWidth=.9*s;c.beginPath();c.moveTo(x+12*s*d,y-2*s);c.lineTo(x+18*s*d,y-10*s);c.stroke();
+  [[6,-1],[16,-3],[26,1],[18,-10],[32,2]].forEach(([a,b])=>{const cx=x+a*s*d,cy=y+b*s;c.fillStyle='#2f7d4f';c.beginPath();c.ellipse(cx,cy-1.5*s,5*s,2.6*s,0,0,7);c.fill();c.strokeStyle='#5fb07a';c.lineWidth=.35*s;for(let i=-4;i<=4;i+=2){c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+i*s,cy-3.2*s);c.stroke()}})}
+function lotus(c,x,y,s){const P=(a,w,h,col)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(w,-h*.5,0,-h);c.quadraticCurveTo(-w,-h*.5,0,0);c.fill();c.restore()};
+  [-1.1,1.1].forEach(a=>P(a,3.2*s,9*s,'#f6a4b4'));[-.55,.55].forEach(a=>P(a,3.4*s,10.5*s,'#f8bcc8'));P(0,3.6*s,12*s,'#fbd3dc');
+  c.fillStyle='#3f8f3a';c.beginPath();c.ellipse(x-6*s,y+1.6*s,6*s,1.6*s,.1,0,7);c.ellipse(x+6*s,y+1.6*s,6*s,1.6*s,-.1,0,7);c.fill()}
+function mountain(c,x,y,w,h,col){c.fillStyle=col;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x-w*.15,y-h);c.lineTo(x+w*.05,y-h*.7);c.lineTo(x+w*.22,y-h*.9);c.lineTo(x+w/2,y);c.closePath();c.fill()}
 
 /* ---------- front templates: frame = photo window, draw = behind, over = stickers on top ---------- */
 const F=(shape,x,y,w,h)=>({shape,x,y,w,h});
@@ -514,7 +542,43 @@ const TPL={
    over(c){cloud(c,20,172,.8,GOLD);cloud(c,70,172,.8,GOLD);txt(c,st.bless,45,174,5,900,SANS,CREAM,40)}},
  sxbday:{name:'壽星快樂',occ:'elder',frame:F('arch',14,66,62,94),
    draw(c){peach(c,16,38,6);bubble(c,56,38,40,12,'生日快樂！');heart(c,84,54,2.2,'#f3a1a6');spark(c,34,56,1.8)},
-   over(c){cake(c,70,172,.55);heart(c,16,166,2.8,'#f3a1a6');txt(c,st.bless,36,174,5,900,SANS,CREAM,34)}}
+   over(c){cake(c,70,172,.55);heart(c,16,166,2.8,'#f3a1a6');txt(c,st.bless,36,174,5,900,SANS,CREAM,34)}},
+ bdgift:{name:'禮物派對',occ:'baby',frame:F('round',14,64,62,94),
+   draw(c){confetti(c,21,4,26,82,30,26);txt(c,'生日禮物',45,48,10,900,SERIF,GOLD,60);gift(c,14,38,.8,'#7cc6b4');gift(c,77,40,.7,'#f3a1a6',WOOL)},
+   over(c){gift(c,74,168,.9,'#f6c86b','#e23b3b');txt(c,st.bless,38,174,5,900,SANS,CREAM,40)}},
+ bdhat:{name:'派對時間',occ:'baby',frame:F('arch',14,66,62,94),
+   draw(c){partyHat(c,20,42,1,'#7cc6b4');partyHat(c,72,40,.9,'#f3a1a6');txt(c,'派對時間',46,52,9.5,900,SERIF,GOLD,44);confetti(c,33,30,26,30,16,10)},
+   over(c){confetti(c,5,6,160,24,16,10);confetti(c,8,64,160,24,16,10);txt(c,st.bless,45,174,5,900,SANS,CREAM,40)}},
+ bdcupcake:{name:'甜甜生日',occ:'baby',frame:F('round',14,62,62,98),
+   draw(c){cupcake(c,18,46,.75);txt(c,'甜甜生日',56,40,9.5,900,SERIF,GOLD,52);txt(c,'Happy Birthday',56,52,5,400,SCRIPT,CREAM,52)},
+   over(c){star(c,78,166,2.4);star(c,70,172,1.6,'#f3a1a6');txt(c,st.bless,40,174,5,900,SANS,CREAM,44)}},
+ bdrainbow:{name:'彩虹寶貝',occ:'baby',frame:F('round',14,74,62,88),
+   draw(c){rainbow(c,45,50,20);[[25,50],[65,50]].forEach(([x,y])=>{circ(c,x,y,3.6,WOOL);circ(c,x+4,y+.6,3,WOOL);circ(c,x-4,y+.8,2.6,WOOL)});txt(c,'彩虹寶貝',45,62,9.5,900,SERIF,GOLD,64)},
+   over(c){cloud(c,20,172,.8,GOLD);cloud(c,70,172,.8,GOLD);txt(c,st.bless,45,174,5,900,SANS,CREAM,36)}},
+ bdstar:{name:'閃亮寶貝',occ:'baby',frame:F('circle',15,68,60,60),
+   draw(c){moon(c,18,38,6);[[34,30,2],[60,34,2.6],[80,30,1.8],[72,50,1.6],[10,56,1.4]].forEach(([x,y,r],i)=>star(c,x,y,r,i%2?'#ffd25a':CREAM));txt(c,'閃亮寶貝',48,50,9,900,SERIF,GOLD,48)},
+   over(c){[[12,140,2.2],[80,138,2],[20,170,1.6],[74,170,2.4]].forEach(([x,y,r])=>star(c,x,y,r,'#ffd25a'));txt(c,st.bless,45,160,7,900,SERIF,CREAM,60)}},
+ bdzhuazhou:{name:'抓周大吉',occ:'baby',frame:F('round',14,66,62,94),
+   draw(c){book(c,16,40,.9);coin(c,74,36,3);coin(c,80,44,2.2);ingot(c,66,46,.8);txt(c,'抓周大吉',45,56,10,900,SERIF,GOLD,64)},
+   over(c){coin(c,14,168,2.6);coin(c,20,174,1.8);book(c,76,168,.6);txt(c,st.bless,45,174,5,900,SANS,CREAM,40)}},
+ sxnoodle:{name:'福壽綿長',occ:'elder',frame:F('round',22,62,54,98),
+   draw(c){noodles(c,16,50,.75);vtxt(c,'福壽綿長',83,40,7,GOLD,SERIF);spark(c,34,32,1.8)},
+   over(c){cloud(c,18,172,.8,GOLD);vtxt(c,st.bless.slice(0,4),83,118,4.6,CREAM)}},
+ sxgourd:{name:'福祿壽喜',occ:'elder',frame:F('arch',14,70,62,92),
+   draw(c){gourd(c,16,42,.95);gourd(c,76,44,.8);txt(c,'福祿壽喜',46,52,9.5,900,SERIF,GOLD,44)},
+   over(c){cloud(c,20,172,.8,GOLD);cloud(c,70,172,.8,GOLD);txt(c,st.bless,45,174,5,900,SANS,CREAM,36)}},
+ sxpine:{name:'松柏長青',occ:'elder',frame:F('round',14,70,62,92),
+   draw(c){pine(c,2,44,.95,1);circ(c,76,36,7,'#e8a33d');txt(c,'松柏長青',50,58,9,900,SERIF,GOLD,64)},
+   over(c){pine(c,88,170,.6,-1);txt(c,st.bless,36,174,5,900,SANS,CREAM,40)}},
+ sxlotus:{name:'福壽康寧',occ:'elder',frame:F('round',22,58,54,100),
+   draw(c){lotus(c,14,52,.9);vtxt(c,'福壽康寧',83,40,7,GOLD,SERIF);[[30,34],[68,30]].forEach(([x,y])=>spark(c,x,y,1.8))},
+   over(c){lotus(c,72,170,.6);vtxt(c,st.bless.slice(0,4),11,122,4.6,CREAM)}},
+ sxmount:{name:'長命百歲',occ:'elder',frame:F('arch',14,72,62,90),
+   draw(c){circ(c,62,38,8,'#e8a33d');mountain(c,30,58,46,22,'#e8a33d');mountain(c,62,58,40,14,'#f6c86b');cloud(c,14,32,.7,GOLD);txt(c,'長命百歲',45,66,8.5,900,SERIF,GOLD,64)},
+   over(c){cloud(c,20,172,.8,GOLD);peach(c,74,168,5);txt(c,st.bless,42,174,5,900,SANS,CREAM,34)}},
+ sxcranes:{name:'鶴壽千歲',occ:'elder',frame:F('round',14,70,62,92),
+   draw(c){crane(c,22,40,.85,1);crane(c,66,48,.7,-1);cloud(c,46,34,.7,GOLD);txt(c,'鶴壽千歲',45,62,9,900,SERIF,GOLD,64)},
+   over(c){cloud(c,20,172,.8,GOLD);cloud(c,70,172,.8,GOLD);txt(c,st.bless,45,174,5,900,SANS,CREAM,36)}}
 };
 
 /* ---------- back templates (panel mm; top ~30 mm is covered by the closing flap) ---------- */
@@ -547,7 +611,13 @@ const BACK={
  bkcake:{name:'生日蛋糕',occ:'bday',draw(c){bunting(c,4,86,36,7);cake(c,45,112,1.5);[[14,60],[78,64],[20,128],[72,132]].forEach(([x,y],i)=>star(c,x,y,2.2,i%2?'#f3a1a6':GOLD));txt(c,'Happy Birthday',45,140,10,400,SCRIPT,GOLD,80)}},
  bkballoons:{name:'彩色氣球',occ:'bday',draw(c){const cols=['#f3a1a6',GOLD,'#7cc6b4','#fbe3b5'];[[22,58,7],[40,50,6.4],[60,56,7.4],[74,72,6],[30,82,5.6],[52,86,6.2]].forEach(([x,y,r],i)=>balloon(c,x,y,r,cols[i%4]));txt(c,'生日快樂',45,150,9,900,SERIF,GOLD,70)}},
  bkpeach:{name:'壽桃',occ:'bday',draw(c){[[18,44],[74,50],[16,124],[76,128]].forEach(([x,y])=>cloud(c,x,y,.9,GOLD));peach(c,46,78,10.5);peach(c,33,98,10);peach(c,59,98,10);txt(c,'福壽雙全',45,140,9,900,SERIF,GOLD,70)}},
- bkshou:{name:'壽字',occ:'bday',draw(c){c.save();c.translate(45,84);c.rotate(Math.PI/4);rect(c,-24,-24,48,48,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=1;c.strokeRect(-21,-21,42,42);c.restore();txt(c,'壽',45,85,26,900,SERIF,GOLD);[[14,50],[76,118]].forEach(([x,y])=>cloud(c,x,y,.8,GOLD));txt(c,'長命百歲',45,140,8.5,900,SERIF,GOLD,70)}}
+ bkshou:{name:'壽字',occ:'bday',draw(c){c.save();c.translate(45,84);c.rotate(Math.PI/4);rect(c,-24,-24,48,48,'#e03a2f');c.strokeStyle=GOLD;c.lineWidth=1;c.strokeRect(-21,-21,42,42);c.restore();txt(c,'壽',45,85,26,900,SERIF,GOLD);[[14,50],[76,118]].forEach(([x,y])=>cloud(c,x,y,.8,GOLD));txt(c,'長命百歲',45,140,8.5,900,SERIF,GOLD,70)}},
+ bkgift:{name:'禮物滿滿',occ:'bday',draw(c){confetti(c,41,6,36,78,110,46);gift(c,30,88,1.6,'#7cc6b4');gift(c,60,94,1.3,'#f3a1a6',WOOL);gift(c,46,108,1.1,'#f6c86b','#e23b3b');txt(c,'生日快樂',45,140,9,900,SERIF,GOLD,70)}},
+ bkstars:{name:'星星月亮',occ:'bday',draw(c){moon(c,30,70,12);const r=rnd(17);for(let i=0;i<18;i++){const x=8+r()*74,y=38+r()*96;if(Math.abs(x-30)<20&&Math.abs(y-70)<20)continue;star(c,x,y,1+r()*2,i%3?'#ffd25a':CREAM)}txt(c,'閃亮寶貝',45,140,9,900,SERIF,GOLD,70)}},
+ bkconfetti:{name:'彩帶派對',occ:'bday',draw(c){bunting(c,4,86,36,7);bunting(c,4,86,52,6);confetti(c,57,6,64,78,62,60);partyHat(c,45,110,1.3,'#7cc6b4');txt(c,'Party Time',45,140,10,400,SCRIPT,GOLD,80)}},
+ bknoodle:{name:'壽麵',occ:'bday',draw(c){[[18,46],[74,52],[20,124],[72,128]].forEach(([x,y])=>cloud(c,x,y,.9,GOLD));noodles(c,45,96,1.6);txt(c,'福壽綿長',45,140,9,900,SERIF,GOLD,70)}},
+ bkgourd:{name:'福祿葫蘆',occ:'bday',draw(c){gourd(c,30,90,1.4);gourd(c,62,96,1.2);[[16,52],[74,48]].forEach(([x,y])=>cloud(c,x,y,.9,GOLD));txt(c,'福祿雙全',45,140,9,900,SERIF,GOLD,70)}},
+ bkcranes:{name:'雙鶴祥雲',occ:'bday',draw(c){crane(c,30,70,1.3,1);crane(c,62,96,1.1,-1);[[16,52],[74,62],[22,116],[70,124]].forEach(([x,y])=>cloud(c,x,y,.9,GOLD));circ(c,72,42,7,'#e8a33d');txt(c,'松鶴延年',45,140,9,900,SERIF,GOLD,70)}}
 };
 
 function framePath(c,f,g){g=g||0;c.beginPath();
@@ -617,8 +687,8 @@ function render(){
   thumbs();
 }
 let raf=0;const req=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)};
-async function fonts(){const s=st.name+st.bless+st.rcp.join('')+'的寶寶照片上膠沿黑色實線剪下虛線摺處黏合上方開口放紅包列印請選彩色實際大小建議特殊用紙福春新年快樂平安長大健康大吉利恭喜發財羊得意三開泰如喜氣行運丁未新春到了迎接招財進寶生日週歲一啦我壽比南山福康長命百松鶴延星雙全字桃派對氣球蛋糕彩色給長輩祝寶';
-  try{await Promise.all(['900 10px "Noto Serif TC"','900 10px "Noto Sans TC"','700 10px "Noto Sans TC"','400 10px "Noto Sans TC"','400 10px Pacifico'].map(f=>document.fonts.load(f,s+'Happy New Year Birthday To: 2027 1')))}catch(e){}req()}
+async function fonts(){const s=st.name+st.bless+st.rcp.join('')+'的寶寶照片上膠沿黑色實線剪下虛線摺處黏合上方開口放紅包列印請選彩色實際大小建議特殊用紙福春新年快樂平安長大健康大吉利恭喜發財羊得意三開泰如喜氣行運丁未新春到了迎接招財進寶生日週歲一啦我壽比南山福康長命百松鶴延星雙全字桃派對氣球蛋糕彩色給長輩祝寶禮物派對時間甜彩虹貝閃亮抓周綿祿喜柏青寧鶴千滿星月帶麵葫蘆';
+  try{await Promise.all(['900 10px "Noto Serif TC"','900 10px "Noto Sans TC"','700 10px "Noto Sans TC"','400 10px "Noto Sans TC"','400 10px Pacifico'].map(f=>document.fonts.load(f,s+'Happy New Year Birthday Party Time To: 2027 1')))}catch(e){}req()}
 
 const TR=Math.max(2,Math.min(3,Math.ceil(window.devicePixelRatio||1)));// sharp thumbnails on high-density screens
 const card=(k,n,g)=>`<button class="tpl" data-g="${g}" data-k="${k}"><canvas width="${44*TR}" height="${88*TR}"></canvas>${n}</button>`;
