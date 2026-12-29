@@ -8,6 +8,15 @@ const KEY = /^[a-z0-9]{1,12}$/;
 const FRONTS = { includes: (k) => typeof k === 'string' && KEY.test(k) };
 const BACKS = FRONTS;
 
+import { manualInfo } from '../lib/payments.js';
+
+// GET /api/config (rewritten here) — payment methods and prices for the editor
+async function configHandler() {
+  const contact = process.env.CONTACT_EMAIL || process.env.SMTP_USER || '';
+  return json({ env: process.env.VERCEL_ENV || 'development', price: PRICE, cutout: cutoutReady() ? CUTOUT_PRICE : 0, contact, ...manualInfo() });
+}
+export const GET = configHandler;
+
 // where the buyer came from (utm_* / gclid / referrer), recorded by /track.js in the browser
 function source(x) {
   if (!x || typeof x !== 'object') return null;
@@ -58,5 +67,4 @@ async function handler(request) {
   return json({ id: order.id, token: order.token, pages: rcp.length });
 }
 
-export const GET = handler;
 export const POST = handler;

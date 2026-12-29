@@ -45,7 +45,7 @@
       "has": [
         {
           "type": "host",
-          "value": "www-uat.babyhongbao.com"
+          "value": "www.babyhongbao-uat.com"
         }
       ],
       "headers": [
@@ -54,6 +54,12 @@
           "value": "noindex, nofollow"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/config",
+      "destination": "/api/orders"
     }
   ]
 }
