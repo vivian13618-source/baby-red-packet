@@ -38,6 +38,11 @@ a.back{color:var(--mute);font-size:14px}
 .bank{text-align:left;font-size:15px;background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:12px}
 .bl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff6e8}.bl i{width:24px;height:34px;border-radius:3px;background:#e0ad4a;position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}.bl i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9e1b22}.bl b{font:900 20px/1 "Noto Serif TC",serif;display:block;color:#fff6e8}.bl small{font:400 11px/1 "Noto Sans TC",system-ui,sans-serif;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em;color:#fff6e8}@media (max-width:480px){.bl small{display:none}.bl b{font-size:18px}}
 .shotbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.shotbox input{flex:1;min-width:0}#shotPrev{width:64px;height:auto;max-height:128px;object-fit:contain;border:1px solid #eadfd2;border-radius:8px}.lnk{background:none;border:0;color:#9e1b22;text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+.req{color:#c0392b;margin-left:3px;font-weight:700}
+#pickBox{margin-top:16px}.pickq{font-weight:700;margin:0 0 8px}
+.pk{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;font-weight:400}
+.pk input{width:20px;height:20px;margin:0;flex:none}.pk b{display:block}.pk small{color:var(--mute)}
+.pk:has(input:checked){border-color:#9e1b22;background:#fff7f5}
 </style>
 <script src="/track.js"></script>
 </head>
@@ -56,22 +61,22 @@ a.back{color:var(--mute);font-size:14px}
     </div>
     <form class="card" id="f" novalidate>
       <p class="step"><i id="n2">2</i>付款後回報</p>
-      <label for="oid">訂單編號 <small>例如 BRP261201-AB12CD</small></label>
-      <input id="oid" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BRP" maxlength="20" required>
-      <label for="email">下單時填的 Email <small>用來確認是你的訂單</small></label>
+      <label for="email">下單時填的 Email<span class="req" aria-hidden="true">*</span> <small>用來找到你的訂單</small></label>
       <input id="email" type="email" inputmode="email" maxlength="100" placeholder="you@example.com" autocomplete="email" required>
-      <label for="when">付款時間</label>
+      <label for="when">付款時間<span class="req" aria-hidden="true">*</span></label>
       <input id="when" type="datetime-local" required>
-      <label for="phone3">付款手機末三碼</label>
+      <label for="phone3">付款手機末三碼<span class="req" aria-hidden="true">*</span></label>
       <input id="phone3" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例如：678" required>
       <label for="note">備註 <small>選填，例如付款金額、帳號末五碼</small></label>
       <input id="note" maxlength="40" autocomplete="off">
       <label for="shot">付款成功畫面截圖 <small>選填，有附上會更快確認</small></label>
       <div class="shotbox"><input id="shot" type="file" accept="image/*"><img id="shotPrev" alt="" hidden><button type="button" id="shotDel" class="lnk" hidden>移除</button></div>
+      <div id="pickBox" hidden><p class="pickq">這個 Email 有好幾筆待付款的訂單，這次付款是哪幾筆？（可以多選）</p><div id="pickList"></div><p class="meta" id="pickSum"></p></div>
+      <p class="meta"><span class="req">*</span> 為必填</p>
       <button class="btn" id="go">送出付款通知</button>
       <p class="err" id="err" role="alert"></p>
     </form>
-    <p class="meta" style="margin-top:14px">訂單編號在下單完成的畫面上（BRP 開頭）。找不到的話，請看「請完成付款」那封信，或來信告訴我們你的名字和 Email。</p>
+    <p class="meta" style="margin-top:14px">填下單時用的 Email 就能找到你的訂單。找不到的話，請看「請完成付款」那封信是寄到哪個信箱，或來信告訴我們你的名字。</p>
   </section>
   <section id="done" class="card ok" hidden>
     <div class="big">🧧</div>
@@ -84,7 +89,7 @@ a.back{color:var(--mute);font-size:14px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const qs=new URLSearchParams(location.search);if(qs.get('id'))$('oid').value=qs.get('id');
+const qs=new URLSearchParams(location.search);const preId=/^BRP\d{6}-[A-Z0-9]{6}$/.test(qs.get('id')||'')?qs.get('id'):'';let pick=[];
 // default the time to "now" in the customer's local time
 const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('when').value=d.toISOString().slice(0,16);$('when').max=$('when').value;
 fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
@@ -93,7 +98,8 @@ fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').repla
   if(c.qr){$('qrWrap').hidden=false;$('qr').src=c.qr;}
   if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
 }).catch(()=>{});
-$('oid').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');e.target.setSelectionRange(p,p)});
+$('email').addEventListener('input',()=>{pick=[];$('pickBox').hidden=true});
+$('pickList').addEventListener('change',()=>{pick=[...document.querySelectorAll('#pickList input:checked')].map(x=>x.value);const sum=[...document.querySelectorAll('#pickList input:checked')].reduce((a,x)=>a+ +x.dataset.amt,0);$('pickSum').textContent=pick.length?`已選 ${pick.length} 筆，合計 NT$${sum}`:'';$('err').textContent=''});
 // payment screenshot: resize in the browser to a small JPEG before sending
 let shot='';
 $('shot').addEventListener('change',async e=>{const f=e.target.files[0];shot='';$('shotPrev').hidden=$('shotDel').hidden=true;if(!f)return;
@@ -103,13 +109,16 @@ $('shot').addEventListener('change',async e=>{const f=e.target.files[0];shot='';
   catch(_){e.target.value='';$('err').textContent='這張圖片讀不到，請換一張 JPG 或 PNG 截圖，或先不上傳。'}});
 $('shotDel').addEventListener('click',()=>{shot='';$('shot').value='';$('shotPrev').hidden=$('shotDel').hidden=true});
 $('f').addEventListener('submit',async e=>{
-  e.preventDefault();const id=$('oid').value.trim().toUpperCase(),email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim(),phone3=$('phone3').value.trim();
-  let m='';if(!/^BRP\d{6}-[A-Z0-9]{6}$/.test(id))m='訂單編號格式不對，應該像 BRP261201-AB12CD。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';else if(!/^\d{3}$/.test(phone3))m='請填寫手機號碼末 3 碼（3 個數字）。';
+  e.preventDefault();const ids=pick.length?pick:preId?[preId]:[],email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim(),phone3=$('phone3').value.trim();
+  let m='';if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';else if(!/^\d{3}$/.test(phone3))m='請填寫手機號碼末 3 碼（3 個數字）。';
   $('err').textContent=m;if(m)return;
   $('go').disabled=true;$('go').textContent='送出中…';
-  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,email,paidAt:when,note,phone3,shot:shot||undefined})});const j=await r.json().catch(()=>({}));
+  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:ids.length?ids:undefined,email,paidAt:when,note,phone3,shot:shot||undefined})});const j=await r.json().catch(()=>({}));
+    if(r.status===409&&j.choose){pick=[];$('pickSum').textContent='';const f=x=>new Date(x).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+      $('pickList').innerHTML=j.choose.map(o=>`<label class="pk"><input type="checkbox" name="pk" value="${o.id}" data-amt="${o.amount}"><span><b>NT$${o.amount}・${o.pages} 張</b><small>${f(o.at)} 下單・${o.id}${o.reported?'・已回報過':''}</small></span></label>`).join('');
+      $('pickBox').hidden=false;$('err').textContent='請勾選這次付款的訂單（可以多選），再按一次送出';$('go').disabled=false;$('go').textContent='送出付款通知';$('pickBox').scrollIntoView({block:'center',behavior:'smooth'});return}
     if(!r.ok)throw new Error(j.error||'送出失敗，請稍後再試');
-    window.bhTrack&&bhTrack('order_paid_report',{id});$('dId').textContent=id;$('dMail').textContent=j.email||'你的 Email';$('form').hidden=true;$('done').hidden=false;try{localStorage.removeItem('brp-pending')}catch(_){} }
+    window.bhTrack&&bhTrack('order_paid_report',{id:(j.ids||[j.id]).join(',')});$('dId').textContent=(j.ids||[j.id]).join('、');$('dMail').textContent=j.email||'你的 Email';$('form').hidden=true;$('done').hidden=false;try{localStorage.removeItem('brp-pending')}catch(_){} }
   catch(err){$('err').textContent=err.message;$('go').disabled=false;$('go').textContent='送出付款通知'}
 });
 }
