@@ -775,6 +775,7 @@ $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 chips();
 function showG(g){document.querySelectorAll('.dirpick button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));document.querySelectorAll('.dirg').forEach(d=>d.hidden=d.dataset.g!==g);const i=$(g==='from'?'rnewFrom':'rnewTo');if(i)i.focus({preventScroll:true})}
 document.querySelector('.dirpick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showG(b.dataset.g)});
+try{if(new URLSearchParams(location.search).get('dir')==='from')showG('from')}catch(e){}
 const onChips=e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.dirs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}};
 $('rcpTo').addEventListener('click',onChips);$('rcpFrom').addEventListener('click',onChips);
 function addR(dir){const inp=$(dir==='from'?'rnewFrom':'rnewTo'),v=inp.value.trim();if(!v||st.rcp.length>=6)return;st.rs.push(st.manual?leastUsed():st.rcp.length%st.slots.length);st.rcp.push(v);st.dirs.push(dir);st.cur=st.rcp.length-1;inp.value='';chips();fonts();setView('front');req()}
