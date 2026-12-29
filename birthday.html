@@ -131,7 +131,7 @@ nav a:hover{background:rgba(255,246,232,.1)}nav .go{background:var(--cream);colo
 .hero{background:var(--red);color:var(--cream);position:relative}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 76% 62%,rgba(255,214,140,.18),transparent 55%);pointer-events:none}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;min-height:min(700px,calc(100svh - 64px));padding-top:40px;padding-bottom:40px;position:relative}
-.hero h1{font-weight:900;font-size:clamp(40px,6.2vw,76px);line-height:1.12;color:var(--cream)}.hero h1 span{display:block}
+.hero .wrap>div:first-child{container-type:inline-size}.hero h1{font-weight:900;font-size:clamp(34px,6.2vw,76px);font-size:min(clamp(34px,6.2vw,76px),15.5cqi);line-height:1.12;color:var(--cream)}.hero h1 span{display:block;white-space:nowrap}
 .hero p.lead{font-size:clamp(17px,1.6vw,20px);max-width:29em;margin:22px 0 0;color:#f6dcc8;text-wrap:pretty}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none}
 .chips li{border:1px solid rgba(255,246,232,.35);border-radius:999px;padding:6px 14px;font-size:15px;color:#ffe9d2}
