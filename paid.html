@@ -38,6 +38,7 @@ a.back{color:var(--mute);font-size:14px}
 .bank{text-align:left;font-size:15px;background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:12px}
 .bl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff6e8}.bl i{width:24px;height:34px;border-radius:3px;background:#e0ad4a;position:relative;flex:none;box-shadow:inset 0 -9px 0 #c9902d}.bl i::after{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9e1b22}.bl b{font:900 20px/1 "Noto Serif TC",serif;display:block;color:#fff6e8}.bl small{font:400 11px/1 "Noto Sans TC",system-ui,sans-serif;opacity:.75;display:block;margin-top:3px;letter-spacing:.04em;color:#fff6e8}@media (max-width:480px){.bl small{display:none}.bl b{font-size:18px}}
 .shotbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.shotbox input{flex:1;min-width:0}#shotPrev{width:64px;height:auto;max-height:128px;object-fit:contain;border:1px solid #eadfd2;border-radius:8px}.lnk{background:none;border:0;color:#9e1b22;text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+.tip{background:#fff7e6;border-radius:10px;padding:8px 12px;font-size:14px;color:#6b4e00;margin:0 0 4px}
 .req{color:#c0392b;margin-left:3px;font-weight:700}
 #pickBox{margin-top:16px}.pickq{font-weight:700;margin:0 0 8px}
 .pk{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;font-weight:400}
@@ -61,8 +62,10 @@ a.back{color:var(--mute);font-size:14px}
     </div>
     <form class="card" id="f" novalidate>
       <p class="step"><i id="n2">2</i>付款後回報</p>
+      <p class="tip">一次付了好幾筆訂單？填完 Email 會列出你的訂單，可以勾選多筆一起回報。</p>
       <label for="email">下單時填的 Email<span class="req" aria-hidden="true">*</span> <small>用來找到你的訂單</small></label>
       <input id="email" type="email" inputmode="email" maxlength="100" placeholder="you@example.com" autocomplete="email" required>
+      <div id="pickBox" hidden><p class="pickq"><span id="pickQ">這個 Email 有好幾筆待付款的訂單，這次付款是哪幾筆？（可以多選）</span></p><div id="pickList"></div><p class="meta" id="pickSum"></p></div>
       <label for="when">付款時間<span class="req" aria-hidden="true">*</span></label>
       <input id="when" type="datetime-local" required>
       <label for="phone3">付款手機末三碼<span class="req" aria-hidden="true">*</span></label>
@@ -71,7 +74,6 @@ a.back{color:var(--mute);font-size:14px}
       <input id="note" maxlength="40" autocomplete="off">
       <label for="shot">付款成功畫面截圖 <small>選填，有附上會更快確認</small></label>
       <div class="shotbox"><input id="shot" type="file" accept="image/*"><img id="shotPrev" alt="" hidden><button type="button" id="shotDel" class="lnk" hidden>移除</button></div>
-      <div id="pickBox" hidden><p class="pickq">這個 Email 有好幾筆待付款的訂單，這次付款是哪幾筆？（可以多選）</p><div id="pickList"></div><p class="meta" id="pickSum"></p></div>
       <p class="meta"><span class="req">*</span> 為必填</p>
       <button class="btn" id="go">送出付款通知</button>
       <p class="err" id="err" role="alert"></p>
@@ -98,7 +100,22 @@ fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').repla
   if(c.qr){$('qrWrap').hidden=false;$('qr').src=c.qr;}
   if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
 }).catch(()=>{});
-$('email').addEventListener('input',()=>{pick=[];$('pickBox').hidden=true});
+$('email').addEventListener('input',()=>{pick=[];$('pickBox').hidden=true;$('err').textContent=''});
+// as soon as the email looks complete, list this email's unpaid orders
+const fmtAt=x=>new Date(x).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function showOrders(list){const one=list.length===1;
+  $('pickList').innerHTML=list.map(o=>`<label class="pk"><input type="checkbox" name="pk" value="${o.id}" data-amt="${o.amount}"${one||o.id===preId?' checked':''}><span><b>NT$${o.amount}・${o.pages} 張</b><small>${fmtAt(o.at)} 下單・${o.id}${o.reported?'・已回報過':''}</small></span></label>`).join('');
+  $('pickQ').textContent=one?'找到你的訂單：':'這個 Email 有好幾筆待付款的訂單，這次付款是哪幾筆？（可以多選）';
+  $('pickBox').hidden=false;$('pickList').dispatchEvent(new Event('change'))}
+let lookT=0,lookedFor='';
+async function lookup(){const em=$('email').value.trim();if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(em)||em.toLowerCase()===lookedFor)return;lookedFor=em.toLowerCase();
+  try{const j=await (await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lookup:true,email:em})})).json();
+    if(em.toLowerCase()!==$('email').value.trim().toLowerCase())return;
+    if(j.orders&&j.orders.length){showOrders(j.orders);$('err').textContent=''}
+    else{$('pickBox').hidden=true;pick=[];$('err').textContent='這個 Email 沒有待付款的訂單，請確認是下單時填的 Email。'}}catch(_){lookedFor=''}}
+$('email').addEventListener('input',()=>{clearTimeout(lookT);lookT=setTimeout(lookup,700)});
+$('email').addEventListener('blur',lookup);
+
 $('pickList').addEventListener('change',()=>{pick=[...document.querySelectorAll('#pickList input:checked')].map(x=>x.value);const sum=[...document.querySelectorAll('#pickList input:checked')].reduce((a,x)=>a+ +x.dataset.amt,0);$('pickSum').textContent=pick.length?`已選 ${pick.length} 筆，合計 NT$${sum}`:'';$('err').textContent=''});
 // payment screenshot: resize in the browser to a small JPEG before sending
 let shot='';
@@ -109,14 +126,12 @@ $('shot').addEventListener('change',async e=>{const f=e.target.files[0];shot='';
   catch(_){e.target.value='';$('err').textContent='這張圖片讀不到，請換一張 JPG 或 PNG 截圖，或先不上傳。'}});
 $('shotDel').addEventListener('click',()=>{shot='';$('shot').value='';$('shotPrev').hidden=$('shotDel').hidden=true});
 $('f').addEventListener('submit',async e=>{
-  e.preventDefault();const ids=pick.length?pick:preId?[preId]:[],email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim(),phone3=$('phone3').value.trim();
-  let m='';if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';else if(!/^\d{3}$/.test(phone3))m='請填寫手機號碼末 3 碼（3 個數字）。';
+  e.preventDefault();const ids=pick,email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim(),phone3=$('phone3').value.trim();
+  let m='';if(!$('pickBox').hidden&&!pick.length)m='請勾選這次付款的訂單。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';else if(!/^\d{3}$/.test(phone3))m='請填寫手機號碼末 3 碼（3 個數字）。';
   $('err').textContent=m;if(m)return;
   $('go').disabled=true;$('go').textContent='送出中…';
   try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:ids.length?ids:undefined,email,paidAt:when,note,phone3,shot:shot||undefined})});const j=await r.json().catch(()=>({}));
-    if(r.status===409&&j.choose){pick=[];$('pickSum').textContent='';const f=x=>new Date(x).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-      $('pickList').innerHTML=j.choose.map(o=>`<label class="pk"><input type="checkbox" name="pk" value="${o.id}" data-amt="${o.amount}"><span><b>NT$${o.amount}・${o.pages} 張</b><small>${f(o.at)} 下單・${o.id}${o.reported?'・已回報過':''}</small></span></label>`).join('');
-      $('pickBox').hidden=false;$('err').textContent='請勾選這次付款的訂單（可以多選），再按一次送出';$('go').disabled=false;$('go').textContent='送出付款通知';$('pickBox').scrollIntoView({block:'center',behavior:'smooth'});return}
+    if(r.status===409&&j.choose){showOrders(j.choose);$('err').textContent='請勾選這次付款的訂單（可以多選），再按一次送出';$('go').disabled=false;$('go').textContent='送出付款通知';$('pickBox').scrollIntoView({block:'center',behavior:'smooth'});return}
     if(!r.ok)throw new Error(j.error||'送出失敗，請稍後再試');
     window.bhTrack&&bhTrack('order_paid_report',{id:(j.ids||[j.id]).join(',')});$('dId').textContent=(j.ids||[j.id]).join('、');$('dMail').textContent=j.email||'你的 Email';$('form').hidden=true;$('done').hidden=false;try{localStorage.removeItem('brp-pending')}catch(_){} }
   catch(err){$('err').textContent=err.message;$('go').disabled=false;$('go').textContent='送出付款通知'}

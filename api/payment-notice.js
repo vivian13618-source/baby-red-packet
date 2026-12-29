@@ -15,6 +15,13 @@ async function handler(request) {
   let b; try { b = await request.json(); } catch { return fail('資料格式錯誤'); }
   const byToken = !!b.token;
   const email = String(b.email || '').trim().toLowerCase();
+  // the report page looks up this email's unpaid orders as soon as the customer has typed it
+  if (b.lookup) {
+    if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/.test(email)) return json({ orders: [] });
+    const open = (await listOrders()).filter((o) => (o.email || '').toLowerCase() === email && OPEN.includes(o.status));
+    if (!open.length) await logEvent('pay_miss', ipOf(request));
+    return json({ orders: open.map((o) => ({ id: o.id, amount: o.amount, pages: o.rcp.length, at: o.createdAt, reported: o.status === 'payment_reported' })) });
+  }
   // which orders: the order page sends { id, token }; /paid.html sends { email } and, when needed, the picked ids
   let ids = (Array.isArray(b.ids) ? b.ids : b.id ? [b.id] : []).map((x) => String(x || '').trim().toUpperCase()).slice(0, 6);
   if (ids.some((x) => !validId(x))) return fail('訂單編號格式不對');
