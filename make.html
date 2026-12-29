@@ -193,7 +193,7 @@ h2.pt{font-size:2em;margin:.67em 0}
 
       <div class="step">
         <h2><i>4</i>要送給誰？</h2>
-        <p class="meta">都是選填，最多 6 位，每位各印一張。先選紅包上方要寫「送給誰」還是「誰送的」，再加名字，同一組會用同一種寫法。</p>
+        <p class="meta">都是選填，最多 6 位，每位各印一張。先選紅包上方要寫「送給誰」還是「誰送的」，再加名字。兩種可以做在同一組，例如 To 給阿公阿嬤、From 乾媽。</p>
         <label class="f" for="bname">寶寶名字（選填）</label>
         <input id="bname" type="text" maxlength="6" placeholder="例如：滿滿" autocomplete="off">
         <div class="dirpick" role="tablist" aria-label="紅包上方要寫什麼">
@@ -297,7 +297,7 @@ const SANS='"Noto Sans TC",sans-serif',SERIF='"Noto Serif TC",serif',SCRIPT='Pac
 const RED='#9e1b22',GOLD='#f4b740',CREAM='#fbe3b5',WOOL='#fff6e6';
 const BLESS_NY=['新年快樂','平安長大','健康快樂','大吉大利','恭喜發財'],BLESS_BD=['生日快樂','平安長大','健康快樂','福壽安康','長命百歲','壽比南山'];let BLESS=BLESS_NY;
 const $=id=>document.getElementById(id);
-const st={occ:'ny',slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[0,0],manual:false,frameOn:false,feather:.45,dragMode:'move',name:'',rcp:['爺爺','奶奶'],dirs:['to','to'],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
+const st={occ:'ny',slots:[{f:'yy',b:'knot',pos:{}}],cs:0,rs:[],manual:false,frameOn:false,feather:.45,dragMode:'move',name:'',rcp:[],dirs:[],cur:0,bless:'新年快樂',pick:'新年快樂',custom:'',view:'front'};
 // A "slot" (款) = one front + one back + its own photo position. Up to 6 slots; each recipient uses one slot.
 const DEFPOS={ox:0,oy:0,px:0,py:0,ps:1,zoom:1,rot:0},MAXSLOT=6;let OVT=null,OVB=null;
 Object.defineProperty(st,'tpl',{get(){return OVT||st.slots[st.cs].f}});
@@ -773,7 +773,7 @@ function chips(){
   $('pick').innerHTML=st.slots.map((x,i)=>`<button data-s="${i}" class="${i===st.rs[st.cur]?'on':''}">${slotLabel(i)}・${esc(TPL[x.f].name)}＋${esc(BACK[x.b].name)}</button>`).join('')}
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.manual=true;st.rs[st.cur]=+b.dataset.s;st.cs=st.rs[st.cur];syncUI();clamp();chips();setView('front');req()});
 chips();
-function showG(g){if(g==='from'&&st.rcp.join()==='爺爺,奶奶'){st.rcp=[];st.rs=[];st.cur=0}const ch=st.rcp.length&&st.dirs.some(d=>d!==g);st.dirs=st.rcp.map(()=>g);if(ch)toast(`已把 ${st.rcp.length} 位都改成${g==='from'?'「From」誰送的':'「To」送給誰'}`);chips();setView('front');req();document.querySelectorAll('.dirpick button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));document.querySelectorAll('.dirg').forEach(d=>d.hidden=d.dataset.g!==g);const i=$(g==='from'?'rnewFrom':'rnewTo');if(i)i.focus({preventScroll:true})}
+function showG(g){document.querySelectorAll('.dirpick button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));document.querySelectorAll('.dirg').forEach(d=>d.hidden=d.dataset.g!==g);const i=$(g==='from'?'rnewFrom':'rnewTo');if(i)i.focus({preventScroll:true})}
 document.querySelector('.dirpick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showG(b.dataset.g)});
 const onChips=e=>{const d=e.target.closest('[data-del]');if(d){st.rcp.splice(+d.dataset.del,1);st.rs.splice(+d.dataset.del,1);st.dirs.splice(+d.dataset.del,1);st.cur=Math.min(st.cur,Math.max(0,st.rcp.length-1));chips();fonts();return}const c=e.target.closest('.chip');if(c){st.cur=+c.dataset.i;st.cs=st.rs[st.cur];syncUI();chips();setView('front');req()}};
 $('rcpTo').addEventListener('click',onChips);$('rcpFrom').addEventListener('click',onChips);
