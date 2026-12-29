@@ -43,7 +43,7 @@ details.man{margin-top:10px;font-size:14px}details.man summary{cursor:pointer;co
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
 .dc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .dc span{font-size:13px;color:var(--mute);font-weight:700}.dc b{font:900 24px/1.2 "Noto Serif TC",serif}.dc small{font-size:13px;color:var(--mute)}.dc.low b{color:#9e1b22}.dc .btn{min-height:40px;padding:8px 12px}
-.ord h3 .amt{margin-left:auto;font-size:17px}.kv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 12px;margin:10px 0 4px;font-size:14px;line-height:1.55}.kv dt{color:var(--mute);font-weight:700}.kv dd{margin:0;overflow-wrap:anywhere}.kv .p3{font-size:16px;letter-spacing:.08em}.more{margin:4px 0 6px;font-size:14px}.more summary{cursor:pointer;color:var(--mute);font-weight:700;padding:4px 0}.more summary span{font-weight:400;margin-left:8px}.more .kv{margin-top:4px}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:#fdecea;color:#9e1b22;font-size:13px;font-weight:700}.tag.fr{background:#e8f3ee;color:#1f6b45}.tag.none{background:#f1ece6;color:var(--mute);font-weight:400}</style>
+.ord h3 .amt{margin-left:auto;font-size:17px}.kv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 12px;margin:10px 0 4px;font-size:14px;line-height:1.55}.kv dt{color:var(--mute);font-weight:700}.kv dd{margin:0;overflow-wrap:anywhere}.kv .p3{font-size:16px;letter-spacing:.08em}.more{margin:4px 0 6px;font-size:14px}.more summary{cursor:pointer;color:var(--mute);font-weight:700;padding:4px 0}.more summary span{font-weight:400;margin-left:8px}.more .kv{margin-top:4px}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:#fdecea;color:#9e1b22;font-size:13px;font-weight:700}.tag.fr{background:#e8f3ee;color:#1f6b45}.tag.none{background:#f1ece6;color:var(--mute);font-weight:400}.b-src{background:#eef2f7;color:#41546b}</style>
 </head>
 <body>
 <header><a class="bl" href="/" target="_blank" aria-label="寶寶紅包袋 首頁"><i aria-hidden="true"></i><span><b>寶寶紅包袋</b><small>babyhongbao.com</small></span></a><span style="font-weight:700;opacity:.85">店家後台</span><span class="sp"></span><span class="pill" id="pMail" hidden></span><span class="pill" id="pIbon" hidden></span><button id="logout" hidden>登出</button></header>
@@ -155,13 +155,12 @@ function render(){
   const list=orders.map((o,n)=>[o,n]).filter(([o])=>(TAB==='all'||bucket(o)===TAB)&&(!q||[o.id,o.cname,o.phone,o.email,o.baby,o.payPhone3,...o.rcp].join(' ').toLowerCase().includes(q)));
   const badge=o=>waiting(o)?['wait','等 ibon 回信']:o.ibonError?['err','上傳失敗']:[o.status,STATUS[o.status]||o.status];
   $('list').innerHTML=list.length?list.map(([o,n])=>{const [bc,bt]=badge(o);return`<article class="ord"><img data-thumb="${esc(o.id)}" data-n="${n}" alt="看印刷檔" title="點一下看完整印刷檔">
-    <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span>${o.test?'<span class="badge b-flag">測試</span>':''}${o.free?'<span class="badge b-flag">免費</span>':''}<span class="amt">NT$${esc(o.amount)}</span></h3>
+    <div><h3>${esc(o.cname)}・${o.rcp.length} 張<span class="badge b-${esc(bc)}">${esc(bt)}</span>${o.test?'<span class="badge b-flag">測試</span>':''}${o.free?'<span class="badge b-flag">免費</span>':''}<span class="badge b-src" title="來源">${esc(srcLabel(o))}${o.src&&o.src.c?'・'+esc(o.src.c)+(o.src.n?' / '+esc(o.src.n):''):''}</span><span class="amt">NT$${esc(o.amount)}</span></h3>
     <dl class="kv">
       <dt>訂單</dt><dd>${esc(o.id)}・${fmt(o.createdAt)}</dd>
       <dt>付款</dt><dd>${esc(PAYM[o.payMethod]||'未選')}${o.cutout?'・含去背':''}</dd>
       ${payInfo(o)}
       <dt>聯絡</dt><dd>${[o.phone,o.email].filter(Boolean).map(esc).join('・')||'—'}</dd>
-      <dt>來源</dt><dd>${esc(srcLabel(o))}${o.src&&o.src.c?'（'+esc(o.src.c)+(o.src.n?' / '+esc(o.src.n):'')+'）':''}</dd>
       ${o.filesDeletedAt?'<dt>照片</dt><dd>已於 '+esc(new Date(o.filesDeletedAt).toLocaleDateString('zh-TW'))+' 刪除</dd>':''}
     </dl>
     <details class="more"><summary>寶寶・收件・款式<span>${o.baby?esc(o.baby)+'・':''}${rcpSum(o)}</span></summary>
