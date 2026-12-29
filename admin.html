@@ -220,11 +220,11 @@ function twTime(v){if(v===''||v==null)return null;const n=Number(v);if(!isNaN(n)
 function findCols(rows){for(let r=0;r<Math.min(rows.length,20);r++){const h=rows[r].map(x=>String(x).trim()),f=re=>h.findIndex(x=>re.test(x));
     let amt=f(/(交易|付款|訂單|消費)金額/);if(amt<0)amt=h.findIndex(x=>/金額|amount/i.test(x)&&!/手續|退|折|撥款|實收|fee/i.test(x));
     let time=f(/(交易|付款)(時間|日期)/);if(time<0)time=f(/時間|日期|date|time/i);
-    const id=f(/交易(編號|序號|號碼|ID)|transaction/i),st=f(/狀態|status/i);
-    if(amt>=0&&time>=0)return{head:r,amt,time,id,st,names:h}}return null}
+    const id=f(/交易(編號|序號|號碼|ID)|transaction/i),st=f(/狀態|status/i),ph=f(/手機|電話|phone|mobile/i);
+    if(amt>=0&&time>=0)return{head:r,amt,time,id,st,ph,names:h}}return null}
 function parseTx(rows){const c=findCols(rows);if(!c)throw new Error('找不到「金額」和「時間」欄位。檔案的第一列是：'+(rows[0]||[]).slice(0,10).join('、'));
-  const tx=[];for(const r of rows.slice(c.head+1)){const amount=Number(String(r[c.amt]??'').replace(/[^\d.\-]/g,'')),at=twTime(r[c.time]),id=c.id>=0?String(r[c.id]??'').replace(/[^0-9A-Za-z]/g,''):'',st=c.st>=0?String(r[c.st]??''):'';
-    if(!at||!(amount>0)||/退款|取消|失敗|cancel|refund|fail/i.test(st))continue;tx.push({amount,at,id:id||('T'+at.getTime()+'-'+amount),realId:!!id,st})}
+  const tx=[];for(const r of rows.slice(c.head+1)){const amount=Number(String(r[c.amt]??'').replace(/[^\d.\-]/g,'')),at=twTime(r[c.time]),id=c.id>=0?String(r[c.id]??'').replace(/[^0-9A-Za-z]/g,''):'',st=c.st>=0?String(r[c.st]??''):'',p3=c.ph>=0?(String(r[c.ph]??'').match(/(\d)\D*(\d)\D*(\d)\D*$/)||[]).slice(1).join(''):'';
+    if(!at||!(amount>0)||/退款|取消|失敗|cancel|refund|fail/i.test(st))continue;tx.push({amount,at,id:id||('T'+at.getTime()+'-'+amount),realId:!!id,st,p3})}
   return{tx,cols:c}}
 // one transaction ↔ one order; anything ambiguous is left for a person
 function match(tx){const open=orders.filter(o=>!o.test&&['awaiting_payment','payment_reported'].includes(o.status)),used=new Set(orders.map(o=>o.payTxnId).filter(Boolean)),M=20*60e3;
@@ -232,8 +232,9 @@ function match(tx){const open=orders.filter(o=>!o.test&&['awaiting_payment','pay
   res.forEach(r=>{const t=r.t;if(used.has(t.id)){r.lv='used';r.why='這筆交易已對過：'+orders.find(o=>o.payTxnId===t.id).id;return}
     const byTxn=t.realId?open.filter(o=>o.payTxn&&o.payTxn.length>=6&&(t.id===o.payTxn||t.id.endsWith(o.payTxn))):[];
     if(byTxn.length===1){const o=byTxn[0];if(Number(o.amount)===t.amount){r.o=o;r.lv='sure';r.why='交易編號相符'}else{r.o=o;r.lv='none';r.why=`交易編號相符，但金額不同（訂單 NT$${o.amount}）`}return}
-    const byTime=open.filter(o=>Number(o.amount)===t.amount&&(o.payTime?Math.abs(new Date(o.payTime)-t.at)<=M:(t.at>=new Date(o.createdAt)-M&&(!o.reportedAt||t.at<=new Date(o.reportedAt).getTime()+M))));
-    if(byTime.length===1){r.o=byTime[0];r.lv='likely';r.why=byTime[0].payTime?'金額相同，付款時間差 '+Math.round(Math.abs(new Date(byTime[0].payTime)-t.at)/6e4)+' 分鐘':'金額相同，在下單到回報之間付款'}
+    const byTime=open.filter(o=>Number(o.amount)===t.amount&&(!t.p3||!o.payPhone3||t.p3===o.payPhone3)&&(o.payTime?Math.abs(new Date(o.payTime)-t.at)<=M:(t.at>=new Date(o.createdAt)-M&&(!o.reportedAt||t.at<=new Date(o.reportedAt).getTime()+M))));
+    if(byTime.length===1&&t.p3&&byTime[0].payPhone3===t.p3&&byTime[0].payTime){r.o=byTime[0];r.lv='sure';r.why='金額、付款時間、手機末 3 碼都相符'}
+    else if(byTime.length===1){r.o=byTime[0];r.lv='likely';r.why=byTime[0].payTime?'金額相同，付款時間差 '+Math.round(Math.abs(new Date(byTime[0].payTime)-t.at)/6e4)+' 分鐘':'金額相同，在下單到回報之間付款'}
     else if(byTime.length>1){r.why=`有 ${byTime.length} 筆訂單金額、時間都對得上，請人工確認：`+byTime.map(o=>o.id).join('、')}
     else r.why='沒有對得上的訂單'});
   // an order may be claimed by one transaction only
@@ -245,7 +246,7 @@ function recRender(cols){const LV={sure:['s-ok','確定'],likely:['s-wait','很�
   const ord=r=>r.o?`<b>${esc(r.o.id)}</b> ${esc(r.o.cname||'')} NT$${esc(r.o.amount)}${r.o.payNote?'<br><small class="meta">'+esc(r.o.payNote)+'</small>':''}`:'—';
   $('rout').innerHTML=(cols?`<p class="meta">讀到 ${REC.length} 筆收款。欄位：金額「${esc(cols.names[cols.amt])}」、時間「${esc(cols.names[cols.time])}」${cols.id>=0?'、交易編號「'+esc(cols.names[cols.id])+'」':'（沒有交易編號欄，只能用金額和時間比對）'}</p>`:'')+
     `<div class="rtab"><table><thead><tr><th></th><th>LINE Pay 收款</th><th>對到的訂單</th><th>結果</th></tr></thead><tbody>${REC.map((r,i)=>`<tr><td>${r.o&&(r.lv==='sure'||r.lv==='likely')?`<input type="checkbox" data-r="${i}" ${r.lv==='sure'?'checked':''} aria-label="確認這筆">`:''}</td>
-      <td>${fmt(r.t.at)}<br><b>NT$${esc(r.t.amount)}</b>${r.t.realId?'<br><small class="meta">'+esc(r.t.id)+'</small>':''}</td><td>${ord(r)}</td><td><span class="badge ${LV[r.lv][0]}">${LV[r.lv][1]}</span><br><small>${esc(r.why)}</small></td></tr>`).join('')}</tbody></table></div>
+      <td>${fmt(r.t.at)}<br><b>NT$${esc(r.t.amount)}</b>${r.t.realId?'<br><small class="meta">'+esc(r.t.id)+'</small>':''}${r.t.p3?'<br><small class="meta">手機末 3 碼 '+esc(r.t.p3)+'</small>':''}</td><td>${ord(r)}</td><td><span class="badge ${LV[r.lv][0]}">${LV[r.lv][1]}</span><br><small>${esc(r.why)}</small></td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="rgo">確認勾選的收款</button><span class="meta">確認後會照平常流程上傳 ibon、寄列印碼給客人。「很可能」的請先看一下時間和備註再勾。</span></div>`;
   const upd=()=>{const n=$('rout').querySelectorAll('input[data-r]:checked').length;$('rgo').disabled=!n;$('rgo').textContent=n?`確認勾選的 ${n} 筆收款`:'沒有勾選'};upd();
   $('rout').addEventListener('change',upd);

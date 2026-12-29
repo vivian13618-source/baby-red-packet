@@ -62,6 +62,8 @@ a.back{color:var(--mute);font-size:14px}
       <input id="email" type="email" inputmode="email" maxlength="100" placeholder="you@example.com" autocomplete="email" required>
       <label for="when">付款時間</label>
       <input id="when" type="datetime-local" required>
+      <label for="phone3">付款的 LINE 帳號，綁定手機號碼末 3 碼</label>
+      <input id="phone3" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例如：678" required>
       <label for="note">備註 <small>選填，例如付款金額、帳號末五碼</small></label>
       <input id="note" maxlength="40" autocomplete="off">
       <label for="shot">付款成功畫面截圖 <small>選填，有附上會更快確認</small></label>
@@ -101,11 +103,11 @@ $('shot').addEventListener('change',async e=>{const f=e.target.files[0];shot='';
   catch(_){e.target.value='';$('err').textContent='這張圖片讀不到，請換一張 JPG 或 PNG 截圖，或先不上傳。'}});
 $('shotDel').addEventListener('click',()=>{shot='';$('shot').value='';$('shotPrev').hidden=$('shotDel').hidden=true});
 $('f').addEventListener('submit',async e=>{
-  e.preventDefault();const id=$('oid').value.trim().toUpperCase(),email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim();
-  let m='';if(!/^BRP\d{6}-[A-Z0-9]{6}$/.test(id))m='訂單編號格式不對，應該像 BRP261201-AB12CD。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';
+  e.preventDefault();const id=$('oid').value.trim().toUpperCase(),email=$('email').value.trim(),when=$('when').value,note=$('note').value.trim(),phone3=$('phone3').value.trim();
+  let m='';if(!/^BRP\d{6}-[A-Z0-9]{6}$/.test(id))m='訂單編號格式不對，應該像 BRP261201-AB12CD。';else if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(email))m='請填寫下單時用的 Email。';else if(!when)m='請填寫付款時間。';else if(!/^\d{3}$/.test(phone3))m='請填寫手機號碼末 3 碼（3 個數字）。';
   $('err').textContent=m;if(m)return;
   $('go').disabled=true;$('go').textContent='送出中…';
-  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,email,paidAt:when,note,shot:shot||undefined})});const j=await r.json().catch(()=>({}));
+  try{const r=await fetch('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,email,paidAt:when,note,phone3,shot:shot||undefined})});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'送出失敗，請稍後再試');
     window.bhTrack&&bhTrack('order_paid_report',{id});$('dId').textContent=id;$('dMail').textContent=j.email||'你的 Email';$('form').hidden=true;$('done').hidden=false;try{localStorage.removeItem('brp-pending')}catch(_){} }
   catch(err){$('err').textContent=err.message;$('go').disabled=false;$('go').textContent='送出付款通知'}

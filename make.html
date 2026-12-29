@@ -251,6 +251,8 @@ h2.pt{font-size:2em;margin:.67em 0}
     <div id="mLp" hidden>
       <label class="f" for="mWhen">付款完成後，填寫付款時間</label>
       <input id="mWhen" type="datetime-local">
+      <label class="f" for="mPhone">付款的 LINE 帳號，綁定手機號碼末 3 碼</label>
+      <input id="mPhone" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例如：678">
     </div>
     <div id="mBk"><label class="f" for="mNote" id="mNoteLabel">付款完成後，填寫對帳資訊</label>
     <input id="mNote" type="text" maxlength="60" autocomplete="off"></div>
@@ -748,10 +750,11 @@ function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('ma
   try{localStorage.setItem('brp-pending',JSON.stringify(r))}catch(e){}}
 $('mRestart').addEventListener('click',()=>{try{localStorage.removeItem('brp-pending')}catch(e){}$('manual').hidden=true;$('editor').hidden=false;req()});
 $('copyAcct').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bAcct').textContent);toast('已複製帳號')}catch(e){toast('請長按帳號複製')}});
-$('mSent').addEventListener('click',async()=>{const lp=cur.method==='linepay_qr',note=lp?'':$('mNote').value.trim(),when=lp?$('mWhen').value:'';
+$('mSent').addEventListener('click',async()=>{const lp=cur.method==='linepay_qr',note=lp?'':$('mNote').value.trim(),when=lp?$('mWhen').value:'',phone3=lp?$('mPhone').value.trim():'';
   if(lp?!when:!note){$('mErr').textContent=lp?'請填寫付款時間，方便我們確認你的付款。':'請填寫對帳資訊，方便我們確認你的付款。';return}
+  if(lp&&!/^\d{3}$/.test(phone3)){$('mErr').textContent='請填寫手機號碼末 3 碼（3 個數字）。';return}
   $('mSent').disabled=true;$('mErr').textContent='';
-  try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note,paidAt:when||undefined})});
+  try{await api('/api/payment-notice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cur.id,token:cur.token,note,paidAt:when||undefined,phone3:phone3||undefined})});
     window.bhTrack&&bhTrack('order_paid_report',{id:cur.id,amount:cur.amount});
     try{localStorage.removeItem('brp-pending')}catch(e){}
     $('manual').hidden=true;$('done').hidden=false;$('doneTitle').textContent='收到你的付款通知，謝謝！';$('doneId').textContent=cur.id;
