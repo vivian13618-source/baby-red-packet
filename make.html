@@ -63,7 +63,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .tpl{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:700 13px "Noto Sans TC"}
 .tpl canvas{width:44px;height:88px;border-radius:2px;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
 .tpl.on{border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}
-.slots{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 2px}.slot{position:relative;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 12px "Noto Sans TC";color:var(--ink)}.slot canvas{width:64px;height:64px}.slot.on{border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}.slot .x{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:10px;background:#666;color:#fff;font:700 13px/20px sans-serif;font-style:normal;text-align:center}.slot .un{color:#c0392b;font-weight:400;font-size:11px}.slot.add{justify-content:center;min-width:80px;min-height:92px;color:var(--red);border-style:dashed;font-size:13px}.slot.add b{font-size:24px;line-height:1}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 2px}.slot{position:relative;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 12px "Noto Sans TC";color:var(--ink)}.slot canvas{width:64px;height:64px}.slot.on{border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}.slot .x{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:12px;background:#5a4a44;color:#fff;font:700 15px/24px sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}.slot .x::after{content:'';position:absolute;inset:-8px}.slot .x:hover{background:var(--red)}.slot .un{color:#c0392b;font-weight:400;font-size:11px}.slot.add{justify-content:center;min-width:80px;min-height:92px;color:var(--red);border-style:dashed;font-size:13px}.slot.add b{font-size:24px;line-height:1}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pick button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13px "Noto Sans TC";cursor:pointer}.pick button.on{border-color:var(--red);background:var(--red);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 8px 6px 14px;font:700 15px "Noto Sans TC";min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -122,7 +122,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .rotv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h2.pt{font-size:2em;margin:.67em 0}
-.dirpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dirpick button{font:inherit;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-height:64px}.dirpick b{font-size:16px}.dirpick span{font-size:13px;opacity:.7}.dirpick em{font-style:normal;font-size:12px;font-weight:700;color:var(--red,#9e1b22)}.dirpick button[aria-selected=true]{border-color:var(--red,#9e1b22);background:#fff4f0;box-shadow:0 0 0 2px rgba(158,27,34,.12)}.dirg{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin-top:10px}.dirg .meta{margin:0 0 4px}.dirg .chips:empty{display:none}</style>
+.dirpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dirpick button{font:inherit;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-height:64px}.dirpick b{font-size:16px}.dirpick span{font-size:13px;opacity:.7}.dirpick em{font-style:normal;font-size:12px;font-weight:700;color:var(--red,#9e1b22)}.dirpick button[aria-selected=true]{border-color:var(--red,#9e1b22);background:#fff4f0;box-shadow:0 0 0 2px rgba(158,27,34,.12)}.dirg{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin-top:10px}.dirg .meta{margin:0 0 4px}.dirg .chips:empty{display:none}.brk span{display:block}.brk i{font-style:normal;display:inline-block}</style>
 <script src="/track.js"></script>
 </head>
 <body>
@@ -145,7 +145,7 @@ h2.pt{font-size:2em;margin:.67em 0}
       <div class="step">
         <h2><i>1</i>選擇正面款式</h2>
         <div class="seg occ" id="occ" role="tablist" aria-label="紅包袋用途"><button data-o="ny" role="tab">🧧 過年款</button><button data-o="bday" role="tab">🎂 生日款</button></div>
-        <p class="meta">最多做 6 款，每位收件人各配一款。同一個正面可以按「＋ 新增一款」再做一次，搭配不同背面。</p>
+        <p class="meta brk"><span><i>最多做 6 款，</i><i>每位收件人各配一款。</i></span><span><i>按「＋ 新增一款」可以再做一款，</i><i>不要的款式按右上角 × 移除。</i></span></p>
         <div class="slots" id="slots"></div>
         <p class="grp" id="slotHint"></p>
         <div data-occ="ny"><p class="grp">羊年限定</p>
@@ -743,7 +743,7 @@ function thumbs(){document.querySelectorAll('.tpl').forEach(b=>{const cv=b.query
 function slotsUI(){const none=!st.rcp.length;
   // which slots will actually print: with recipients, the ones assigned to someone; without, only the one being edited
   const note=i=>none?'':(st.rs.includes(i)?'':'沒寫 To 也會印');
-  $('slots').innerHTML=st.slots.map((x,i)=>`<button class="slot${i===st.cs?' on':''}" data-s="${i}" aria-label="${slotLabel(i)}"><canvas width="${64*TR}" height="${64*TR}"></canvas>${slotLabel(i)}${note(i)?'<span class="un">'+note(i)+'</span>':''}${st.slots.length>1?`<i class="x" data-sdel="${i}" role="button" aria-label="刪除${slotLabel(i)}">×</i>`:''}</button>`).join('')+(st.slots.length<MAXSLOT?'<button class="slot add" id="slotAdd"><b>＋</b>新增一款</button>':'');
+  $('slots').innerHTML=st.slots.map((x,i)=>`<button class="slot${i===st.cs?' on':''}" data-s="${i}" aria-label="${slotLabel(i)}"><canvas width="${64*TR}" height="${64*TR}"></canvas>${slotLabel(i)}${note(i)?'<span class="un">'+note(i)+'</span>':''}<i class="x" data-sdel="${i}" role="button" aria-label="移除${slotLabel(i)}">×</i></button>`).join('')+(st.slots.length<MAXSLOT?'<button class="slot add" id="slotAdd"><b>＋</b>新增一款</button>':'');
   $('slots').querySelectorAll('.slot canvas').forEach((cv,i)=>{const c=cv.getContext('2d'),u=cv.width/88,k=44/PW*u;
     [[0,XF],[44,XB]].forEach(([dx,sx])=>{c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(dx*u,0,44*u,88*u);c.clip();c.setTransform(k,0,0,k,dx*u-sx*k,-YP*k);drawSheet(c,{slot:i,who:''});c.restore()})});
   $('slotHint').textContent=st.slots.length>1?`正在設計「${slotLabel(st.cs)}」：點下面的正面款式來換`+(none?'。沒寫收件人時，每一款各印一張沒有 To 的':''):'';
@@ -751,7 +751,8 @@ function slotsUI(){const none=!st.rcp.length;
   $('backTitle').textContent=st.slots.length>1?`幫「${slotLabel(st.cs)}」選背面`:'選擇背面款式'}
 function setView(v){st.view=v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}
 $('slots').addEventListener('click',e=>{const d=e.target.closest('[data-sdel]');
-  if(d){const i=+d.dataset.sdel;st.slots.splice(i,1);st.rs=st.rs.map(x=>x===i?-1:x>i?x-1:x);assign();st.cs=Math.min(st.cs>i?st.cs-1:st.cs,st.slots.length-1);focusSlot(st.cs);chips();req();return}
+  if(d&&st.slots.length===1){const bd=st.occ==='bday';st.slots[0]={f:bd?'bdcake':'yy',b:bd?'bkcake':'knot',pos:{}};st.cs=0;try{$('cutChk').checked=false}catch(_){}syncUI();focusSlot(0);chips();setView('front');req();toast('已移除這一款，可以重新選款式和照片');return}
+  if(d){const i=+d.dataset.sdel,lbl=slotLabel(i);st.slots.splice(i,1);toast(`已移除${lbl}`);st.rs=st.rs.map(x=>x===i?-1:x>i?x-1:x);assign();st.cs=Math.min(st.cs>i?st.cs-1:st.cs,st.slots.length-1);focusSlot(st.cs);chips();req();return}
   if(e.target.closest('#slotAdd')){if(st.slots.length>=MAXSLOT)return;const c=st.slots[st.cs];st.slots.push({f:c.f,b:c.b,pos:{...c.pos},img:c.img,orig:c.orig,cut:c.cut,cutRaw:c.cutRaw,useCut:c.useCut,cutBottom:c.cutBottom});const n=st.slots.length-1;
     if(st.manual){if(st.rcp.length)st.rs[st.cur]=n}else assign();focusSlot(n);chips();setView('front');req();toast(`已新增${slotLabel(n)}，換個正面或背面吧`);return}
   const b=e.target.closest('.slot');if(b){focusSlot(+b.dataset.s);chips();setView('front');req()}});
