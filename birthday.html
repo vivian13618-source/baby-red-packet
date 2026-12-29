@@ -358,5 +358,6 @@ b.addEventListener('click',e=>{e.stopPropagation();set(!d.classList.contains('op
 document.addEventListener('click',e=>{if(!d.contains(e.target))set(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);b.blur()}})})();
 </script>
+<script>/* test-site banner: shown on every non-production deployment */fetch('/api/config').then(r=>r.json()).then(c=>{if(c.env&&c.env!=='production'){const b=document.createElement('div');b.textContent='⚠️ 這是測試站，不會寄信、不會收款，資料和正式站分開';b.style.cssText='position:sticky;top:0;z-index:9999;background:#ffd36b;color:#5a3d00;font:700 14px system-ui,sans-serif;text-align:center;padding:8px';document.body.prepend(b)}}).catch(()=>{})</script>
 </body>
 </html>

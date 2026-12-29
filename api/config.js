@@ -6,6 +6,6 @@ import { manualInfo } from '../lib/payments.js';
 
 async function handler() {
   const contact = process.env.CONTACT_EMAIL || process.env.SMTP_USER || '';
-  return json({ price: PRICE, cutout: cutoutReady() ? CUTOUT_PRICE : 0, contact, ...manualInfo() });
+  return json({ env: process.env.VERCEL_ENV || 'development', price: PRICE, cutout: cutoutReady() ? CUTOUT_PRICE : 0, contact, ...manualInfo() });
 }
 export const GET = handler;

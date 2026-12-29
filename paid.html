@@ -115,5 +115,6 @@ $('f').addEventListener('submit',async e=>{
 }
 </script>
 <footer style="text-align:center;font-size:13px;color:#7a665c;padding:20px">寶寶紅包袋 babyhongbao.com・by 好用製造所 Handy Works</footer>
+<script>/* test-site banner: shown on every non-production deployment */fetch('/api/config').then(r=>r.json()).then(c=>{if(c.env&&c.env!=='production'){const b=document.createElement('div');b.textContent='⚠️ 這是測試站，不會寄信、不會收款，資料和正式站分開';b.style.cssText='position:sticky;top:0;z-index:9999;background:#ffd36b;color:#5a3d00;font:700 14px system-ui,sans-serif;text-align:center;padding:8px';document.body.prepend(b)}}).catch(()=>{})</script>
 </body>
 </html>
