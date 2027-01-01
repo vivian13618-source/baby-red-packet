@@ -870,8 +870,8 @@ function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('ma
   $('mId').textContent=r.id;$('mLater').href='/paid.html?id='+encodeURIComponent(r.id);$('mAmt').textContent='NT$'+r.amount;document.querySelectorAll('.mAmt2').forEach(e=>e.textContent='NT$'+r.amount);
   $('mQr').hidden=r.method!=='linepay_qr';$('mBank').hidden=r.method!=='bank';
   if(r.method==='linepay_qr'){$('mQrImg').src=r.qr||'/linepay-qr.png';const mob=matchMedia('(pointer:coarse)').matches||innerWidth<820,L=r.qrLink;
-    $('mLink').hidden=!(L&&mob);if(L)$('mLinkBtn').href=L;
-    $('mScan').hidden=false;if(L&&mob){$('mScanTip').innerHTML='按鈕打不開的話：把下面的收款碼截圖，在 LINE 的「掃描」選相簿裡的圖片，<b>輸入金額 <span class="mAmt2">'+$('mAmt').textContent+'</span></b> 付款。';$('mScanMeta').textContent=''}if(!mob){$('mScanTip').innerHTML='用手機 LINE 掃描下方 QR code，<b>自己輸入金額 <span class="mAmt2">'+$('mAmt').textContent+'</span></b> 再付款。';$('mScanMeta').textContent='在手機上打開這頁的話，會出現「用 LINE Pay 付款」按鈕，按一下就能付。'}
+    $('mLink').hidden=true;if(L)$('mLinkBtn').href=L;
+    $('mScan').hidden=false;if(mob){$('mScanTip').innerHTML='<b>用手機付款：</b>①長按下面的收款碼，選「加入照片」②打開 LINE，點「掃描」，再點右下角的相簿，選這張圖 ③<b>輸入金額 <span class="mAmt2">'+$('mAmt').textContent+'</span></b> 付款。';$('mScanMeta').textContent='也可以用另一支手機直接掃描。'}if(!mob){$('mScanTip').innerHTML='用手機 LINE 掃描下方 QR code，<b>自己輸入金額 <span class="mAmt2">'+$('mAmt').textContent+'</span></b> 再付款。';$('mScanMeta').textContent='在手機上打開這頁的話，會出現「用 LINE Pay 付款」按鈕，按一下就能付。'}
     if(false){let t=$('mScanToggle');if(!t){t=document.createElement('button');t.type='button';t.id='mScanToggle';t.className='btn ghost small';t.textContent='改用掃描 QR code';$('mLink').appendChild(t);t.addEventListener('click',()=>{$('mScan').hidden=false;t.remove()})}}}
   if(r.method==='bank'&&r.bank){$('bName').textContent=[r.bank.name,r.bank.code&&'（'+r.bank.code+'）'].filter(Boolean).join(' ');$('bAcct').textContent=r.bank.account;$('bHolder').textContent=r.bank.holder}
   $('mNoteLabel').textContent=NOTE[r.method][0];$('mNote').placeholder=NOTE[r.method][1];
