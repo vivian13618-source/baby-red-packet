@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>回報付款｜寶寶紅包袋</title>
 <meta name="robots" content="noindex">
@@ -12,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
-:root{color-scheme:light;--bg:light-dark(#fbf6ef,#1c1311);--card:light-dark(#fff,#2a1d1a);--ink:light-dark(#2a1a14,#f6eadf);--mute:light-dark(#7a665c,#b9a69b);--line:light-dark(#eadfd2,#3d2c27);--red:light-dark(#9e1b22,#ff6b5e);--rb:#9e1b22;--gold:#c99a3b}
+:root{color-scheme:only light;--bg:light-dark(#fbf6ef,#1c1311);--card:light-dark(#fff,#2a1d1a);--ink:light-dark(#2a1a14,#f6eadf);--mute:light-dark(#7a665c,#b9a69b);--line:light-dark(#eadfd2,#3d2c27);--red:light-dark(#9e1b22,#ff6b5e);--rb:#9e1b22;--gold:#c99a3b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif}
 header{background:var(--rb);color:#fff6e8;padding:12px max(5vw,16px);display:flex;align-items:center;gap:16px}
@@ -44,7 +45,7 @@ a.back{color:var(--mute);font-size:14px}
 .pk{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;font-weight:400}
 .pk input{width:20px;height:20px;margin:0;flex:none}.pk b{display:block}.pk small{color:var(--mute)}
 .pk:has(input:checked){border-color:#9e1b22;background:#fff7f5}
-</style>
+.lpbtn{text-decoration:none;display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;font-size:18px;background:#06c755;border-color:#06c755;color:#fff;margin:10px 0 6px}#lpWrap{text-align:center}#qr,#mQrImg{background:#fff;padding:8px;border-radius:10px;color-scheme:only light;forced-color-adjust:none}#showQr{width:auto;margin:6px auto 0;display:inline-block;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 16px;min-height:0;font-size:14px}</style>
 <script src="/track.js"></script>
 </head>
 <body>
@@ -57,6 +58,7 @@ a.back{color:var(--mute);font-size:14px}
       <p class="step"><i>1</i>付款</p>
       <div class="amt" id="amt"></div>
       <p class="meta" id="payHint"></p>
+      <div id="lpWrap" hidden><a class="btn main lpbtn" id="lpBtn" href="#" rel="noopener">用 LINE Pay 付款</a><p class="meta">會直接打開 LINE Pay，輸入上面的金額付款，再回到這頁填下面的資料。</p><button type="button" class="btn ghost small" id="showQr">改用掃描 QR code</button></div>
       <div id="qrWrap" hidden><img id="qr" alt="LINE Pay 收款碼"><p class="meta">用 LINE 掃描收款碼，輸入上面的金額付款</p></div>
       <div class="bank" id="bank" hidden></div>
     </div>
@@ -97,7 +99,8 @@ const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('when').
 fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
   if(!c.qr&&!c.bank){$('n2').parentElement.innerHTML='付款後回報';return}
   $('payBox').hidden=false;$('amt').textContent='NT$'+c.price;$('payHint').textContent='每組紅包袋 NT$'+c.price+'（門市列印費另計）';
-  if(c.qr){$('qrWrap').hidden=false;$('qr').src=c.qr;}
+  if(c.qr){$('qr').src=c.qr;const mob=matchMedia('(pointer:coarse)').matches||innerWidth<820;
+    if(c.qrLink&&mob){$('lpWrap').hidden=false;$('lpBtn').href=c.qrLink;$('showQr').addEventListener('click',()=>{$('qrWrap').hidden=false;$('showQr').remove()})}else $('qrWrap').hidden=false}
   if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
 }).catch(()=>{});
 $('email').addEventListener('input',()=>{pick=[];$('pickBox').hidden=true;$('err').textContent=''});
