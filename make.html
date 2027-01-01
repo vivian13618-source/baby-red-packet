@@ -954,7 +954,7 @@ $('pay').addEventListener('click',async()=>{
     step('');busy=false;$('pay').disabled=false;showManual({...r,token:o.token,email:l});
   }catch(e){$('err').textContent=e.message||'發生錯誤，請稍後再試。';step('');busy=false;$('pay').disabled=false}
 });
-$('again').addEventListener('click',()=>{history.replaceState(null,'','/');$('editor').hidden=false;$('done').hidden=true;$('manual').hidden=true;req()});
+$('again').addEventListener('click',()=>{history.replaceState(null,'','/make.html'+(st.occ==='bday'?'?occ=bday':''));$('editor').hidden=false;$('done').hidden=true;$('manual').hidden=true;try{if(document.body.classList.contains('wiz'))wizShow(0);else scrollTo(0,0)}catch(e){scrollTo(0,0)}req();toast('照片和款式都還在，可以直接改成新的一組')});
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
 
 /* ---------- return from LINE Pay ---------- */
