@@ -100,7 +100,7 @@ fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').repla
   if(!c.qr&&!c.bank){$('n2').parentElement.innerHTML='付款後回報';return}
   $('payBox').hidden=false;$('amt').textContent='NT$'+c.price;$('payHint').textContent='每組紅包袋 NT$'+c.price+'（門市列印費另計）';
   if(c.qr){$('qr').src=c.qr;const mob=matchMedia('(pointer:coarse)').matches||innerWidth<820;
-    if(c.qrLink&&mob){$('lpWrap').hidden=false;$('lpBtn').href=c.qrLink;$('showQr').addEventListener('click',()=>{$('qrWrap').hidden=false;$('showQr').remove()})}else $('qrWrap').hidden=false}
+    $('qrWrap').hidden=false;if(c.qrLink&&mob){$('lpWrap').hidden=false;$('lpBtn').href=c.qrLink;$('showQr').remove();$('qrWrap').querySelector('.meta').textContent='按鈕打不開的話：把收款碼截圖，在 LINE 的「掃描」選相簿裡的圖片，輸入上面的金額付款。'}}
   if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
 }).catch(()=>{});
 $('email').addEventListener('input',()=>{pick=[];$('pickBox').hidden=true;$('err').textContent=''});

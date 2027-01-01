@@ -871,8 +871,8 @@ function showManual(r){cur=r;$('editor').hidden=true;$('done').hidden=true;$('ma
   $('mQr').hidden=r.method!=='linepay_qr';$('mBank').hidden=r.method!=='bank';
   if(r.method==='linepay_qr'){$('mQrImg').src=r.qr||'/linepay-qr.png';const mob=matchMedia('(pointer:coarse)').matches||innerWidth<820,L=r.qrLink;
     $('mLink').hidden=!(L&&mob);if(L)$('mLinkBtn').href=L;
-    $('mScan').hidden=!!(L&&mob);if(!mob){$('mScanTip').innerHTML='用手機 LINE 掃描下方 QR code，<b>自己輸入金額 <span class="mAmt2">'+$('mAmt').textContent+'</span></b> 再付款。';$('mScanMeta').textContent='在手機上打開這頁的話，會出現「用 LINE Pay 付款」按鈕，按一下就能付。'}
-    if(L&&mob){let t=$('mScanToggle');if(!t){t=document.createElement('button');t.type='button';t.id='mScanToggle';t.className='btn ghost small';t.textContent='改用掃描 QR code';$('mLink').appendChild(t);t.addEventListener('click',()=>{$('mScan').hidden=false;t.remove()})}}}
+    $('mScan').hidden=false;if(L&&mob){$('mScanTip').innerHTML='按鈕打不開的話：把下面的收款碼截圖，在 LINE 的「掃描」選相簿裡的圖片，<b>輸入金額 <span class="mAmt2">'+$('mAmt').textContent+'</span></b> 付款。';$('mScanMeta').textContent=''}if(!mob){$('mScanTip').innerHTML='用手機 LINE 掃描下方 QR code，<b>自己輸入金額 <span class="mAmt2">'+$('mAmt').textContent+'</span></b> 再付款。';$('mScanMeta').textContent='在手機上打開這頁的話，會出現「用 LINE Pay 付款」按鈕，按一下就能付。'}
+    if(false){let t=$('mScanToggle');if(!t){t=document.createElement('button');t.type='button';t.id='mScanToggle';t.className='btn ghost small';t.textContent='改用掃描 QR code';$('mLink').appendChild(t);t.addEventListener('click',()=>{$('mScan').hidden=false;t.remove()})}}}
   if(r.method==='bank'&&r.bank){$('bName').textContent=[r.bank.name,r.bank.code&&'（'+r.bank.code+'）'].filter(Boolean).join(' ');$('bAcct').textContent=r.bank.account;$('bHolder').textContent=r.bank.holder}
   $('mNoteLabel').textContent=NOTE[r.method][0];$('mNote').placeholder=NOTE[r.method][1];
   const lp=r.method==='linepay_qr';$('mLp').hidden=!lp;$('mBk').hidden=lp;if(lp&&!$('mWhen').value){const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$('mWhen').value=d.toISOString().slice(0,16)}
