@@ -62,7 +62,7 @@ input[type=range]{width:100%;accent-color:var(--rb);height:40px}
 .tpls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .grp{font:700 13px "Noto Sans TC";color:var(--mute);margin:14px 0 8px}.grp:first-of-type{margin-top:4px}
 .tpl{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:700 13px "Noto Sans TC"}
-.tpl canvas{width:44px;height:88px;border-radius:2px;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+.tpl{position:relative}.tpl canvas{width:min(100%,72px);height:auto;aspect-ratio:1/2;border-radius:2px;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}.tpl .zoom{position:absolute;top:4px;right:4px;font:700 11px/1 "Noto Sans TC";background:rgba(42,26,20,.72);color:#fff;border-radius:999px;padding:4px 7px}.tpl .zoom::after{content:"";position:absolute;inset:-8px}
 .tpl.on{border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}
 .slots{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 2px}.slot{position:relative;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 12px "Noto Sans TC";color:var(--ink)}.slot canvas{width:64px;height:64px}.slot.on{border-color:var(--red);background:light-dark(#fff3f1,#3a2320)}.slot .x{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:12px;background:#5a4a44;color:#fff;font:700 15px/24px sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}.slot .x::after{content:'';position:absolute;inset:-8px}.slot .x:hover{background:var(--red)}.slot .un{color:#c0392b;font-weight:400;font-size:11px}.slot.add{justify-content:center;min-width:80px;min-height:92px;color:var(--red);border-style:dashed;font-size:13px}.slot.add b{font-size:24px;line-height:1}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pick button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13px "Noto Sans TC";cursor:pointer}.pick button.on{border-color:var(--red);background:var(--red);color:#fff}
@@ -734,7 +734,8 @@ function ovDraw(){const n=ovKeys.length,k=ovKeys[ovI],O=ovFace==='back'?BACK:TPL
   const cur=ovFace==='back'?st.slots[st.cs].b:st.slots[st.cs].f;$('ovUse').hidden=k===cur;$('ovUse').textContent=(ovFace==='back'?'背面':'正面')+'用這款'}
 function ovGo(d){const n=ovKeys.length;ovI=(ovI+d+n)%n;ovDraw()}
 try{const io=new IntersectionObserver(es=>{const m=$('miniPv'),out=!es[0].isIntersecting&&innerWidth<=820;m.hidden=!out;if(out)miniDraw()},{threshold:0.05});io.observe($('pv'))}catch(e){}
-$('miniPv').addEventListener('click',()=>{ovFace=st.view==='back'?'back':'front';ovReset();$('pvOv').hidden=false;ovDraw()});
+function openOv(face,key){ovFace=face;ovReset();if(key){const i=ovKeys.indexOf(key);if(i>=0)ovI=i}$('pvOv').hidden=false;ovDraw()}
+$('miniPv').addEventListener('click',()=>openOv(st.view==='back'?'back':'front'));
 $('ovPrev').addEventListener('click',()=>ovGo(-1));$('ovNext').addEventListener('click',()=>ovGo(1));
 $('ovUse').addEventListener('click',()=>{const k=ovKeys[ovI],b=document.querySelector('.tpl[data-g="'+(ovFace==='back'?'b':'f')+'"][data-k="'+k+'"]');if(b){b.click();toast('已換成「'+(ovFace==='back'?BACK:TPL)[k].name+'」')}ovDraw()});
 {let x0=null,y0=0;const cv=$('pvOv');cv.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});cv.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))ovGo(dx<0?1:-1)},{passive:true})}
@@ -745,7 +746,7 @@ async function fonts(){const s=st.name+st.bless+st.rcp.join('')+'的寶寶照片
   try{await Promise.all(['900 10px "Noto Serif TC"','900 10px "Noto Sans TC"','700 10px "Noto Sans TC"','400 10px "Noto Sans TC"','400 10px Pacifico'].map(f=>document.fonts.load(f,s+'Happy New Year Birthday Party Time To: From: 2027 1')))}catch(e){}req()}
 
 const TR=Math.max(2,Math.min(3,Math.ceil(window.devicePixelRatio||1)));// sharp thumbnails on high-density screens
-const card=(k,n,g)=>`<button class="tpl" data-g="${g}" data-k="${k}"><canvas width="${44*TR}" height="${88*TR}"></canvas>${n}</button>`;
+const card=(k,n,g)=>`<button class="tpl" data-g="${g}" data-k="${k}"><canvas width="${72*TR}" height="${144*TR}"></canvas><span class="zoom" data-zoom aria-label="放大看 ${n}">放大</span>${n}</button>`;
 const cards=(O,f,g)=>Object.entries(O).filter(([,t])=>f(t)).map(([k,t])=>card(k,t.name,g)).join('');
 $('tplsGoat').innerHTML=cards(TPL,t=>t.goat&&!t.occ,'f');
 $('tplsClassic').innerHTML=cards(TPL,t=>!t.goat&&!t.occ,'f');
@@ -782,7 +783,7 @@ $('slots').addEventListener('click',e=>{const d=e.target.closest('[data-sdel]');
   if(e.target.closest('#slotAdd')){if(st.slots.length>=MAXSLOT)return;const c=st.slots[st.cs];st.slots.push({f:c.f,b:c.b,pos:{...c.pos},img:c.img,orig:c.orig,cut:c.cut,cutRaw:c.cutRaw,useCut:c.useCut,cutBottom:c.cutBottom});const n=st.slots.length-1;
     if(st.manual){if(st.rcp.length)st.rs[st.cur]=n}else assign();focusSlot(n);chips();setView('front');req();toast(`已新增${slotLabel(n)}，換個正面或背面吧`);return}
   const b=e.target.closest('.slot');if(b){focusSlot(+b.dataset.s);chips();setView('front');req()}});
-document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.tpl');if(!b)return;const sl=st.slots[st.cs];if(b.dataset.g==='f'){if(sl.f!==b.dataset.k){sl.f=b.dataset.k;sl.pos={};syncUI()}clamp();setView('front')}else{sl.b=b.dataset.k;setView('back')}chips();req()}));
+document.querySelectorAll('.tpls').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.tpl');if(!b)return;if(e.target.closest('[data-zoom]')){e.preventDefault();openOv(b.dataset.g==='b'?'back':'front',b.dataset.k);return}const sl=st.slots[st.cs];if(b.dataset.g==='f'){if(sl.f!==b.dataset.k){sl.f=b.dataset.k;sl.pos={};syncUI()}clamp();setView('front')}else{sl.b=b.dataset.k;setView('back')}chips();req()}));
 
 /* recipients + blessings */
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
