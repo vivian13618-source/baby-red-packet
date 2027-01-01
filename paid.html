@@ -100,7 +100,7 @@ fetch('/api/config').then(r=>r.json()).then(c=>{const esc=x=>String(x??'').repla
   if(!c.qr&&!c.bank){$('n2').parentElement.innerHTML='付款後回報';return}
   $('payBox').hidden=false;$('amt').textContent='NT$'+c.price;$('payHint').textContent='每組紅包袋 NT$'+c.price+'（門市列印費另計）';
   if(c.qr){$('qr').src=c.qr;const mob=matchMedia('(pointer:coarse)').matches||innerWidth<820;
-    $('qrWrap').hidden=false;if(mob)$('qrWrap').querySelector('.meta').innerHTML='<b>用手機付款：</b>①長按收款碼，選「加入照片」②打開 LINE，點「掃描」，再點右下角的相簿，選這張圖 ③輸入上面的金額付款。'}
+    $('qrWrap').hidden=false;if(mob)$('qrWrap').querySelector('.meta').innerHTML='<b>用手機付款：長按收款碼</b>，選「在 LINE 中打開」，就會直接進入 LINE Pay 付款頁，輸入上面的金額付款。<br>沒有出現這個選項的話：長按選「加入照片」，打開 LINE 點「掃描」，再從右下角相簿選這張圖。'}
   if(c.bank){const b=c.bank;$('bank').hidden=false;$('bank').innerHTML=`<b>銀行轉帳</b><br>${esc(b.name)}${b.code?'（'+esc(b.code)+'）':''}<br>帳號 <b>${esc(b.account)}</b>${b.holder?'<br>戶名 '+esc(b.holder):''}`}
 }).catch(()=>{});
 $('email').addEventListener('input',()=>{pick=[];$('pickBox').hidden=true;$('err').textContent=''});
