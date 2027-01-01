@@ -24,11 +24,11 @@ async function handler(request) {
     // other unpaid orders from the same email: suggest paying them together
     let others = [];
     try { others = (await listOrders()).filter((x) => x.id !== order.id && (x.email || '').toLowerCase() === (order.email || '').toLowerCase() && x.status === 'awaiting_payment'); } catch {}
-    const m = await sendMail(mails.awaitPay(order, { payUrl: `${o}/paid.html?id=${order.id}`, qrImg, bank: b.method === 'bank' ? info.bank : null, others }));
+    const m = await sendMail(mails.awaitPay(order, { payUrl: `${o}/paid.html?id=${order.id}`, qrImg, qrLink: b.method === 'linepay_qr' ? info.qrLink : null, bank: b.method === 'bank' ? info.bank : null, others }));
     if (m.ok) order.awaitMailAt = new Date().toISOString();
   }
   if (!order.notifiedNewAt) { const n = await notifyOwner(notes.newOrder(order)); if (n.ok) order.notifiedNewAt = new Date().toISOString(); }
   await saveOrder(order);
-  return json({ id: order.id, amount: order.amount, method: b.method, qr: info.qr, bank: info.bank });
+  return json({ id: order.id, amount: order.amount, method: b.method, qr: info.qr, qrLink: b.method === 'linepay_qr' ? info.qrLink : null, bank: info.bank });
 }
 export const POST = handler;
